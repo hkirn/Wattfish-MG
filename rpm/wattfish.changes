@@ -1,0 +1,14 @@
+* Fri Dec 04 2026 Wattfish 0.3.0-1
+- Renamed from MG4App to Wattfish (package, paths, CLI wattfish-cli);
+  obsoletes the mg4app package, `wattfish-cli migrate` takes over login
+  data and security code from the old configuration directory
+
+* Thu Dec 03 2026 Wattfish 0.2.0-1
+- Optional numeric security code (4-8 digits) for unlock and tailgate,
+  set/changed/removed in Settings; rate limited after wrong attempts
+- SAIC client library included as git submodule
+
+* Thu Dec 03 2026 Wattfish 0.1.0-1
+- First version: status & battery, lock/unlock, tailgate, climate and heating
+- Brand-neutral provider interface, SAIC iSmart provider, demo provider
+- Command/timer model and headless wattfish-cli prepared for heating timers

@@ -17,7 +17,7 @@ import secrets
 import time
 from typing import TYPE_CHECKING, Any
 
-from mg4app.core.errors import ProviderError
+from wattfish.core.errors import ProviderError
 
 if TYPE_CHECKING:
     from collections.abc import Callable

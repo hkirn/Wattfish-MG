@@ -13,7 +13,7 @@ ApplicationWindow {
     property var providers: []
     property var vehicles: []
     property var vehicle: ({})          // id, name, model, brand, features[], limits{}
-    property var status: ({})           // see mg4app.core.models.VehicleStatus
+    property var status: ({})           // see wattfish.core.models.VehicleStatus
     property var features: []
     property var limits: ({ temp_min: 16, temp_max: 28, temp_default: 22, fan_levels: 5,
                             seat_heat_levels_front: 3, seat_heat_levels_rear: 1 })
@@ -36,10 +36,10 @@ ApplicationWindow {
     function has(feature) { return features.indexOf(feature) >= 0 }
 
     // ---- actions ------------------------------------------------------------
-    function login(providerId, settings) { py.call("mg4app.backend.login", [providerId, settings]) }
-    function selectVehicle(id) { py.call("mg4app.backend.select_vehicle", [id]) }
-    function refresh(fresh) { py.call("mg4app.backend.refresh", [fresh === undefined ? true : fresh]) }
-    function command(cmd, pin) { py.call("mg4app.backend.run_command", [cmd, pin || ""]) }
+    function login(providerId, settings) { py.call("wattfish.backend.login", [providerId, settings]) }
+    function selectVehicle(id) { py.call("wattfish.backend.select_vehicle", [id]) }
+    function refresh(fresh) { py.call("wattfish.backend.refresh", [fresh === undefined ? true : fresh]) }
+    function command(cmd, pin) { py.call("wattfish.backend.run_command", [cmd, pin || ""]) }
 
     // Commands that open the vehicle: security code if set, otherwise remorse.
     function secureCommand(cmd, remorseText, page) {
@@ -63,12 +63,12 @@ ApplicationWindow {
                 notice.show()
             }
             if (mode === "clear")
-                py.call("mg4app.backend.clear_pin", [dialog.currentPin], done)
+                py.call("wattfish.backend.clear_pin", [dialog.currentPin], done)
             else
-                py.call("mg4app.backend.set_pin", [dialog.newPin, dialog.currentPin], done)
+                py.call("wattfish.backend.set_pin", [dialog.newPin, dialog.currentPin], done)
         })
     }
-    function logout() { py.call("mg4app.backend.logout", []) }
+    function logout() { py.call("wattfish.backend.logout", []) }
 
     function showVehiclePage() {
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehiclePage.qml"))
@@ -151,7 +151,7 @@ ApplicationWindow {
             })
             setHandler("commandDone", function(cmd) { commandFinished(cmd) })
             setHandler("error", function(code, operation, detail) {
-                console.warn("mg4app error", code, operation, detail)
+                console.warn("wattfish error", code, operation, detail)
                 if (operation === "login") {
                     loginFailed(code, detail)
                     return
@@ -161,15 +161,15 @@ ApplicationWindow {
                 if (code === "auth" || code === "config") showLoginPage()
             })
 
-            importModule("mg4app.backend", function() {
-                call("mg4app.backend.startup", [], function(result) {
+            importModule("wattfish.backend", function() {
+                call("wattfish.backend.startup", [], function(result) {
                     providers = result.providers
                     version = result.version
                     pinSet = result.pin_set
                     ready = true
                     if (result.configured) {
                         showVehiclePage()
-                        call("mg4app.backend.resume", [])
+                        call("wattfish.backend.resume", [])
                     } else {
                         showLoginPage()
                     }
@@ -184,5 +184,5 @@ ApplicationWindow {
         }
     }
 
-    Component.onDestruction: py.call_sync("mg4app.backend.shutdown", [])
+    Component.onDestruction: py.call_sync("wattfish.backend.shutdown", [])
 }

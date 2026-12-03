@@ -95,8 +95,8 @@
 <context>
     <name>CoverPage</name>
     <message>
-        <source>MG4App</source>
-        <translation>MG4App</translation>
+        <source>Wattfish</source>
+        <translation>Wattfish</translation>
     </message>
     <message>
         <source>Updating…</source>
@@ -267,8 +267,8 @@
         <translation>Über</translation>
     </message>
     <message>
-        <source>MG4App %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
-        <translation>MG4App %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.</translation>
+        <source>Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
+        <translation>Wattfish %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.</translation>
     </message>
     <message>
         <source>Uses %1 (MIT license).</source>
@@ -489,7 +489,7 @@
     </message>
 </context>
 <context>
-    <name>mg4app</name>
+    <name>wattfish</name>
     <message>
         <source>Login failed. Please check your credentials.</source>
         <translation>Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.</translation>

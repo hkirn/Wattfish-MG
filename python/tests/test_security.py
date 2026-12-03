@@ -3,7 +3,7 @@ import stat
 
 import pytest
 
-from mg4app.security import (
+from wattfish.security import (
     PinInvalidError,
     PinLockedError,
     PinRequiredError,

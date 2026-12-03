@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill translations/mg4app-de.ts with the German texts below.
+"""Fill translations/wattfish-de.ts with the German texts below.
 
 Workflow: build once (or run lupdate) to collect new strings, add their
 German text to DE, run this script, rebuild.
@@ -31,7 +31,7 @@ DE = {
     "Rear window heating": "Heckscheibenheizung",
     "Commands are sent via the manufacturer's server and can take up to 30 seconds while the vehicle wakes up.":
         "Befehle laufen über den Server des Herstellers und können bis zu 30 Sekunden dauern, während das Fahrzeug aufwacht.",
-    "MG4App": "MG4App",
+    "Wattfish": "Wattfish",
     "Updating…": "Aktualisiere…",
     "Charging": "Lädt",
     "Locked": "Verriegelt",
@@ -59,8 +59,8 @@ DE = {
     "Model": "Modell",
     "VIN": "FIN",
     "About": "Über",
-    "MG4App %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.":
-        "MG4App %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.",
+    "Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.":
+        "Wattfish %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.",
     "Uses %1 (MIT license).": "Verwendet %1 (MIT-Lizenz).",
     "Starting…": "Starte…",
     "front left": "vorne links",
@@ -144,7 +144,7 @@ DE = {
     "The code must have 4 to 8 digits.": "Der Code muss 4 bis 8 Ziffern haben.",
 }
 
-path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "mg4app-de.ts"
+path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "wattfish-de.ts"
 tree = ET.parse(path)
 missing = []
 for msg in tree.getroot().iter("message"):

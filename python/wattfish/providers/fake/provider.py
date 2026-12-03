@@ -1,6 +1,6 @@
 """Simulated vehicle for UI development in the emulator and for tests.
 
-Enabled with ``MG4APP_DEMO=1``. Any user name works; password "wrong" fails.
+Enabled with ``WATTFISH_DEMO=1``. Any user name works; password "wrong" fails.
 """
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ import os
 import time
 from typing import Any
 
-from mg4app.core.errors import AuthError, RequestRejectedError
-from mg4app.core.models import (
+from wattfish.core.errors import AuthError, RequestRejectedError
+from wattfish.core.models import (
     ClimateLimits,
     ClimateRequest,
     Feature,
@@ -19,7 +19,7 @@ from mg4app.core.models import (
     VehicleInfo,
     VehicleStatus,
 )
-from mg4app.core.provider import SettingField, VehicleProvider
+from wattfish.core.provider import SettingField, VehicleProvider
 
 
 class FakeProvider(VehicleProvider):
@@ -28,7 +28,7 @@ class FakeProvider(VehicleProvider):
 
     def __init__(self, settings: dict[str, Any]) -> None:
         super().__init__(settings)
-        self.delay = float(os.environ.get("MG4APP_DEMO_DELAY", "1.0"))
+        self.delay = float(os.environ.get("WATTFISH_DEMO_DELAY", "1.0"))
         self.logged_in = False
         self.calls: list[tuple[str, Any]] = []
         self.status = VehicleStatus(

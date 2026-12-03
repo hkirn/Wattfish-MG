@@ -120,7 +120,7 @@
     <name>CoverPage</name>
     <message>
         <location filename="../qml/cover/CoverPage.qml" line="10"/>
-        <source>MG4App</source>
+        <source>Wattfish</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -373,7 +373,7 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="85"/>
-        <source>MG4App %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
+        <source>Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -609,119 +609,119 @@
     </message>
 </context>
 <context>
-    <name>mg4app</name>
+    <name>wattfish</name>
     <message>
-        <location filename="../qml/mg4app.qml" line="60"/>
+        <location filename="../qml/wattfish.qml" line="60"/>
         <source>Security code removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="61"/>
+        <location filename="../qml/wattfish.qml" line="61"/>
         <source>Security code saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="82"/>
+        <location filename="../qml/wattfish.qml" line="82"/>
         <source>Please enter the security code.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="83"/>
+        <location filename="../qml/wattfish.qml" line="83"/>
         <source>Wrong security code.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="84"/>
+        <location filename="../qml/wattfish.qml" line="84"/>
         <source>Too many wrong attempts. Try again in %1 s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="85"/>
+        <location filename="../qml/wattfish.qml" line="85"/>
         <source>The code must have 4 to 8 digits.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="86"/>
+        <location filename="../qml/wattfish.qml" line="86"/>
         <source>Login failed. Please check your credentials.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="87"/>
+        <location filename="../qml/wattfish.qml" line="87"/>
         <source>The vehicle could not be reached. Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="88"/>
+        <location filename="../qml/wattfish.qml" line="88"/>
         <source>The vehicle rejected the command.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="89"/>
+        <location filename="../qml/wattfish.qml" line="89"/>
         <source>This function is not supported by your vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="90"/>
+        <location filename="../qml/wattfish.qml" line="90"/>
         <source>Please log in first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="91"/>
+        <location filename="../qml/wattfish.qml" line="91"/>
         <source>Communication with the server failed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="97"/>
+        <location filename="../qml/wattfish.qml" line="97"/>
         <source>Logging in…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="98"/>
+        <location filename="../qml/wattfish.qml" line="98"/>
         <source>Waking up the vehicle…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="99"/>
+        <location filename="../qml/wattfish.qml" line="99"/>
         <source>Locking…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="100"/>
+        <location filename="../qml/wattfish.qml" line="100"/>
         <source>Unlocking…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="101"/>
+        <location filename="../qml/wattfish.qml" line="101"/>
         <source>Opening tailgate…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="102"/>
+        <location filename="../qml/wattfish.qml" line="102"/>
         <source>Sending climate command…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="103"/>
+        <location filename="../qml/wattfish.qml" line="103"/>
         <source>Starting defrost…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="106"/>
+        <location filename="../qml/wattfish.qml" line="106"/>
         <source>Sending heating command…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="107"/>
+        <location filename="../qml/wattfish.qml" line="107"/>
         <source>Please wait…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="132"/>
+        <location filename="../qml/wattfish.qml" line="132"/>
         <source>No vehicle found in this account.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="182"/>
+        <location filename="../qml/wattfish.qml" line="182"/>
         <source>Internal error. See the system log for details.</source>
         <translation type="unfinished"></translation>
     </message>

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Copy the MG4App RPM to a Sailfish OS device, install it with devel-su and
+# Copy the Wattfish RPM to a Sailfish OS device, install it with devel-su and
 # remove the RPM from the device again.
 #
-#   ./deploy.sh [path/to/mg4app-*.rpm]
+#   ./deploy.sh [path/to/wattfish-*.rpm]
 #
 # Asks for the device IP. The developer mode password is entered twice:
 # once for SSH (one shared connection for all steps) and once for devel-su.
@@ -16,7 +16,7 @@ DEFAULT_IP=192.168.2.15
 if [ $# -ge 1 ]; then
     RPM=$1
 else
-    RPM=$(ls -t "$ROOT"/build-aarch64/RPMS/mg4app-*.aarch64.rpm 2>/dev/null | head -n 1 || true)
+    RPM=$(ls -t "$ROOT"/build-aarch64/RPMS/wattfish-*.aarch64.rpm 2>/dev/null | head -n 1 || true)
 fi
 if [ -z "${RPM:-}" ] || [ ! -f "$RPM" ]; then
     echo "No RPM found. Build it first:" >&2
@@ -63,4 +63,8 @@ echo "Installing (devel-su password) ..."
 # shellcheck disable=SC2086
 ssh -t $SSH_OPTS "$TARGET" "devel-su pkcon -y install-local '$REMOTE_RPM'"
 
-echo "MG4App installed."
+# take over login data / security code of the former MG4App (no-op otherwise)
+# shellcheck disable=SC2086
+ssh $SSH_OPTS "$TARGET" "wattfish-cli migrate" || true
+
+echo "Wattfish installed."

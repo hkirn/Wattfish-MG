@@ -7,8 +7,8 @@ CoverBackground {
 
     CoverPlaceholder {
         visible: !app.vehicle.id
-        text: qsTr("MG4App")
-        icon.source: "/usr/share/icons/hicolor/86x86/apps/mg4app.png"
+        text: qsTr("Wattfish")
+        icon.source: "/usr/share/icons/hicolor/86x86/apps/wattfish.png"
     }
 
     Column {

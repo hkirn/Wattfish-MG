@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the launcher icon (source of truth for icons/*/mg4app.png).
+"""Render the launcher icon (source of truth for icons/*/wattfish.png).
 
 Follows the Sailfish OS app icon story (https://sailfishos.org/design/icons/):
 - base shape from the Sailfish set: circle quadrants combined with one
@@ -119,11 +119,11 @@ def master() -> Image.Image:
 def main() -> None:
     img = master()
     for size in SIZES:
-        out = ROOT / "icons" / f"{size}x{size}" / "mg4app.png"
+        out = ROOT / "icons" / f"{size}x{size}" / "wattfish.png"
         out.parent.mkdir(parents=True, exist_ok=True)
         img.resize((size, size), Image.LANCZOS).save(out, optimize=True)
         print("wrote", out.relative_to(ROOT))
-    img.resize((256, 256), Image.LANCZOS).save(ROOT / "icons" / "mg4app-preview.png")
+    img.resize((256, 256), Image.LANCZOS).save(ROOT / "icons" / "wattfish-preview.png")
 
 
 if __name__ == "__main__":

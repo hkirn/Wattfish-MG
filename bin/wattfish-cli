@@ -1,0 +1,4 @@
+#!/bin/sh
+# Headless Wattfish command line (used by timers). See python/wattfish/cli.py
+APPDIR=/usr/share/wattfish/python
+PYTHONPATH="$APPDIR:$APPDIR/vendor${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m wattfish.cli "$@"

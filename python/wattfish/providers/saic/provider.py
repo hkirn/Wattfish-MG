@@ -17,13 +17,13 @@ from saic_ismart_client_ng.api.vehicle.climate.schema import (
 from saic_ismart_client_ng.exceptions import SaicApiException, SaicLogoutException
 from saic_ismart_client_ng.model import SaicApiConfiguration
 
-from mg4app.core.errors import (
+from wattfish.core.errors import (
     AuthError,
     ProviderError,
     RequestRejectedError,
     VehicleUnreachableError,
 )
-from mg4app.core.models import (
+from wattfish.core.models import (
     ClimateLimits,
     ClimateRequest,
     Feature,
@@ -31,7 +31,7 @@ from mg4app.core.models import (
     VehicleInfo,
     VehicleStatus,
 )
-from mg4app.core.provider import SettingField, VehicleProvider
+from wattfish.core.provider import SettingField, VehicleProvider
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable

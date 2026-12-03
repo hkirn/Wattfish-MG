@@ -3,11 +3,11 @@ import queue
 
 import pytest
 
-from mg4app import cli
-from mg4app.backend import Backend
-from mg4app.config import AppConfig, ConfigStore
-from mg4app.core.commands import ClimateCommand
-from mg4app.core.schedule import Schedule, ScheduleStore
+from wattfish import cli
+from wattfish.backend import Backend
+from wattfish.config import AppConfig, ConfigStore
+from wattfish.core.commands import ClimateCommand
+from wattfish.core.schedule import Schedule, ScheduleStore
 
 
 class Events:
@@ -74,7 +74,7 @@ def test_logout_clears_config(backend):
 
 
 def test_cli_exec_and_schedule(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("MG4APP_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     store = ConfigStore(tmp_path)
     store.save(AppConfig(provider="demo", settings={"username": "me"}, vehicle_id="V"))
 
@@ -89,13 +89,28 @@ def test_cli_exec_and_schedule(tmp_path, monkeypatch, capsys):
     assert done.last_result == "ok" and done.enabled is False  # one-shot
 
 
+def test_migrate_legacy_config(tmp_path, monkeypatch):
+    from wattfish.config import migrate_legacy_config
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    legacy = tmp_path / "org.mg4app" / "mg4app"
+    legacy.mkdir(parents=True)
+    (legacy / "config.json").write_text('{"provider": "demo"}')
+    (legacy / "security.json").write_text("{}")
+    target = tmp_path / "org.wattfish" / "wattfish"
+    assert migrate_legacy_config(target) == ["config.json", "security.json"]
+    assert (target / "config.json").read_text() == '{"provider": "demo"}'
+    assert migrate_legacy_config(target) == []          # never overwrites
+    assert (legacy / "config.json").exists()            # old data untouched
+
+
 def test_cli_unconfigured(tmp_path, monkeypatch):
-    monkeypatch.setenv("MG4APP_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     assert cli.main(["status"]) == 1
 
 
 def test_cli_login_saves_config(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("MG4APP_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     monkeypatch.setattr("getpass.getpass", lambda prompt="": "pw")
     assert cli.main(["login", "--provider", "demo", "--username", "me"]) == 0
     config = ConfigStore(tmp_path).load()
@@ -134,16 +149,16 @@ def test_security_code_protects_unlock(backend):
 
 
 def test_schedule_rejects_unlock():
-    from mg4app.core.commands import UnlockCommand
+    from wattfish.core.commands import UnlockCommand
 
     with pytest.raises(ValueError):
         Schedule(vehicle_id="V", time="07:00", commands=[UnlockCommand()])
 
 
 def test_cli_exec_needs_pin(tmp_path, monkeypatch):
-    from mg4app.security import PinStore
+    from wattfish.security import PinStore
 
-    monkeypatch.setenv("MG4APP_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     ConfigStore(tmp_path).save(AppConfig(provider="demo", settings={"username": "me"}, vehicle_id="V"))
     PinStore(tmp_path / "security.json").set_pin("1357")
     assert cli.main(["exec", '{"type": "unlock"}', "--pin", "9999"]) == 1

@@ -1,11 +1,11 @@
-Name:       mg4app
+Name:       wattfish
 
 # Bundled Python modules (incl. pycryptodome .so files) are private to the app
 %global __provides_exclude_from ^%{_datadir}/%{name}/.*$
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Remote control for MG / SAIC vehicles
-Version:    0.2.0
+Version:    0.3.0
 Release:    1
 License:    MIT
 URL:        https://github.com/SAIC-iSmart-API/saic-python-client-ng
@@ -14,6 +14,8 @@ Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp-launcher
 Requires:   pyotherside-qml-plugin-python3-qt5
 Requires:   python3-base
+# Renamed from MG4App: replaces the old package on installation
+Obsoletes:  mg4app < 0.3.0
 BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2
 BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5Qml)
@@ -54,7 +56,7 @@ cp -a pycryptodome-build/lib/Crypto %{buildroot}%{_datadir}/%{name}/python/vendo
 cp -a saic-build/saic_ismart_client_ng %{buildroot}%{_datadir}/%{name}/python/vendor/
 find %{buildroot}%{_datadir}/%{name}/python/vendor/Crypto -type d -name SelfTest -prune -exec rm -rf {} +
 find %{buildroot}%{_datadir}/%{name}/python -type d -name __pycache__ -prune -exec rm -rf {} +
-chmod 755 %{buildroot}%{_bindir}/mg4app-cli
+chmod 755 %{buildroot}%{_bindir}/wattfish-cli
 
 desktop-file-install --delete-original \
   --dir %{buildroot}%{_datadir}/applications \
@@ -62,7 +64,7 @@ desktop-file-install --delete-original \
 
 %files
 %defattr(-,root,root,-)
-%{_bindir}/mg4app-cli
+%{_bindir}/wattfish-cli
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png

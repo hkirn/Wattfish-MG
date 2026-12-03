@@ -14,5 +14,5 @@ subprocess.run(
 )
 
 sys.path[:0] = [str(ROOT), str(ROOT / "vendor"), str(GENERATED)]
-os.environ["MG4APP_DEMO"] = "1"
-os.environ["MG4APP_DEMO_DELAY"] = "0"
+os.environ["WATTFISH_DEMO"] = "1"
+os.environ["WATTFISH_DEMO_DELAY"] = "0"

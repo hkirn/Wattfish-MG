@@ -11,24 +11,24 @@ import importlib
 import os
 from typing import TYPE_CHECKING, Any
 
-from mg4app.core.errors import ConfigurationError
+from wattfish.core.errors import ConfigurationError
 
 if TYPE_CHECKING:
-    from mg4app.core.provider import VehicleProvider
+    from wattfish.core.provider import VehicleProvider
 
 # id -> "module:Class"
 _PROVIDERS: dict[str, str] = {
-    "saic": "mg4app.providers.saic.provider:SaicProvider",
+    "saic": "wattfish.providers.saic.provider:SaicProvider",
 }
-# Simulated car for UI development / tests; enable with MG4APP_DEMO=1
+# Simulated car for UI development / tests; enable with WATTFISH_DEMO=1
 _DEMO_PROVIDERS: dict[str, str] = {
-    "demo": "mg4app.providers.fake.provider:FakeProvider",
+    "demo": "wattfish.providers.fake.provider:FakeProvider",
 }
 
 
 def _available() -> dict[str, str]:
     providers = dict(_PROVIDERS)
-    if os.environ.get("MG4APP_DEMO") == "1":
+    if os.environ.get("WATTFISH_DEMO") == "1":
         providers.update(_DEMO_PROVIDERS)
     return providers
 

@@ -1,11 +1,11 @@
-"""Headless entry point (``mg4app-cli``) — used by timers and for testing.
+"""Headless entry point (``wattfish-cli``) — used by timers and for testing.
 
-    mg4app-cli login --username you@example.com [--region mg_eu]
-    mg4app-cli status [--fresh]
-    mg4app-cli exec '{"type": "climate", "on": true, "temperature_c": 21}'
-    mg4app-cli pin set|change|clear
-    mg4app-cli schedules
-    mg4app-cli run-schedule <id>
+    wattfish-cli login --username you@example.com [--region mg_eu]
+    wattfish-cli status [--fresh]
+    wattfish-cli exec '{"type": "climate", "on": true, "temperature_c": 21}'
+    wattfish-cli pin set|change|clear
+    wattfish-cli schedules
+    wattfish-cli run-schedule <id>
 
 Uses the same configuration, providers and command objects as the app.
 """
@@ -20,12 +20,12 @@ import logging
 import sys
 import time
 
-from mg4app import providers
-from mg4app.config import AppConfig, ConfigStore
-from mg4app.core.commands import command_from_dict
-from mg4app.core.errors import ConfigurationError, ProviderError
-from mg4app.core.schedule import ScheduleStore
-from mg4app.security import PinLockedError, PinStore
+from wattfish import providers
+from wattfish.config import AppConfig, ConfigStore, migrate_legacy_config
+from wattfish.core.commands import command_from_dict
+from wattfish.core.errors import ConfigurationError, ProviderError
+from wattfish.core.schedule import ScheduleStore
+from wattfish.security import PinLockedError, PinStore
 
 
 async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
@@ -128,7 +128,7 @@ def _pin_command(pins: PinStore, action: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="mg4app-cli")
+    parser = argparse.ArgumentParser(prog="wattfish-cli")
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_login = sub.add_parser("login", help="log in and store the configuration")
@@ -143,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pin = sub.add_parser("pin", help="manage the security code for unlock/tailgate")
     p_pin.add_argument("action", choices=["set", "change", "clear"])
     sub.add_parser("schedules", help="list stored timers")
+    sub.add_parser("migrate", help="take over the configuration of MG4App (<= 0.2.0)")
     p_run = sub.add_parser("run-schedule", help="execute a stored timer")
     p_run.add_argument("schedule_id")
     args = parser.parse_args(argv)
@@ -160,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_exec(store, args.command, args.pin))
         if args.cmd == "pin":
             return _pin_command(_pins(store), args.action)
+        if args.cmd == "migrate":
+            copied = migrate_legacy_config(store.directory)
+            print("migrated: " + (", ".join(copied) if copied else "nothing to do"))
+            return 0
         if args.cmd == "schedules":
             items = ScheduleStore(store.schedules_path).load()
             print(json.dumps([s.to_dict() for s in items], indent=2))

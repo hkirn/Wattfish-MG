@@ -29,16 +29,16 @@ import logging
 import threading
 from typing import TYPE_CHECKING, Any
 
-from mg4app import __version__, providers
-from mg4app.config import AppConfig, ConfigStore
-from mg4app.core.commands import command_from_dict
-from mg4app.core.errors import ConfigurationError, ProviderError
-from mg4app.security import PinError, PinLockedError, PinStore
+from wattfish import __version__, providers
+from wattfish.config import AppConfig, ConfigStore
+from wattfish.core.commands import command_from_dict
+from wattfish.core.errors import ConfigurationError, ProviderError
+from wattfish.security import PinError, PinLockedError, PinStore
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
 
-    from mg4app.core.provider import VehicleProvider
+    from wattfish.core.provider import VehicleProvider
 
 LOG = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ class Backend:
         self.provider: VehicleProvider | None = None
         self.pins = PinStore(self.store.directory / "security.json")
         self.loop = asyncio.new_event_loop()
-        self._thread = threading.Thread(target=self.loop.run_forever, name="mg4app-loop", daemon=True)
+        self._thread = threading.Thread(target=self.loop.run_forever, name="wattfish-loop", daemon=True)
         self._thread.start()
 
     # ---- infrastructure ---------------------------------------------------

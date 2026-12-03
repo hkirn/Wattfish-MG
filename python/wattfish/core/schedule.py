@@ -1,13 +1,13 @@
 """Timers (e.g. pre-heating) — data model and execution interface.
 
 Version 1 only ships the model, the JSON store and the headless runner
-(``mg4app-cli run-schedule <id>``). The UI page and the concrete
+(``wattfish-cli run-schedule <id>``). The UI page and the concrete
 :class:`ScheduleBackend` implementations follow later:
 
 * ``ProviderScheduleBackend`` — hands the timer to the vehicle/cloud when the
   provider reports ``Feature.CLIMATE_SCHEDULE`` (most reliable).
 * ``DeviceScheduleBackend`` — a systemd user timer (or Sailfish ``timed``)
-  on the phone that calls ``mg4app-cli run-schedule <id>``.
+  on the phone that calls ``wattfish-cli run-schedule <id>``.
 """
 
 from __future__ import annotations

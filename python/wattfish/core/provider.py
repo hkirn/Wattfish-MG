@@ -1,8 +1,8 @@
 """Abstract interface every vehicle backend (brand/API) has to implement.
 
-To support another brand, add a package under ``mg4app.providers`` that
+To support another brand, add a package under ``wattfish.providers`` that
 subclasses :class:`VehicleProvider` and register it in
-``mg4app/providers/__init__.py``. Nothing else (backend, CLI, QML) changes.
+``wattfish/providers/__init__.py``. Nothing else (backend, CLI, QML) changes.
 """
 
 from __future__ import annotations

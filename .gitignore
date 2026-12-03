@@ -8,7 +8,7 @@ Makefile
 __pycache__/
 *.pyc
 .pytest_cache/
-icons/mg4app-preview.png
+icons/wattfish-preview.png
 .idea/
 /python/.generated/
 /saic-build/

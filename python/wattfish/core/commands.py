@@ -2,7 +2,7 @@
 
 Every action of the UI is expressed as a command object and run through
 :func:`execute`. A timer (see ``core.schedule``) stores the very same objects
-as JSON and later runs them headless via ``mg4app-cli`` — so whatever the UI
+as JSON and later runs them headless via ``wattfish-cli`` — so whatever the UI
 can do, a schedule can do as well.
 """
 

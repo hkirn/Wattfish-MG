@@ -8,20 +8,48 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-ORGANIZATION = "org.mg4app"
-APPLICATION = "mg4app"
+ORGANIZATION = "org.wattfish"
+APPLICATION = "wattfish"
+# Configuration directory of the app before it was renamed (MG4App <= 0.2.0)
+LEGACY_DIR = ("org.mg4app", "mg4app")
 
 
 def config_dir() -> Path:
-    override = os.environ.get("MG4APP_CONFIG_DIR")
+    override = os.environ.get("WATTFISH_CONFIG_DIR")
     if override:
         return Path(override)
     base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
     return base / ORGANIZATION / APPLICATION
+
+
+def migrate_legacy_config(target: Path | None = None) -> list[str]:
+    """Copy config.json/security.json/schedules.json from the MG4App directory.
+
+    Only files missing in the new directory are copied; the old directory is
+    left untouched. Returns the names of the copied files. The sandboxed app
+    usually cannot see the old directory, so ``wattfish-cli migrate`` (run by
+    deploy.sh) does this outside the sandbox.
+    """
+    target = target or config_dir()
+    base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    legacy = base.joinpath(*LEGACY_DIR)
+    copied: list[str] = []
+    if not legacy.is_dir():
+        return copied
+    for name in ("config.json", "security.json", "schedules.json"):
+        src, dst = legacy / name, target / name
+        if src.is_file() and not dst.exists():
+            target.mkdir(parents=True, exist_ok=True)
+            os.chmod(target, 0o700)
+            shutil.copy2(src, dst)
+            os.chmod(dst, 0o600)
+            copied.append(name)
+    return copied
 
 
 @dataclass

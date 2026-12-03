@@ -12,9 +12,9 @@ from saic_ismart_client_ng.api.vehicle.climate.schema import HeatedSeat  # noqa:
 from saic_ismart_client_ng.api.vehicle.schema import BasicVehicleStatus  # noqa: E402
 from saic_ismart_client_ng.exceptions import SaicApiException, SaicLogoutException  # noqa: E402
 
-from mg4app.core.errors import AuthError, VehicleUnreachableError  # noqa: E402
-from mg4app.core.models import ClimateRequest, Seat  # noqa: E402
-from mg4app.providers.saic import provider as saic  # noqa: E402
+from wattfish.core.errors import AuthError, VehicleUnreachableError  # noqa: E402
+from wattfish.core.models import ClimateRequest, Seat  # noqa: E402
+from wattfish.providers.saic import provider as saic  # noqa: E402
 
 
 @pytest.mark.parametrize(

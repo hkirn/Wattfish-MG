@@ -82,7 +82,7 @@ Page {
                 textFormat: Text.StyledText
                 linkColor: Theme.primaryColor
                 onLinkActivated: Qt.openUrlExternally(link)
-                text: qsTr("MG4App %1 – unofficial remote control for SAIC vehicles (MG, Maxus). " +
+                text: qsTr("Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). " +
                            "Not affiliated with SAIC Motor or MG.").arg(app.version) +
                       "<br><br>" +
                       qsTr("Uses %1 (MIT license).")

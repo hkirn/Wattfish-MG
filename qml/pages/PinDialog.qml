@@ -75,7 +75,7 @@ Dialog {
     function bullets(n) { return n > 0 ? new Array(n + 1).join("● ") : "" }
 
     Component.onCompleted: {
-        py.call("mg4app.backend.security_status", [], function(s) {
+        py.call("wattfish.backend.security_status", [], function(s) {
             lockedSeconds = s.locked_seconds
         })
     }

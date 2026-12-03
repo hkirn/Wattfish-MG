@@ -6,19 +6,19 @@ import stat
 
 import pytest
 
-from mg4app.config import AppConfig, ConfigStore
-from mg4app.core.commands import (
+from wattfish.config import AppConfig, ConfigStore
+from wattfish.core.commands import (
     ClimateCommand,
     LockCommand,
     SeatHeatingCommand,
     command_from_dict,
 )
-from mg4app.core.models import Seat, VehicleStatus
-from mg4app.core.schedule import Schedule, ScheduleStore
-from mg4app.providers import create, describe_all
-from mg4app.providers.fake.provider import FakeProvider
+from wattfish.core.models import Seat, VehicleStatus
+from wattfish.core.schedule import Schedule, ScheduleStore
+from wattfish.providers import create, describe_all
+from wattfish.providers.fake.provider import FakeProvider
 
-PKG = pathlib.Path(__file__).resolve().parents[1] / "mg4app"
+PKG = pathlib.Path(__file__).resolve().parents[1] / "wattfish"
 
 
 def test_saic_library_only_imported_by_saic_provider():
