@@ -26,7 +26,8 @@ mg4app-cli (Timer, Tests)  ─────────┘          providers/sai
 | `python/mg4app/providers/` | Registry + Provider (`saic`, `demo`) |
 | `python/mg4app/backend.py` | Brücke zu QML (asyncio-Loop im Hintergrund-Thread, Events an QML) |
 | `python/mg4app/cli.py` | `mg4app-cli` – Headless-Zugriff (Login, Status, Befehle, Timer) |
-| `python/vendor/` | gebündelte, für Python 3.11 gepatchte Abhängigkeiten |
+| `third_party/saic-python-client-ng/` | Git-Submodul der SAIC-Library (fester Tag, unverändert) |
+| `python/vendor/` | gebündelte Abhängigkeiten der Library (httpx, tenacity, dacite …) |
 
 **Neue Marke/API:** Paket unter `python/mg4app/providers/<name>/` anlegen,
 `VehicleProvider` implementieren, in `providers/__init__.py` eintragen. Backend,
@@ -42,13 +43,33 @@ aufruft. Modell, Speicherung und CLI-Runner sind vorhanden; UI und
 ## Python 3.11
 
 Sailfish OS 5.x hat Python 3.11, die Library verlangt 3.12 – genutzt wird aber
-nur PEP-695-Syntax in `api/base.py`. `third_party/patches/py311_backport.py`
-ersetzt diese beim Vendoring und prüft alle Dateien gegen die 3.11-Grammatik.
+nur PEP-695-Syntax in `api/base.py`. Das Submodul bleibt unverändert:
+`tools/build_saic.py` kopiert die Library beim Bauen (RPM-Spec und Host-Tests)
+und wendet `third_party/patches/py311_backport.py` auf die Kopie an, das
+alle Dateien gegen die 3.11-Grammatik prüft.
+
+## Library-Submodul
+
+```bash
+# nach dem Klonen
+git submodule update --init
+
+# auf eine neue Version wechseln (Tags siehe git -C third_party/saic-python-client-ng tag)
+git -C third_party/saic-python-client-ng fetch --tags
+git -C third_party/saic-python-client-ng checkout 0.17.0
+git add third_party/saic-python-client-ng
+```
+
+Danach Abhängigkeiten in `tools/vendor.sh` mit der `pyproject.toml` der
+Library abgleichen, `./tools/vendor.sh` ausführen, Tests laufen lassen.
 
 ## Entwicklung
 
 ```bash
-# Abhängigkeiten neu holen (Versionen in tools/vendor.sh)
+# Repository samt Library-Submodul klonen
+git clone --recursive <repo-url>
+
+# Abhängigkeiten der Library neu holen (Versionen in tools/vendor.sh)
 ./tools/vendor.sh
 
 # Unit-Tests auf dem Host (pycryptodome + pytest werden benötigt)

@@ -37,6 +37,9 @@ behind a brand-neutral provider interface.
 %qmake5
 %make_build
 
+# saic_ismart_client_ng from the git submodule, backported to Python 3.11
+python3 %{_sourcedir}/../tools/build_saic.py saic-build
+
 # pycryptodome (C extension) is compiled for the target from the vendored sdist
 rm -rf pycryptodome-build && mkdir pycryptodome-build
 tar -xzf %{_sourcedir}/../third_party/pycryptodome-*.tar.gz -C pycryptodome-build --strip-components=1
@@ -48,6 +51,7 @@ cd ..
 %qmake5_install
 
 cp -a pycryptodome-build/lib/Crypto %{buildroot}%{_datadir}/%{name}/python/vendor/
+cp -a saic-build/saic_ismart_client_ng %{buildroot}%{_datadir}/%{name}/python/vendor/
 find %{buildroot}%{_datadir}/%{name}/python/vendor/Crypto -type d -name SelfTest -prune -exec rm -rf {} +
 find %{buildroot}%{_datadir}/%{name}/python -type d -name __pycache__ -prune -exec rm -rf {} +
 chmod 755 %{buildroot}%{_bindir}/mg4app-cli

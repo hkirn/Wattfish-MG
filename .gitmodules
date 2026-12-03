@@ -1,0 +1,3 @@
+[submodule "third_party/saic-python-client-ng"]
+	path = third_party/saic-python-client-ng
+	url = https://github.com/SAIC-iSmart-API/saic-python-client-ng.git

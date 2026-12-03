@@ -1,8 +1,13 @@
 #!/bin/sh
 # Fetch the pinned third-party Python packages and unpack them into
 # python/vendor/. Run on the host whenever a version below changes, then
-# commit the result. pycryptodome (C extension) is only stored as sdist in
-# third_party/ and compiled inside the Sailfish build target by the RPM spec.
+# commit the result.
+#
+# Not handled here:
+# - saic_ismart_client_ng itself: git submodule third_party/saic-python-client-ng,
+#   copied + backported to Python 3.11 at build time by tools/build_saic.py
+# - pycryptodome (C extension): stored as sdist in third_party/ and compiled
+#   inside the Sailfish build target by the RPM spec
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -14,8 +19,8 @@ COMMON="
 certifi==2026.11.20
 "
 
-# --- provider: saic (MG / SAIC iSmart) --------------------------------------
-SAIC_CLIENT="saic_ismart_client_ng==0.16.0"
+# --- provider: saic (MG / SAIC iSmart): dependencies of the client ----------
+# Keep in line with third_party/saic-python-client-ng/pyproject.toml
 SAIC_DEPS="
 httpx==0.28.1
 httpcore==1.0.9
@@ -34,9 +39,6 @@ mkdir -p "$DL" "$VENDOR"
 # shellcheck disable=SC2086
 python3 -m pip download -q --no-deps --only-binary=:all: \
     --python-version 3.11 --implementation py -d "$DL" $COMMON $SAIC_DEPS
-# The client declares Python >= 3.12; we backport it below.
-python3 -m pip download -q --no-deps --only-binary=:all: --ignore-requires-python \
-    -d "$DL" "$SAIC_CLIENT"
 python3 -m pip download -q --no-deps --no-binary=:all: -d "$DL" "$PYCRYPTODOME"
 
 for whl in "$DL"/*.whl; do
@@ -45,8 +47,6 @@ done
 # Drop metadata/bytecode we do not ship
 rm -rf "$VENDOR"/*.dist-info "$VENDOR"/bin
 find "$VENDOR" -name '__pycache__' -type d -prune -exec rm -rf {} +
-
-python3 "$ROOT/third_party/patches/py311_backport.py" "$VENDOR"
 
 mv "$DL"/pycryptodome-*.tar.gz "$ROOT/third_party/"
 rm -rf "$DL"
