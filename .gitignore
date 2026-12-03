@@ -12,3 +12,4 @@ icons/wattfish-preview.png
 .idea/
 /python/.generated/
 /saic-build/
+/dist/
