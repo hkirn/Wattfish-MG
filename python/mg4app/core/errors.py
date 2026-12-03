@@ -1,0 +1,37 @@
+"""Brand-neutral errors. Providers map their library exceptions onto these."""
+
+
+class ProviderError(Exception):
+    """Generic failure talking to the vehicle backend."""
+
+    code = "provider_error"
+
+
+class AuthError(ProviderError):
+    """Login failed or the session expired and could not be renewed."""
+
+    code = "auth"
+
+
+class VehicleUnreachableError(ProviderError):
+    """The vehicle did not answer (asleep, no network)."""
+
+    code = "unreachable"
+
+
+class RequestRejectedError(ProviderError):
+    """The vehicle/backend refused the command (e.g. door open, wrong state)."""
+
+    code = "rejected"
+
+
+class NotSupportedError(ProviderError):
+    """The provider or vehicle does not offer this function."""
+
+    code = "not_supported"
+
+
+class ConfigurationError(ProviderError):
+    """App is not configured (no login data, unknown provider)."""
+
+    code = "config"

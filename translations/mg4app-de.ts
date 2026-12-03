@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="de">
+<context>
+    <name>ClimatePage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Climate &amp; heating</source>
+        <translation>Klima &amp; Heizung</translation>
+    </message>
+    <message>
+        <source>Climate</source>
+        <translation>Klimaanlage</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>an</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <source>Interior</source>
+        <translation>Innen</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>Temperatur</translation>
+    </message>
+    <message>
+        <source>Fan speed</source>
+        <translation>Gebläse</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Starten</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stoppen</translation>
+    </message>
+    <message>
+        <source>Defrost</source>
+        <translation>Enteisen</translation>
+    </message>
+    <message>
+        <source>Heating</source>
+        <translation>Heizung</translation>
+    </message>
+    <message>
+        <source>Seat front left</source>
+        <translation>Sitz vorne links</translation>
+    </message>
+    <message>
+        <source>Seat front right</source>
+        <translation>Sitz vorne rechts</translation>
+    </message>
+    <message>
+        <source>level %1</source>
+        <translation>Stufe %1</translation>
+    </message>
+    <message>
+        <source>Seat rear left</source>
+        <translation>Sitz hinten links</translation>
+    </message>
+    <message>
+        <source>Seat rear right</source>
+        <translation>Sitz hinten rechts</translation>
+    </message>
+    <message>
+        <source>Steering wheel heating</source>
+        <translation>Lenkradheizung</translation>
+    </message>
+    <message>
+        <source>Rear window heating</source>
+        <translation>Heckscheibenheizung</translation>
+    </message>
+    <message>
+        <source>Commands are sent via the manufacturer&apos;s server and can take up to 30 seconds while the vehicle wakes up.</source>
+        <translation>Befehle laufen über den Server des Herstellers und können bis zu 30 Sekunden dauern, während das Fahrzeug aufwacht.</translation>
+    </message>
+</context>
+<context>
+    <name>CoverPage</name>
+    <message>
+        <source>MG4App</source>
+        <translation>MG4App</translation>
+    </message>
+    <message>
+        <source>Updating…</source>
+        <translation>Aktualisiere…</translation>
+    </message>
+    <message>
+        <source>Charging</source>
+        <translation>Lädt</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>Verriegelt</translation>
+    </message>
+    <message>
+        <source>Unlocked</source>
+        <translation>Entriegelt</translation>
+    </message>
+</context>
+<context>
+    <name>LoginPage</name>
+    <message>
+        <source>Log in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <source>Use the account of the vehicle manufacturer&apos;s app. The credentials are stored on this device only.</source>
+        <translation>Verwende das Konto der Hersteller-App. Die Zugangsdaten werden nur auf diesem Gerät gespeichert.</translation>
+    </message>
+    <message>
+        <source>Service</source>
+        <translation>Dienst</translation>
+    </message>
+</context>
+<context>
+    <name>Provider</name>
+    <message>
+        <source>E-mail address</source>
+        <translation>E-Mail-Adresse</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Passwort</translation>
+    </message>
+    <message>
+        <source>Region</source>
+        <translation>Region</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Benutzername</translation>
+    </message>
+    <message>
+        <source>MG Europe</source>
+        <translation>MG Europa</translation>
+    </message>
+    <message>
+        <source>MG Australia / NZ</source>
+        <translation>MG Australien / NZ</translation>
+    </message>
+    <message>
+        <source>MG Turkey</source>
+        <translation>MG Türkei</translation>
+    </message>
+    <message>
+        <source>MG Brazil</source>
+        <translation>MG Brasilien</translation>
+    </message>
+    <message>
+        <source>Maxus Europe</source>
+        <translation>Maxus Europa</translation>
+    </message>
+    <message>
+        <source>Demo vehicle</source>
+        <translation>Demo-Fahrzeug</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Log out</source>
+        <translation>Abmelden</translation>
+    </message>
+    <message>
+        <source>Logging out</source>
+        <translation>Abmelden</translation>
+    </message>
+    <message>
+        <source>Change vehicle</source>
+        <translation>Fahrzeug wechseln</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Vehicle</source>
+        <translation>Fahrzeug</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>VIN</source>
+        <translation>FIN</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Über</translation>
+    </message>
+    <message>
+        <source>MG4App %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
+        <translation>MG4App %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.</translation>
+    </message>
+    <message>
+        <source>Uses %1 (MIT license).</source>
+        <translation>Verwendet %1 (MIT-Lizenz).</translation>
+    </message>
+</context>
+<context>
+    <name>StartupPage</name>
+    <message>
+        <source>Starting…</source>
+        <translation>Starte…</translation>
+    </message>
+</context>
+<context>
+    <name>VehiclePage</name>
+    <message>
+        <source>front left</source>
+        <translation>vorne links</translation>
+    </message>
+    <message>
+        <source>front right</source>
+        <translation>vorne rechts</translation>
+    </message>
+    <message>
+        <source>rear left</source>
+        <translation>hinten links</translation>
+    </message>
+    <message>
+        <source>rear right</source>
+        <translation>hinten rechts</translation>
+    </message>
+    <message>
+        <source>all closed</source>
+        <translation>alle geschlossen</translation>
+    </message>
+    <message>
+        <source>open: %1</source>
+        <translation>offen: %1</translation>
+    </message>
+    <message>
+        <source>Updated %1</source>
+        <translation>Aktualisiert %1</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Climate &amp; heating</source>
+        <translation>Klima &amp; Heizung</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Vehicle</source>
+        <translation>Fahrzeug</translation>
+    </message>
+    <message>
+        <source>Range %1</source>
+        <translation>Reichweite %1</translation>
+    </message>
+    <message>
+        <source>Charging</source>
+        <translation>Lädt</translation>
+    </message>
+    <message>
+        <source>Plugged in</source>
+        <translation>Angesteckt</translation>
+    </message>
+    <message>
+        <source>Access</source>
+        <translation>Zugang</translation>
+    </message>
+    <message>
+        <source>Doors</source>
+        <translation>Türen</translation>
+    </message>
+    <message>
+        <source>locked</source>
+        <translation>verriegelt</translation>
+    </message>
+    <message>
+        <source>unlocked</source>
+        <translation>entriegelt</translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation>Verriegeln</translation>
+    </message>
+    <message>
+        <source>Unlock</source>
+        <translation>Entriegeln</translation>
+    </message>
+    <message>
+        <source>Unlocking vehicle</source>
+        <translation>Fahrzeug wird entriegelt</translation>
+    </message>
+    <message>
+        <source>Open tailgate</source>
+        <translation>Heckklappe öffnen</translation>
+    </message>
+    <message>
+        <source>Opening tailgate</source>
+        <translation>Heckklappe wird geöffnet</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Windows</source>
+        <translation>Fenster</translation>
+    </message>
+    <message>
+        <source>Tailgate</source>
+        <translation>Heckklappe</translation>
+    </message>
+    <message>
+        <source>open</source>
+        <translation>offen</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>geschlossen</translation>
+    </message>
+    <message>
+        <source>Bonnet</source>
+        <translation>Motorhaube</translation>
+    </message>
+    <message>
+        <source>Climate</source>
+        <translation>Klimaanlage</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>an</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <source>Interior</source>
+        <translation>Innen</translation>
+    </message>
+    <message>
+        <source>Outside</source>
+        <translation>Außen</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Kilometerstand</translation>
+    </message>
+    <message>
+        <source>12 V battery</source>
+        <translation>12-V-Batterie</translation>
+    </message>
+    <message>
+        <source>Showing the last values stored by the server. Pull down and choose Refresh to wake up the vehicle.</source>
+        <translation>Angezeigt werden die zuletzt auf dem Server gespeicherten Werte. Zum Aufwecken des Fahrzeugs nach unten ziehen und „Aktualisieren“ wählen.</translation>
+    </message>
+    <message>
+        <source>No data yet</source>
+        <translation>Noch keine Daten</translation>
+    </message>
+    <message>
+        <source>Pull down to refresh</source>
+        <translation>Zum Aktualisieren nach unten ziehen</translation>
+    </message>
+    <message>
+        <source>Central locking</source>
+        <translation>Zentralverriegelung</translation>
+    </message>
+</context>
+<context>
+    <name>VehicleSelectPage</name>
+    <message>
+        <source>Select vehicle</source>
+        <translation>Fahrzeug wählen</translation>
+    </message>
+    <message>
+        <source>No vehicles</source>
+        <translation>Keine Fahrzeuge</translation>
+    </message>
+</context>
+<context>
+    <name>mg4app</name>
+    <message>
+        <source>Login failed. Please check your credentials.</source>
+        <translation>Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.</translation>
+    </message>
+    <message>
+        <source>The vehicle could not be reached. Try again later.</source>
+        <translation>Das Fahrzeug ist nicht erreichbar. Bitte später erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>The vehicle rejected the command.</source>
+        <translation>Das Fahrzeug hat den Befehl abgelehnt.</translation>
+    </message>
+    <message>
+        <source>This function is not supported by your vehicle.</source>
+        <translation>Diese Funktion wird von deinem Fahrzeug nicht unterstützt.</translation>
+    </message>
+    <message>
+        <source>Please log in first.</source>
+        <translation>Bitte zuerst anmelden.</translation>
+    </message>
+    <message>
+        <source>Communication with the server failed.</source>
+        <translation>Die Verbindung zum Server ist fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Logging in…</source>
+        <translation>Anmeldung läuft…</translation>
+    </message>
+    <message>
+        <source>Waking up the vehicle…</source>
+        <translation>Fahrzeug wird aufgeweckt…</translation>
+    </message>
+    <message>
+        <source>Locking…</source>
+        <translation>Verriegeln…</translation>
+    </message>
+    <message>
+        <source>Unlocking…</source>
+        <translation>Entriegeln…</translation>
+    </message>
+    <message>
+        <source>Opening tailgate…</source>
+        <translation>Heckklappe öffnen…</translation>
+    </message>
+    <message>
+        <source>Sending climate command…</source>
+        <translation>Klimabefehl wird gesendet…</translation>
+    </message>
+    <message>
+        <source>Starting defrost…</source>
+        <translation>Enteisung wird gestartet…</translation>
+    </message>
+    <message>
+        <source>Sending heating command…</source>
+        <translation>Heizbefehl wird gesendet…</translation>
+    </message>
+    <message>
+        <source>Please wait…</source>
+        <translation>Bitte warten…</translation>
+    </message>
+    <message>
+        <source>No vehicle found in this account.</source>
+        <translation>In diesem Konto wurde kein Fahrzeug gefunden.</translation>
+    </message>
+    <message>
+        <source>Internal error. See the system log for details.</source>
+        <translation>Interner Fehler. Details im Systemprotokoll.</translation>
+    </message>
+</context>
+</TS>

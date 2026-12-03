@@ -1,0 +1,214 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import "Format.js" as F
+
+Page {
+    id: page
+    allowedOrientations: Orientation.All
+
+    readonly property var s: app.status
+    readonly property bool hasStatus: F.known(s.timestamp)
+
+    function sideName(key) {
+        switch (key) {
+        case "front_left":  return qsTr("front left")
+        case "front_right": return qsTr("front right")
+        case "rear_left":   return qsTr("rear left")
+        case "rear_right":  return qsTr("rear right")
+        }
+        return key
+    }
+
+    function openText(map) {
+        if (!map || Object.keys(map).length === 0) return "–"
+        var open = F.openParts(map)
+        if (open.length === 0) return qsTr("all closed")
+        return qsTr("open: %1").arg(open.map(sideName).join(", "))
+    }
+
+    function boolText(v, yes, no) { return F.known(v) ? (v ? yes : no) : "–" }
+
+    function updatedText() {
+        if (!hasStatus) return ""
+        var d = new Date(s.timestamp * 1000)
+        return qsTr("Updated %1").arg(Format.formatDate(d, Formatter.DurationElapsed))
+    }
+
+    // refresh the relative time label once a minute
+    Timer {
+        id: clock
+        property int tick: 0
+        interval: 60000; repeat: true
+        running: page.status === PageStatus.Active && Qt.application.active
+        onTriggered: tick++
+    }
+
+    SilicaFlickable {
+        anchors.fill: parent
+        contentHeight: column.height + Theme.paddingLarge
+
+        PullDownMenu {
+            busy: app.busy
+            MenuItem {
+                text: qsTr("Settings")
+                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+            }
+            MenuItem {
+                text: qsTr("Climate & heating")
+                visible: app.has("climate") || app.has("seat_heating_front")
+                onClicked: pageStack.push(Qt.resolvedUrl("ClimatePage.qml"))
+            }
+            MenuItem {
+                text: qsTr("Refresh")
+                enabled: !app.busy
+                onClicked: app.refresh(true)
+            }
+        }
+
+        Column {
+            id: column
+            width: parent.width
+
+            PageHeader {
+                title: app.vehicle.name || qsTr("Vehicle")
+                description: clock.tick >= 0 ? page.updatedText() : ""
+            }
+
+            // ---- battery -------------------------------------------------------
+            Item {
+                width: parent.width
+                height: socLabel.height + rangeLabel.height + Theme.paddingLarge
+
+                Label {
+                    id: socLabel
+                    x: Theme.horizontalPageMargin
+                    text: F.known(page.s.soc) ? Math.round(page.s.soc) + " %" : "–"
+                    font.pixelSize: Theme.fontSizeHuge * 1.5
+                    font.family: Theme.fontFamilyHeading
+                    color: Theme.highlightColor
+                }
+                Label {
+                    id: rangeLabel
+                    anchors {
+                        top: socLabel.bottom
+                        left: socLabel.left
+                    }
+                    text: qsTr("Range %1").arg(F.number(page.s.range_km, 0, "km"))
+                    color: Theme.secondaryHighlightColor
+                    font.pixelSize: Theme.fontSizeMedium
+                }
+            }
+
+            ProgressBar {
+                width: parent.width
+                minimumValue: 0
+                maximumValue: 100
+                value: F.known(page.s.soc) ? page.s.soc : 0
+                label: page.s.charging ? qsTr("Charging") : (page.s.plugged_in ? qsTr("Plugged in") : "")
+            }
+
+            Item {
+                width: parent.width
+                height: busyRow.visible ? busyRow.height + Theme.paddingMedium : 0
+                Behavior on height { NumberAnimation { duration: 150 } }
+
+                Row {
+                    id: busyRow
+                    visible: app.busy
+                    x: Theme.horizontalPageMargin
+                    spacing: Theme.paddingMedium
+                    BusyIndicator {
+                        size: BusyIndicatorSize.ExtraSmall
+                        running: app.busy
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Label {
+                        text: app.operationText(app.busyOperation)
+                        color: Theme.highlightColor
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                }
+            }
+
+            // ---- access ----------------------------------------------------------
+            SectionHeader { text: qsTr("Access") }
+
+            DetailItem {
+                label: qsTr("Central locking")
+                value: page.boolText(page.s.locked, qsTr("locked"), qsTr("unlocked"))
+            }
+
+            ButtonLayout {
+                width: parent.width
+                Button {
+                    text: qsTr("Lock")
+                    visible: app.has("lock")
+                    enabled: !app.busy
+                    onClicked: app.command({ type: "lock" })
+                }
+                Button {
+                    text: qsTr("Unlock")
+                    visible: app.has("unlock")
+                    enabled: !app.busy
+                    onClicked: Remorse.popupAction(page, qsTr("Unlocking vehicle"),
+                                                   function() { app.command({ type: "unlock" }) })
+                }
+                Button {
+                    text: qsTr("Open tailgate")
+                    visible: app.has("tailgate")
+                    enabled: !app.busy
+                    onClicked: Remorse.popupAction(page, qsTr("Opening tailgate"),
+                                                   function() { app.command({ type: "tailgate" }) })
+                }
+            }
+
+            // ---- status ----------------------------------------------------------
+            SectionHeader { text: qsTr("Status") }
+
+            DetailItem { label: qsTr("Doors"); value: page.openText(page.s.doors_open) }
+            DetailItem { label: qsTr("Windows"); value: page.openText(page.s.windows_open) }
+            DetailItem {
+                label: qsTr("Tailgate")
+                value: page.boolText(page.s.tailgate_open, qsTr("open"), qsTr("closed"))
+            }
+            DetailItem {
+                label: qsTr("Bonnet")
+                visible: F.known(page.s.bonnet_open)
+                value: page.boolText(page.s.bonnet_open, qsTr("open"), qsTr("closed"))
+            }
+            DetailItem {
+                label: qsTr("Climate")
+                value: page.boolText(page.s.climate_on, qsTr("on"), qsTr("off"))
+            }
+            DetailItem { label: qsTr("Interior"); value: F.number(page.s.interior_temp, 0, "°C") }
+            DetailItem { label: qsTr("Outside"); value: F.number(page.s.exterior_temp, 0, "°C") }
+            DetailItem { label: qsTr("Odometer"); value: F.number(page.s.odometer_km, 0, "km") }
+            DetailItem {
+                label: qsTr("12 V battery")
+                visible: F.known(page.s.battery_voltage)
+                value: F.number(page.s.battery_voltage, 1, "V")
+            }
+
+            Item { width: 1; height: Theme.paddingLarge }
+
+            Label {
+                visible: page.hasStatus && !app.statusFresh
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Showing the last values stored by the server. " +
+                           "Pull down and choose Refresh to wake up the vehicle.")
+            }
+        }
+
+        ViewPlaceholder {
+            enabled: !page.hasStatus && !app.busy
+            text: qsTr("No data yet")
+            hintText: qsTr("Pull down to refresh")
+        }
+
+        VerticalScrollDecorator { }
+    }
+}

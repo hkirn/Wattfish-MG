@@ -1,0 +1,64 @@
+Name:       mg4app
+
+# Bundled Python modules (incl. pycryptodome .so files) are private to the app
+%global __provides_exclude_from ^%{_datadir}/%{name}/.*$
+%global __requires_exclude_from ^%{_datadir}/%{name}/.*$
+
+Summary:    Remote control for MG / SAIC vehicles
+Version:    0.1.0
+Release:    1
+License:    MIT
+URL:        https://github.com/SAIC-iSmart-API/saic-python-client-ng
+Source0:    %{name}-%{version}.tar.bz2
+Requires:   sailfishsilica-qt5 >= 0.10.9
+Requires:   libsailfishapp-launcher
+Requires:   pyotherside-qml-plugin-python3-qt5
+Requires:   python3-base
+BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2
+BuildRequires:  pkgconfig(Qt5Core)
+BuildRequires:  pkgconfig(Qt5Qml)
+BuildRequires:  pkgconfig(Qt5Quick)
+BuildRequires:  qt5-qttools-linguist
+BuildRequires:  desktop-file-utils
+BuildRequires:  python3-devel
+BuildRequires:  python3-setuptools
+BuildRequires:  gcc
+
+%description
+Unofficial Sailfish OS app to control MG (SAIC iSmart) vehicles: battery and
+vehicle status, lock/unlock, climate and heating. Uses saic-python-client-ng
+behind a brand-neutral provider interface.
+
+
+%prep
+%setup -q -n %{name}-%{version}
+
+%build
+%qmake5
+%make_build
+
+# pycryptodome (C extension) is compiled for the target from the vendored sdist
+rm -rf pycryptodome-build && mkdir pycryptodome-build
+tar -xzf %{_sourcedir}/../third_party/pycryptodome-*.tar.gz -C pycryptodome-build --strip-components=1
+cd pycryptodome-build
+python3 setup.py build --build-lib "$PWD/lib"
+cd ..
+
+%install
+%qmake5_install
+
+cp -a pycryptodome-build/lib/Crypto %{buildroot}%{_datadir}/%{name}/python/vendor/
+find %{buildroot}%{_datadir}/%{name}/python/vendor/Crypto -type d -name SelfTest -prune -exec rm -rf {} +
+find %{buildroot}%{_datadir}/%{name}/python -type d -name __pycache__ -prune -exec rm -rf {} +
+chmod 755 %{buildroot}%{_bindir}/mg4app-cli
+
+desktop-file-install --delete-original \
+  --dir %{buildroot}%{_datadir}/applications \
+  %{buildroot}%{_datadir}/applications/*.desktop
+
+%files
+%defattr(-,root,root,-)
+%{_bindir}/mg4app-cli
+%{_datadir}/%{name}
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/*/apps/%{name}.png

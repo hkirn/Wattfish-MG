@@ -1,0 +1,4 @@
+#!/bin/sh
+# Headless MG4App command line (used by timers). See python/mg4app/cli.py
+APPDIR=/usr/share/mg4app/python
+PYTHONPATH="$APPDIR:$APPDIR/vendor${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m mg4app.cli "$@"

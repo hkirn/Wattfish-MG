@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=mg4app
+Exec=sailfish-qml mg4app
+Name=MG4App
+Name[de]=MG4App
+Comment=Remote control for your MG
+Comment[de]=Fernsteuerung für deinen MG
+
+[X-Sailjail]
+OrganizationName=org.mg4app
+ApplicationName=mg4app
+Permissions=Internet

@@ -1,0 +1,93 @@
+import asyncio
+import datetime as dt
+import pathlib
+import re
+import stat
+
+import pytest
+
+from mg4app.config import AppConfig, ConfigStore
+from mg4app.core.commands import (
+    ClimateCommand,
+    LockCommand,
+    SeatHeatingCommand,
+    command_from_dict,
+)
+from mg4app.core.models import Seat, VehicleStatus
+from mg4app.core.schedule import Schedule, ScheduleStore
+from mg4app.providers import create, describe_all
+from mg4app.providers.fake.provider import FakeProvider
+
+PKG = pathlib.Path(__file__).resolve().parents[1] / "mg4app"
+
+
+def test_saic_library_only_imported_by_saic_provider():
+    offenders = [
+        p.relative_to(PKG)
+        for p in PKG.rglob("*.py")
+        if re.search(r"^\s*(from|import)\s+saic_ismart_client_ng", p.read_text(), re.M)
+        and "providers/saic" not in p.as_posix()
+    ]
+    assert offenders == []
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        LockCommand(),
+        ClimateCommand(on=True, temperature_c=21, fan_level=3),
+        SeatHeatingCommand(seat=Seat.REAR_LEFT, level=1),
+    ],
+)
+def test_command_roundtrip(command):
+    assert command_from_dict(command.to_dict()) == command
+
+
+def test_unknown_command():
+    with pytest.raises(ValueError):
+        command_from_dict({"type": "self_destruct"})
+
+
+def test_commands_run_on_provider():
+    provider = FakeProvider({"username": "x"})
+    provider.delay = 0
+    asyncio.run(command_from_dict({"type": "unlock"}).run(provider, "V"))
+    asyncio.run(SeatHeatingCommand(seat="front_right", level=2).run(provider, "V"))
+    assert provider.status.locked is False
+    assert provider.status.seat_heating["front_right"] == 2
+
+
+def test_status_merge_keeps_known_values():
+    a = VehicleStatus(soc=50, locked=True, doors_open={"front_left": False})
+    b = VehicleStatus(soc=60, doors_open={"rear_left": True})
+    merged = a.merged_with(b)
+    assert merged.soc == 60 and merged.locked is True
+    assert merged.doors_open == {"front_left": False, "rear_left": True}
+
+
+def test_schedule_roundtrip_and_next_run(tmp_path):
+    s = Schedule(vehicle_id="V", time="07:15", weekdays=(0, 1, 2, 3, 4),
+                 commands=[ClimateCommand(on=True, temperature_c=22)])
+    store = ScheduleStore(tmp_path / "s.json")
+    store.upsert(s)
+    loaded = store.get(s.id)
+    assert loaded == s
+    saturday = dt.datetime(2026, 12, 5, 8, 0)
+    assert loaded.next_run(saturday) == dt.datetime(2026, 12, 7, 7, 15)
+    assert stat.S_IMODE((tmp_path / "s.json").stat().st_mode) == 0o600
+
+
+def test_config_is_private(tmp_path):
+    store = ConfigStore(tmp_path / "cfg")
+    store.save(AppConfig(provider="demo", settings={"password": "secret"}, vehicle_id="V"))
+    assert stat.S_IMODE(store.path.stat().st_mode) == 0o600
+    assert store.load().settings["password"] == "secret"
+    store.clear()
+    assert not store.load().is_complete
+
+
+def test_registry_lists_login_fields():
+    ids = {p["id"]: p for p in describe_all()}
+    assert {"saic", "demo"} <= ids.keys()
+    assert [f["key"] for f in ids["saic"]["fields"]] == ["username", "password", "region"]
+    assert isinstance(create("demo", {"username": "x"}), FakeProvider)

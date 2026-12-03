@@ -1,0 +1,242 @@
+"""Bridge between QML (PyOtherSide) and the brand-neutral core.
+
+QML calls the plain functions at the bottom of this module. They return
+immediately; work runs on a private asyncio loop in a background thread and
+results come back as PyOtherSide events:
+
+=================  ===========================================================
+event              payload
+=================  ===========================================================
+``busy``           (bool running, str operation)
+``loggedIn``       (list vehicles)
+``loggedOut``      ()
+``vehicle``        (dict: id, name, model, features[], limits{})
+``status``         (dict VehicleStatus, bool fresh)
+``commandDone``    (str command type)
+``error``          (str code, str operation, str detail)
+=================  ===========================================================
+
+Error *codes* (see core.errors) are translated to text in QML.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import threading
+from typing import TYPE_CHECKING, Any
+
+from mg4app import __version__, providers
+from mg4app.config import AppConfig, ConfigStore
+from mg4app.core.commands import command_from_dict
+from mg4app.core.errors import AuthError, ConfigurationError, ProviderError
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Coroutine
+
+    from mg4app.core.provider import VehicleProvider
+
+LOG = logging.getLogger(__name__)
+
+
+def _default_sender(event: str, *args: Any) -> None:
+    try:
+        import pyotherside  # noqa: PLC0415 - only available inside the app
+    except ImportError:
+        LOG.info("event %s %r", event, args)
+        return
+    pyotherside.send(event, *args)
+
+
+class Backend:
+    def __init__(
+        self,
+        store: ConfigStore | None = None,
+        sender: Callable[..., None] = _default_sender,
+    ) -> None:
+        self.store = store or ConfigStore()
+        self.send = sender
+        self.config: AppConfig = self.store.load()
+        self.provider: VehicleProvider | None = None
+        self.loop = asyncio.new_event_loop()
+        self._thread = threading.Thread(target=self.loop.run_forever, name="mg4app-loop", daemon=True)
+        self._thread.start()
+
+    # ---- infrastructure ---------------------------------------------------
+    def _submit(self, operation: str, coro: Coroutine[Any, Any, Any]) -> Any:
+        """Run ``coro`` on the loop; report busy state and errors to QML."""
+
+        async def wrapper() -> Any:
+            self.send("busy", True, operation)
+            try:
+                return await coro
+            except AuthError as exc:
+                self.send("error", exc.code, operation, str(exc))
+            except ProviderError as exc:
+                self.send("error", exc.code, operation, str(exc))
+            except Exception as exc:  # noqa: BLE001 - never kill the loop
+                LOG.exception("%s failed", operation)
+                self.send("error", "internal", operation, f"{type(exc).__name__}: {exc}")
+            finally:
+                self.send("busy", False, operation)
+            return None
+
+        return asyncio.run_coroutine_threadsafe(wrapper(), self.loop)
+
+    def _require_provider(self) -> VehicleProvider:
+        if self.provider is None:
+            if not self.config.is_complete:
+                raise ConfigurationError("not configured")
+            self.provider = providers.create(self.config.provider, self.config.settings)
+        return self.provider
+
+    def _vehicle_meta(self) -> dict[str, Any]:
+        provider = self._require_provider()
+        vid = self.config.vehicle_id
+        return {
+            "id": vid,
+            "features": sorted(f.value for f in provider.capabilities(vid)),
+            "limits": provider.climate_limits(vid).to_dict(),
+        }
+
+    # ---- API for QML ----------------------------------------------------------
+    def startup(self) -> dict[str, Any]:
+        """Synchronous: what the UI needs to pick its first page."""
+        return {
+            "configured": self.config.is_complete and bool(self.config.vehicle_id),
+            "provider": self.config.provider,
+            "providers": providers.describe_all(),
+            "version": __version__,
+        }
+
+    def login(self, provider_id: str, settings: dict[str, Any]) -> None:
+        async def run() -> None:
+            await self._close_provider()
+            provider = providers.create(provider_id, settings)
+            try:
+                await provider.login()
+                vehicles = await provider.list_vehicles()
+            except BaseException:
+                await provider.close()
+                raise
+            self.provider = provider
+            self.config = AppConfig(provider=provider_id, settings=dict(settings))
+            if len(vehicles) == 1:
+                self.config.vehicle_id = vehicles[0].id
+            self.store.save(self.config)
+            self.send("loggedIn", [v.to_dict() for v in vehicles])
+            if self.config.vehicle_id:
+                await self._announce_vehicle()
+
+        self._submit("login", run())
+
+    def select_vehicle(self, vehicle_id: str) -> None:
+        async def run() -> None:
+            self.config.vehicle_id = vehicle_id
+            self.store.save(self.config)
+            await self._announce_vehicle()
+
+        self._submit("selectVehicle", run())
+
+    def resume(self) -> None:
+        """App start with existing config: announce vehicle + cached status."""
+        self._submit("resume", self._announce_vehicle())
+
+    async def _announce_vehicle(self) -> None:
+        provider = self._require_provider()
+        vehicles = await provider.list_vehicles()  # also fills provider caches
+        meta = self._vehicle_meta()
+        info = next((v for v in vehicles if v.id == self.config.vehicle_id), None)
+        if info:
+            meta.update(name=info.name, model=info.model, brand=info.brand)
+        self.send("vehicle", meta)
+        await self._refresh(fresh=False)
+
+    async def _refresh(self, *, fresh: bool) -> None:
+        provider = self._require_provider()
+        status = await provider.get_status(self.config.vehicle_id, fresh=fresh)
+        self.send("status", status.to_dict(), fresh)
+
+    def refresh(self, fresh: bool = True) -> None:
+        self._submit("refresh", self._refresh(fresh=bool(fresh)))
+
+    def run_command(self, command: dict[str, Any]) -> None:
+        cmd = command_from_dict(command)
+
+        async def run() -> None:
+            provider = self._require_provider()
+            await cmd.run(provider, self.config.vehicle_id)
+            self.send("commandDone", cmd.type)
+            await self._refresh(fresh=False)
+
+        self._submit(cmd.type, run())
+
+    def logout(self) -> None:
+        async def run() -> None:
+            if self.provider is not None:
+                await self.provider.logout()
+            await self._close_provider()
+            self.store.clear()
+            self.config = AppConfig()
+            self.send("loggedOut")
+
+        self._submit("logout", run())
+
+    async def _close_provider(self) -> None:
+        if self.provider is not None:
+            try:
+                await self.provider.close()
+            finally:
+                self.provider = None
+
+    def shutdown(self) -> None:
+        fut = asyncio.run_coroutine_threadsafe(self._close_provider(), self.loop)
+        try:
+            fut.result(timeout=3)
+        except Exception:  # noqa: BLE001
+            LOG.debug("close failed", exc_info=True)
+        self.loop.call_soon_threadsafe(self.loop.stop)
+
+
+# ---- module level functions for PyOtherSide --------------------------------
+_backend: Backend | None = None
+
+
+def _get() -> Backend:
+    global _backend  # noqa: PLW0603
+    if _backend is None:
+        _backend = Backend()
+    return _backend
+
+
+def startup() -> dict[str, Any]:
+    return _get().startup()
+
+
+def login(provider_id: str, settings: dict[str, Any]) -> None:
+    _get().login(provider_id, dict(settings))
+
+
+def resume() -> None:
+    _get().resume()
+
+
+def select_vehicle(vehicle_id: str) -> None:
+    _get().select_vehicle(vehicle_id)
+
+
+def refresh(fresh: bool = True) -> None:
+    _get().refresh(fresh)
+
+
+def run_command(command: dict[str, Any]) -> None:
+    _get().run_command(dict(command))
+
+
+def logout() -> None:
+    _get().logout()
+
+
+def shutdown() -> None:
+    if _backend is not None:
+        _backend.shutdown()

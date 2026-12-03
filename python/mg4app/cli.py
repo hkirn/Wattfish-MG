@@ -1,0 +1,140 @@
+"""Headless entry point (``mg4app-cli``) — used by timers and for testing.
+
+    mg4app-cli login --username you@example.com [--region mg_eu]
+    mg4app-cli status [--fresh]
+    mg4app-cli exec '{"type": "climate", "on": true, "temperature_c": 21}'
+    mg4app-cli schedules
+    mg4app-cli run-schedule <id>
+
+Uses the same configuration, providers and command objects as the app.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import getpass
+import json
+import logging
+import sys
+import time
+
+from mg4app import providers
+from mg4app.config import AppConfig, ConfigStore
+from mg4app.core.commands import command_from_dict
+from mg4app.core.errors import ConfigurationError, ProviderError
+from mg4app.core.schedule import ScheduleStore
+
+
+async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
+    config = store.load()
+    if not config.is_complete or not config.vehicle_id:
+        raise ConfigurationError("App is not configured - log in via the app first")
+    provider = providers.create(config.provider, config.settings)
+    try:
+        await provider.login()
+        return await func(provider, config.vehicle_id)
+    finally:
+        await provider.close()
+
+
+async def _status(store: ConfigStore, fresh: bool) -> int:
+    async def run(provider, vid):  # noqa: ANN001, ANN202
+        return await provider.get_status(vid, fresh=fresh)
+
+    status = await _with_provider(store, run)
+    print(json.dumps(status.to_dict(), indent=2))
+    return 0
+
+
+async def _exec(store: ConfigStore, raw: str) -> int:
+    command = command_from_dict(json.loads(raw))
+    await _with_provider(store, lambda p, vid: command.run(p, vid))
+    print(f"{command.type}: ok")
+    return 0
+
+
+async def _login(store: ConfigStore, provider_id: str, settings: dict) -> int:
+    provider = providers.create(provider_id, settings)
+    try:
+        await provider.login()
+        vehicles = await provider.list_vehicles()
+    finally:
+        await provider.close()
+    for v in vehicles:
+        print(f"{v.id}  {v.name}  {v.brand or ''} {v.model or ''}")
+    config = AppConfig(provider=provider_id, settings=settings,
+                       vehicle_id=vehicles[0].id if len(vehicles) == 1 else "")
+    store.save(config)
+    print(f"saved to {store.path}")
+    return 0
+
+
+async def _run_schedule(store: ConfigStore, schedule_id: str) -> int:
+    schedules = ScheduleStore(store.schedules_path)
+    schedule = schedules.get(schedule_id)
+    if schedule is None:
+        print(f"unknown schedule {schedule_id}", file=sys.stderr)
+        return 2
+    if not schedule.enabled:
+        return 0
+
+    async def run(provider, vid):  # noqa: ANN001, ANN202
+        for command in schedule.commands:
+            await command.run(provider, schedule.vehicle_id or vid)
+
+    result = "ok"
+    try:
+        await _with_provider(store, run)
+    except ProviderError as exc:
+        result = exc.code
+        raise
+    finally:
+        schedule.last_run = int(time.time())
+        schedule.last_result = result
+        if not schedule.weekdays:  # one-shot timer
+            schedule.enabled = False
+        schedules.upsert(schedule)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="mg4app-cli")
+    parser.add_argument("-v", "--verbose", action="store_true")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p_login = sub.add_parser("login", help="log in and store the configuration")
+    p_login.add_argument("--provider", default="saic")
+    p_login.add_argument("--username", required=True)
+    p_login.add_argument("--region", default="mg_eu")
+    p_status = sub.add_parser("status", help="print vehicle status as JSON")
+    p_status.add_argument("--fresh", action="store_true", help="wake the car")
+    p_exec = sub.add_parser("exec", help="run a command given as JSON")
+    p_exec.add_argument("command")
+    sub.add_parser("schedules", help="list stored timers")
+    p_run = sub.add_parser("run-schedule", help="execute a stored timer")
+    p_run.add_argument("schedule_id")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.WARNING)
+
+    store = ConfigStore()
+    try:
+        if args.cmd == "login":
+            settings = {"username": args.username, "region": args.region,
+                        "password": getpass.getpass("Password: ")}
+            return asyncio.run(_login(store, args.provider, settings))
+        if args.cmd == "status":
+            return asyncio.run(_status(store, args.fresh))
+        if args.cmd == "exec":
+            return asyncio.run(_exec(store, args.command))
+        if args.cmd == "schedules":
+            items = ScheduleStore(store.schedules_path).load()
+            print(json.dumps([s.to_dict() for s in items], indent=2))
+            return 0
+        return asyncio.run(_run_schedule(store, args.schedule_id))
+    except ProviderError as exc:
+        print(f"error [{exc.code}]: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

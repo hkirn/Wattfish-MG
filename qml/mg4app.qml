@@ -1,0 +1,154 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import io.thp.pyotherside 1.5
+import "pages"
+
+ApplicationWindow {
+    id: app
+
+    // ---- state shared by all pages (filled by Python events) -------------
+    property bool ready: false
+    property string version: ""
+    property var providers: []
+    property var vehicles: []
+    property var vehicle: ({})          // id, name, model, brand, features[], limits{}
+    property var status: ({})           // see mg4app.core.models.VehicleStatus
+    property var features: []
+    property var limits: ({ temp_min: 16, temp_max: 28, temp_default: 22, fan_levels: 5,
+                            seat_heat_levels_front: 3, seat_heat_levels_rear: 1 })
+    property int busyCount: 0
+    property string busyOperation: ""
+    readonly property bool busy: busyCount > 0
+    property bool statusFresh: false
+
+    // last climate settings chosen by the user (session only)
+    property int climateTemperature: limits.temp_default
+    property int climateFan: 3
+
+    signal loginFailed(string code, string detail)
+    signal commandFinished(string command)
+
+    initialPage: Component { StartupPage { } }
+    cover: Qt.resolvedUrl("cover/CoverPage.qml")
+    allowedOrientations: Orientation.All
+
+    function has(feature) { return features.indexOf(feature) >= 0 }
+
+    // ---- actions ------------------------------------------------------------
+    function login(providerId, settings) { py.call("mg4app.backend.login", [providerId, settings]) }
+    function selectVehicle(id) { py.call("mg4app.backend.select_vehicle", [id]) }
+    function refresh(fresh) { py.call("mg4app.backend.refresh", [fresh === undefined ? true : fresh]) }
+    function command(cmd) { py.call("mg4app.backend.run_command", [cmd]) }
+    function logout() { py.call("mg4app.backend.logout", []) }
+
+    function showVehiclePage() {
+        pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehiclePage.qml"))
+    }
+    function showLoginPage() {
+        pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
+    }
+
+    function errorText(code, operation) {
+        switch (code) {
+        case "auth":          return qsTr("Login failed. Please check your credentials.")
+        case "unreachable":   return qsTr("The vehicle could not be reached. Try again later.")
+        case "rejected":      return qsTr("The vehicle rejected the command.")
+        case "not_supported": return qsTr("This function is not supported by your vehicle.")
+        case "config":        return qsTr("Please log in first.")
+        default:              return qsTr("Communication with the server failed.")
+        }
+    }
+
+    function operationText(op) {
+        switch (op) {
+        case "login":   return qsTr("Logging in…")
+        case "refresh": return qsTr("Waking up the vehicle…")
+        case "lock":    return qsTr("Locking…")
+        case "unlock":  return qsTr("Unlocking…")
+        case "tailgate": return qsTr("Opening tailgate…")
+        case "climate": return qsTr("Sending climate command…")
+        case "defrost": return qsTr("Starting defrost…")
+        case "seat_heating":
+        case "steering_wheel_heating":
+        case "rear_window_heating": return qsTr("Sending heating command…")
+        default:        return qsTr("Please wait…")
+        }
+    }
+
+    Notice {
+        id: notice
+        duration: Notice.Long
+    }
+
+    Python {
+        id: py
+
+        Component.onCompleted: {
+            addImportPath(Qt.resolvedUrl("../python"))
+            addImportPath(Qt.resolvedUrl("../python/vendor"))
+
+            setHandler("busy", function(running, operation) {
+                busyCount = Math.max(0, busyCount + (running ? 1 : -1))
+                if (running) busyOperation = operation
+            })
+            setHandler("loggedIn", function(list) {
+                vehicles = list
+                if (list.length === 1) {
+                    showVehiclePage()
+                } else if (list.length === 0) {
+                    notice.text = qsTr("No vehicle found in this account.")
+                    notice.show()
+                } else {
+                    pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehicleSelectPage.qml"))
+                }
+            })
+            setHandler("loggedOut", function() {
+                vehicle = ({}); status = ({}); features = []; vehicles = []
+                showLoginPage()
+            })
+            setHandler("vehicle", function(meta) {
+                vehicle = meta
+                features = meta.features
+                limits = meta.limits
+                climateTemperature = meta.limits.temp_default
+            })
+            setHandler("status", function(s, fresh) {
+                status = s
+                statusFresh = fresh
+            })
+            setHandler("commandDone", function(cmd) { commandFinished(cmd) })
+            setHandler("error", function(code, operation, detail) {
+                console.warn("mg4app error", code, operation, detail)
+                if (operation === "login") {
+                    loginFailed(code, detail)
+                    return
+                }
+                notice.text = errorText(code, operation)
+                notice.show()
+                if (code === "auth" || code === "config") showLoginPage()
+            })
+
+            importModule("mg4app.backend", function() {
+                call("mg4app.backend.startup", [], function(result) {
+                    providers = result.providers
+                    version = result.version
+                    ready = true
+                    if (result.configured) {
+                        showVehiclePage()
+                        call("mg4app.backend.resume", [])
+                    } else {
+                        showLoginPage()
+                    }
+                })
+            })
+        }
+
+        onError: {
+            console.error("python error: " + traceback)
+            notice.text = qsTr("Internal error. See the system log for details.")
+            notice.show()
+        }
+    }
+
+    Component.onDestruction: py.call_sync("mg4app.backend.shutdown", [])
+}

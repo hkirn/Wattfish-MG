@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Fill translations/mg4app-de.ts with the German texts below.
+
+Workflow: build once (or run lupdate) to collect new strings, add their
+German text to DE, run this script, rebuild.
+"""
+import pathlib
+import xml.etree.ElementTree as ET
+
+DE = {
+    "Refresh": "Aktualisieren",
+    "Climate & heating": "Klima & Heizung",
+    "Climate": "Klimaanlage",
+    "State": "Zustand",
+    "on": "an",
+    "off": "aus",
+    "Interior": "Innen",
+    "Temperature": "Temperatur",
+    "Fan speed": "Gebläse",
+    "Apply": "Übernehmen",
+    "Start": "Starten",
+    "Stop": "Stoppen",
+    "Defrost": "Enteisen",
+    "Heating": "Heizung",
+    "Seat front left": "Sitz vorne links",
+    "Seat front right": "Sitz vorne rechts",
+    "level %1": "Stufe %1",
+    "Seat rear left": "Sitz hinten links",
+    "Seat rear right": "Sitz hinten rechts",
+    "Steering wheel heating": "Lenkradheizung",
+    "Rear window heating": "Heckscheibenheizung",
+    "Commands are sent via the manufacturer's server and can take up to 30 seconds while the vehicle wakes up.":
+        "Befehle laufen über den Server des Herstellers und können bis zu 30 Sekunden dauern, während das Fahrzeug aufwacht.",
+    "MG4App": "MG4App",
+    "Updating…": "Aktualisiere…",
+    "Charging": "Lädt",
+    "Locked": "Verriegelt",
+    "Unlocked": "Entriegelt",
+    "Log in": "Anmelden",
+    "Use the account of the vehicle manufacturer's app. The credentials are stored on this device only.":
+        "Verwende das Konto der Hersteller-App. Die Zugangsdaten werden nur auf diesem Gerät gespeichert.",
+    "Service": "Dienst",
+    "E-mail address": "E-Mail-Adresse",
+    "Password": "Passwort",
+    "Region": "Region",
+    "User name": "Benutzername",
+    "MG Europe": "MG Europa",
+    "MG Australia / NZ": "MG Australien / NZ",
+    "MG Turkey": "MG Türkei",
+    "MG Brazil": "MG Brasilien",
+    "Maxus Europe": "Maxus Europa",
+    "Demo vehicle": "Demo-Fahrzeug",
+    "Log out": "Abmelden",
+    "Logging out": "Abmelden",
+    "Change vehicle": "Fahrzeug wechseln",
+    "Settings": "Einstellungen",
+    "Vehicle": "Fahrzeug",
+    "Name": "Name",
+    "Model": "Modell",
+    "VIN": "FIN",
+    "About": "Über",
+    "MG4App %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.":
+        "MG4App %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.",
+    "Uses %1 (MIT license).": "Verwendet %1 (MIT-Lizenz).",
+    "Starting…": "Starte…",
+    "front left": "vorne links",
+    "front right": "vorne rechts",
+    "rear left": "hinten links",
+    "rear right": "hinten rechts",
+    "all closed": "alle geschlossen",
+    "open: %1": "offen: %1",
+    "Updated %1": "Aktualisiert %1",
+    "Range %1": "Reichweite %1",
+    "Plugged in": "Angesteckt",
+    "Access": "Zugang",
+    "Central locking": "Zentralverriegelung",
+    "Doors": "Türen",
+    "locked": "verriegelt",
+    "unlocked": "entriegelt",
+    "Lock": "Verriegeln",
+    "Unlock": "Entriegeln",
+    "Unlocking vehicle": "Fahrzeug wird entriegelt",
+    "Open tailgate": "Heckklappe öffnen",
+    "Opening tailgate": "Heckklappe wird geöffnet",
+    "Status": "Status",
+    "Windows": "Fenster",
+    "Tailgate": "Heckklappe",
+    "open": "offen",
+    "closed": "geschlossen",
+    "Bonnet": "Motorhaube",
+    "Outside": "Außen",
+    "Odometer": "Kilometerstand",
+    "12 V battery": "12-V-Batterie",
+    "Showing the last values stored by the server. Pull down and choose Refresh to wake up the vehicle.":
+        "Angezeigt werden die zuletzt auf dem Server gespeicherten Werte. Zum Aufwecken des Fahrzeugs nach unten ziehen und „Aktualisieren“ wählen.",
+    "No data yet": "Noch keine Daten",
+    "Pull down to refresh": "Zum Aktualisieren nach unten ziehen",
+    "Select vehicle": "Fahrzeug wählen",
+    "No vehicles": "Keine Fahrzeuge",
+    "Login failed. Please check your credentials.": "Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.",
+    "The vehicle could not be reached. Try again later.": "Das Fahrzeug ist nicht erreichbar. Bitte später erneut versuchen.",
+    "The vehicle rejected the command.": "Das Fahrzeug hat den Befehl abgelehnt.",
+    "This function is not supported by your vehicle.": "Diese Funktion wird von deinem Fahrzeug nicht unterstützt.",
+    "Please log in first.": "Bitte zuerst anmelden.",
+    "Communication with the server failed.": "Die Verbindung zum Server ist fehlgeschlagen.",
+    "Logging in…": "Anmeldung läuft…",
+    "Waking up the vehicle…": "Fahrzeug wird aufgeweckt…",
+    "Locking…": "Verriegeln…",
+    "Unlocking…": "Entriegeln…",
+    "Opening tailgate…": "Heckklappe öffnen…",
+    "Sending climate command…": "Klimabefehl wird gesendet…",
+    "Starting defrost…": "Enteisung wird gestartet…",
+    "Sending heating command…": "Heizbefehl wird gesendet…",
+    "Please wait…": "Bitte warten…",
+    "No vehicle found in this account.": "In diesem Konto wurde kein Fahrzeug gefunden.",
+    "Internal error. See the system log for details.": "Interner Fehler. Details im Systemprotokoll.",
+}
+
+path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "mg4app-de.ts"
+tree = ET.parse(path)
+missing = []
+for msg in tree.getroot().iter("message"):
+    if msg.find("translation").get("type") in ("obsolete", "vanished"):
+        continue
+    src = msg.find("source").text
+    tr = msg.find("translation")
+    if src in DE:
+        tr.text = DE[src]
+        tr.attrib.pop("type", None)
+    else:
+        missing.append(src)
+tree.write(path, encoding="utf-8", xml_declaration=True)
+print("missing:", missing or "none")

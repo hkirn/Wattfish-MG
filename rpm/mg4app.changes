@@ -1,0 +1,4 @@
+* Thu Dec 03 2026 MG4App 0.1.0-1
+- First version: status & battery, lock/unlock, tailgate, climate and heating
+- Brand-neutral provider interface, SAIC iSmart provider, demo provider
+- Command/timer model and headless mg4app-cli prepared for heating timers
