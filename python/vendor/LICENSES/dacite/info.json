@@ -1,0 +1,9 @@
+{
+  "name": "dacite",
+  "version": "1.9.3",
+  "license": "MIT",
+  "url": "https://github.com/konradhalas/dacite",
+  "files": [
+    "LICENSE"
+  ]
+}

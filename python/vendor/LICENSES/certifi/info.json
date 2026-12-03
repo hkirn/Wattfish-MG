@@ -1,0 +1,9 @@
+{
+  "name": "certifi",
+  "version": "2026.11.20",
+  "license": "MPL-2.0",
+  "url": "https://github.com/certifi/python-certifi",
+  "files": [
+    "LICENSE"
+  ]
+}

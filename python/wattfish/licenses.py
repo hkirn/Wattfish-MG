@@ -1,0 +1,64 @@
+"""License information of Wattfish and the third-party code it bundles.
+
+Third-party licenses are collected at build time into ``LICENSES/<name>/``
+(license files + ``info.json``, see tools/collect_licenses.py) inside the
+vendor directory. All ``LICENSES`` folders found on ``sys.path`` are listed,
+so this also works in the source tree and the host tests.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from wattfish import __version__
+
+_OWN_LICENSE_CANDIDATES = (
+    Path("/usr/share/licenses/wattfish/LICENSE"),
+    Path(__file__).resolve().parents[2] / "LICENSE",   # source tree
+)
+
+
+def _read_text(files: list[Path]) -> str:
+    parts = []
+    for f in files:
+        try:
+            body = f.read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            continue
+        parts.append(body if len(files) == 1 else f"── {f.name} ──\n\n{body}")
+    return "\n\n".join(parts)
+
+
+def third_party(search_path: list[str] | None = None) -> list[dict[str, Any]]:
+    seen: dict[str, dict[str, Any]] = {}
+    for entry in search_path if search_path is not None else sys.path:
+        base = Path(entry or ".") / "LICENSES"
+        if not base.is_dir():
+            continue
+        for info_file in sorted(base.glob("*/info.json")):
+            try:
+                info = json.loads(info_file.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            files = [info_file.parent / name for name in info.get("files", [])]
+            info["text"] = _read_text(files)
+            seen.setdefault(info["name"].lower(), info)
+    return sorted(seen.values(), key=lambda i: i["name"].lower())
+
+
+def own() -> dict[str, Any]:
+    path = next((p for p in _OWN_LICENSE_CANDIDATES if p.is_file()), None)
+    return {
+        "name": "Wattfish",
+        "version": __version__,
+        "license": "MIT",
+        "url": "",
+        "text": _read_text([path]) if path else "",
+    }
+
+
+def all_licenses() -> list[dict[str, Any]]:
+    return [own(), *third_party()]

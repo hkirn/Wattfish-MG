@@ -145,6 +145,27 @@
     </message>
 </context>
 <context>
+    <name>LicenseTextPage</name>
+    <message>
+        <location filename="../qml/pages/LicenseTextPage.qml" line="16"/>
+        <source>Open project website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/LicenseTextPage.qml" line="38"/>
+        <source>License text not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <location filename="../qml/pages/LicensesPage.qml" line="21"/>
+        <source>Licenses</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LoginPage</name>
     <message>
         <location filename="../qml/pages/LoginPage.qml" line="66"/>
@@ -378,7 +399,12 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="88"/>
-        <source>Uses %1 (MIT license).</source>
+        <source>Wattfish is free software under the MIT license. It uses %1 and further open source libraries.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="97"/>
+        <source>Licenses</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

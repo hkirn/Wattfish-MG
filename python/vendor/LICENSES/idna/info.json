@@ -1,0 +1,9 @@
+{
+  "name": "idna",
+  "version": "3.20",
+  "license": "BSD-3-Clause",
+  "url": "https://github.com/kjd/idna",
+  "files": [
+    "LICENSE.md"
+  ]
+}

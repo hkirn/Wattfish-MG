@@ -44,7 +44,9 @@ python3 -m pip download -q --no-deps --no-binary=:all: -d "$DL" "$PYCRYPTODOME"
 for whl in "$DL"/*.whl; do
     python3 -m zipfile -e "$whl" "$VENDOR"
 done
-# Drop metadata/bytecode we do not ship
+# Keep the license texts (python/vendor/LICENSES/<name>/), then drop the
+# remaining metadata/bytecode we do not ship
+python3 "$ROOT/tools/collect_licenses.py" dist-info "$VENDOR"
 rm -rf "$VENDOR"/*.dist-info "$VENDOR"/bin
 find "$VENDOR" -name '__pycache__' -type d -prune -exec rm -rf {} +
 

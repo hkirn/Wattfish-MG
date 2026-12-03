@@ -1,174 +1,468 @@
 # Wattfish
 
-Inoffizielle Sailfish-OS-App zur Fernsteuerung von MG-Fahrzeugen (SAIC iSmart):
-Akku/Reichweite und Fahrzeugstatus, Ver-/Entriegeln, Heckklappe, Klima,
-Enteisen, Sitz-, Lenkrad- und Heckscheibenheizung.
+Wattfish is an unofficial [Sailfish OS](https://sailfishos.org) app to remote
+control connected cars from your phone. The first supported backend is the
+**SAIC iSmart** cloud used by **MG** (e.g. MG4 Electric) and Maxus vehicles.
 
-Silica-QML-Oberfläche + Python-Backend über PyOtherSide. Die SAIC-API wird über
-[saic-python-client-ng](https://github.com/SAIC-iSmart-API/saic-python-client-ng)
-(MIT) angesprochen – gekapselt hinter einer markenneutralen Provider-Schnittstelle.
+The app is written in QML with Sailfish Silica for the user interface and
+Python for the logic, connected through
+[PyOtherSide](https://github.com/thp/pyotherside). The SAIC API is accessed via
+[saic-python-client-ng](https://github.com/SAIC-iSmart-API/saic-python-client-ng),
+hidden behind a brand-neutral provider interface so that other brands or APIs
+can be added later.
 
-## Architektur
+> **Disclaimer:** Wattfish is not affiliated with, endorsed or supported by
+> SAIC Motor, MG or Jolla. It uses an unofficial API that may change at any
+> time. Use at your own risk – especially for commands that open the vehicle.
 
-```
-QML (qml/)  ──PyOtherSide──>  wattfish.backend  ──>  core.commands / core.provider
-                                    │                     ▲
-wattfish-cli (Timer, Tests)  ─────────┘          providers/saic  (einziger Ort mit saic_ismart_client_ng)
-                                               providers/fake  (Demo-Fahrzeug, WATTFISH_DEMO=1)
-```
+---
 
-| Pfad | Inhalt |
+## Screenshots
+
+| Vehicle | Climate & heating | Settings |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/vehicle.png" width="240" alt="Vehicle page with state of charge, range and status"> | <img src="docs/screenshots/climate.png" width="240" alt="Climate and heating controls"> | <img src="docs/screenshots/settings.png" width="240" alt="Settings with security code and licenses"> |
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Getting started](#getting-started)
+- [Using the app](#using-the-app)
+- [Security code](#security-code)
+- [Command line (`wattfish-cli`)](#command-line-wattfish-cli)
+- [Data and privacy](#data-and-privacy)
+- [Architecture](#architecture)
+- [Adding another brand or API](#adding-another-brand-or-api)
+- [Building from source](#building-from-source)
+- [Testing](#testing)
+- [Translations and icon](#translations-and-icon)
+- [Third-party library and Python 3.11](#third-party-library-and-python-311)
+- [Upgrading from MG4App](#upgrading-from-mg4app)
+- [Roadmap](#roadmap)
+- [Licenses](#licenses)
+
+---
+
+## Features
+
+| Area | What you can do |
 |---|---|
-| `python/wattfish/core/models.py` | neutrale Datentypen (`VehicleStatus`, `Feature`, `Seat`, `ClimateLimits` …) |
-| `python/wattfish/core/provider.py` | abstrakte `VehicleProvider`-Schnittstelle |
-| `python/wattfish/core/commands.py` | Befehle als serialisierbare Objekte (UI und Timer nutzen dieselben) |
-| `python/wattfish/core/schedule.py` | Timer-Modell, `ScheduleStore`, `ScheduleBackend` (Vorbereitung Zeitschaltung) |
-| `python/wattfish/providers/` | Registry + Provider (`saic`, `demo`) |
-| `python/wattfish/backend.py` | Brücke zu QML (asyncio-Loop im Hintergrund-Thread, Events an QML) |
-| `python/wattfish/cli.py` | `wattfish-cli` – Headless-Zugriff (Login, Status, Befehle, Timer) |
-| `third_party/saic-python-client-ng/` | Git-Submodul der SAIC-Library (fester Tag, unverändert) |
-| `python/vendor/` | gebündelte Abhängigkeiten der Library (httpx, tenacity, dacite …) |
+| **Status** | State of charge, electric range, central locking, doors, windows, tailgate, bonnet, interior and outside temperature, odometer, 12 V battery, charging/plugged-in state |
+| **Access** | Lock, unlock, open tailgate – unlock and tailgate optionally protected by a [security code](#security-code) |
+| **Climate** | Start/stop climate with target temperature and fan speed, windscreen defrost |
+| **Heating** | Front seat heating (levels), rear seat heating (on/off, if available), steering wheel and rear window heating |
+| **Cover** | State of charge, range and lock state on the Sailfish cover, with a refresh action |
+| **Misc** | English and German UI, portrait and landscape, demo vehicle for testing without a car, headless command line tool |
 
-**Neue Marke/API:** Paket unter `python/wattfish/providers/<name>/` anlegen,
-`VehicleProvider` implementieren, in `providers/__init__.py` eintragen. Backend,
-CLI und QML bleiben unverändert; die UI blendet Funktionen anhand von
-`capabilities()` ein/aus und baut das Login-Formular aus `settings_schema()`.
+Functions the vehicle does not support are hidden automatically.
 
-**Zeitschaltung (geplant):** Ein `Schedule` enthält Befehlsobjekte. Ausgeführt
-wird er entweder fahrzeugseitig (`Feature.CLIMATE_SCHEDULE`) oder auf dem
-Telefon per systemd-User-Timer/`timed`, der `wattfish-cli run-schedule <id>`
-aufruft. Modell, Speicherung und CLI-Runner sind vorhanden; UI und
-`ScheduleBackend`-Implementierungen fehlen noch.
+Commands go through the manufacturer's cloud and wake up the car, so they can
+take up to about 30 seconds. The app first shows the last values stored on the
+server (cheap, does not wake the car); pull down and choose *Refresh* to fetch
+live data.
 
-## Sicherheitscode
+Verified on a real MG4 Electric: status, climate (target temperature) and seat
+heating.
 
-Optionaler numerischer Code (4–8 Ziffern), festgelegt unter Einstellungen →
-Sicherheit. Ist er gesetzt, fragen Entriegeln und Heckklappe öffnen ihn ab
-(statt der Rückgängig-Leiste). Geprüft wird im Python-Backend
-(`python/wattfish/security.py`), also auch für `wattfish-cli`; Befehle mit
-`security_relevant = True` sind in Timern grundsätzlich verboten.
+## Requirements
 
-- Gespeichert nur als gesalzener PBKDF2-Hash in `security.json` (Modus 0600).
-- Ab dem 3. Fehlversuch Sperre: 30 s, dann jeweils verdoppelt, max. 15 min.
-- Ändern/Entfernen erfordert den aktuellen Code; er bleibt beim Abmelden erhalten.
+**On the phone**
+
+- Sailfish OS 5.x (developed and tested with 5.1, aarch64)
+- An account in the manufacturer's app (MG iSMART) with the car added to it
+- Developer mode for installing the RPM (Settings → Developer tools)
+
+Runtime dependencies (`pyotherside-qml-plugin-python3-qt5`, Python 3,
+Silica) come from the Jolla repositories and are pulled in automatically by
+`pkcon`.
+
+**For building**
+
+- [Sailfish SDK](https://docs.sailfishos.org/Tools/Sailfish_SDK/) with the
+  `sfdk` command line tool and the SailfishOS 5.1 build targets
+- `git`, `python3` (≥ 3.10) with `pip`; for host tests additionally `pytest`
+  and `pycryptodome`; for re-rendering the icon `Pillow`
+
+## Installation
+
+### With `deploy.sh` (recommended)
+
+Enable *Remote connection* in the phone's developer mode and set a password.
+The phone's IP address is shown there as well (`192.168.2.15` over USB).
 
 ```bash
-wattfish-cli pin set        # bzw. change / clear
-wattfish-cli exec '{"type": "unlock"}' --pin 1234
+./deploy.sh                          # newest RPM from build-aarch64/RPMS/
+./deploy.sh path/to/wattfish.rpm     # a specific RPM
 ```
 
-## Python 3.11
+The script asks for the IP address, then
 
-Sailfish OS 5.x hat Python 3.11, die Library verlangt 3.12 – genutzt wird aber
-nur PEP-695-Syntax in `api/base.py`. Das Submodul bleibt unverändert:
-`tools/build_saic.py` kopiert die Library beim Bauen (RPM-Spec und Host-Tests)
-und wendet `third_party/patches/py311_backport.py` auf die Kopie an, das
-alle Dateien gegen die 3.11-Grammatik prüft.
+1. copies the RPM to the phone via `scp`,
+2. installs it with `devel-su pkcon install-local`,
+3. runs `wattfish-cli migrate` (takes over data of the former MG4App, see below),
+4. removes the RPM from the phone again – also if the installation failed.
 
-## Library-Submodul
+You enter the developer mode password twice: once for SSH (one shared
+connection is used for all steps) and once for `devel-su`.
 
-```bash
-# nach dem Klonen
-git submodule update --init
-
-# auf eine neue Version wechseln (Tags siehe git -C third_party/saic-python-client-ng tag)
-git -C third_party/saic-python-client-ng fetch --tags
-git -C third_party/saic-python-client-ng checkout 0.17.0
-git add third_party/saic-python-client-ng
-```
-
-Danach Abhängigkeiten in `tools/vendor.sh` mit der `pyproject.toml` der
-Library abgleichen, `./tools/vendor.sh` ausführen, Tests laufen lassen.
-
-## Entwicklung
+### Manually
 
 ```bash
-# Repository samt Library-Submodul klonen
-git clone --recursive <repo-url>
-
-# Abhängigkeiten der Library neu holen (Versionen in tools/vendor.sh)
-./tools/vendor.sh
-
-# Unit-Tests auf dem Host (pycryptodome + pytest werden benötigt)
-cd python && python3 -m pytest tests
-
-# RPM bauen
-mkdir -p build-aarch64 && cd build-aarch64
-sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
-
-# Icons neu rendern / Übersetzungen eintragen
-python3 tools/make_icons.py
-python3 tools/translations_de.py
-```
-
-pycryptodome wird im RPM-Build aus `third_party/pycryptodome-*.tar.gz` für das
-Ziel kompiliert.
-
-Demo-Fahrzeug ohne Cloud (z. B. im Emulator): App mit `WATTFISH_DEMO=1` starten.
-
-## Installation auf dem Gerät mit deploy.sh
-
-```bash
-./deploy.sh                      # neuestes RPM aus build-aarch64/RPMS/
-./deploy.sh pfad/zu/wattfish.rpm # bestimmtes RPM
-```
-
-Das Skript fragt die IP (Vorgabe `192.168.2.15`), kopiert das RPM per SCP,
-installiert es mit `devel-su pkcon install-local` und löscht das RPM danach
-wieder vom Gerät – auch wenn die Installation fehlschlägt. Das
-Entwicklermodus-Passwort wird zweimal eingegeben: einmal für SSH (eine
-gemeinsame Verbindung für alle Schritte) und einmal für `devel-su`.
-Anschließend übernimmt `wattfish-cli migrate` ggf. die Daten der früheren MG4App.
-
-## Umstieg von MG4App (≤ 0.2.0)
-
-Die App hieß bis Version 0.2.0 „MG4App“. Das RPM `wattfish` ersetzt das alte
-Paket `mg4app` automatisch (`Obsoletes`). Login-Daten, Sicherheitscode und
-Timer liegen jetzt in `~/.config/org.wattfish/wattfish/`; `wattfish-cli migrate`
-kopiert sie einmalig aus `~/.config/org.mg4app/mg4app/` (deploy.sh macht das
-automatisch, der alte Ordner bleibt unverändert und kann danach gelöscht werden).
-
-## Installation auf dem Gerät (SCP + Konsole, manuell)
-
-Voraussetzung: Auf dem Telefon ist der Entwicklermodus aktiv
-(Einstellungen → Entwicklerwerkzeuge), „Remote-Verbindung“ eingeschaltet und
-ein Passwort gesetzt. Die IP steht ebenfalls dort (per USB meist `192.168.2.15`,
-sonst die WLAN-Adresse).
-
-```bash
-# 1. RPM auf das Telefon kopieren
-scp build-aarch64/RPMS/wattfish-0.2.0-1.aarch64.rpm defaultuser@192.168.2.15:/home/defaultuser/
-
-# 2. Per SSH anmelden
+scp build-aarch64/RPMS/wattfish-<version>-1.aarch64.rpm defaultuser@192.168.2.15:
 ssh defaultuser@192.168.2.15
-
-# 3. Auf dem Telefon als root installieren (devel-su fragt nach dem Entwicklerpasswort);
-#    fehlende Abhängigkeiten wie PyOtherSide holt pkcon aus den Jolla-Repositories
-devel-su pkcon -y install-local /home/defaultuser/wattfish-0.2.0-1.aarch64.rpm
+devel-su pkcon -y install-local wattfish-<version>-1.aarch64.rpm
+rm wattfish-<version>-1.aarch64.rpm
 ```
 
-Update: neues RPM kopieren und denselben `pkcon install-local`-Befehl erneut
-ausführen (vorher die Versionsnummer in `rpm/wattfish.spec` erhöhen).
-
-Prüfen bzw. deinstallieren (auf dem Telefon):
+To update, increase the version in `rpm/wattfish.spec`, rebuild and install the
+new RPM the same way. Check or remove the installation on the phone with:
 
 ```bash
 rpm -q wattfish
 devel-su pkcon remove wattfish
 ```
 
-Logausgaben der App beim Testen ansehen (auf dem Telefon):
+## Getting started
+
+1. Start Wattfish from the app grid.
+2. Log in with the e-mail address and password of your MG iSMART account and
+   choose your region (MG Europe, Australia/NZ, Turkey, Brazil or Maxus Europe).
+3. If the account contains several vehicles, pick one. With a single vehicle
+   the app opens its page directly.
+
+The credentials are stored on the phone only (see
+[Data and privacy](#data-and-privacy)).
+
+## Using the app
+
+**Vehicle page** – large state of charge display and range, followed by the
+*Access* section (lock / unlock / open tailgate) and the full status list.
+Pull-down menu: *Settings*, *Climate & heating*, *Refresh*.
+
+Without a security code, *Unlock* and *Open tailgate* show the usual Sailfish
+remorse timer, so an accidental tap can still be cancelled.
+
+**Climate & heating** – choose temperature (MG4: 17–31 °C) and fan speed, then
+*Start* / *Apply* / *Stop*; *Defrost* starts the windscreen defrost. Seat
+heating levels are chosen from a combo box, steering wheel and rear window
+heating are switches. All controls show the state reported by the car.
+
+**Settings** – vehicle details (name, model, VIN), *Change vehicle* (with
+several cars), the [security code](#security-code), *Log out* and *About* with
+the list of [licenses](#licenses).
+
+**Cover** – state of charge, range and locked/unlocked/charging; the cover
+action refreshes the data.
+
+**Error messages** – e.g. *The vehicle could not be reached* (car asleep or no
+network) or *The vehicle rejected the command* (for instance a door is open).
+If the login expires, the app logs in again automatically; if that fails
+(changed password) it returns to the login page.
+
+## Security code
+
+An optional numeric code (4–8 digits) protects the commands that open the
+vehicle: **unlock** and **open tailgate**.
+
+- Set, change or remove it under *Settings → Security*. Changing and removing
+  require the current code.
+- When set, those commands ask for the code on a keypad instead of the remorse
+  timer.
+- After the 3rd wrong attempt the code is locked for 30 s, doubling with every
+  further wrong attempt up to 15 minutes. A correct code resets the counter.
+- The code is checked in the Python backend, so the same rules apply to
+  `wattfish-cli`. Commands that open the vehicle are never allowed in timers.
+- It is stored only as a salted PBKDF2-SHA256 hash (100 000 iterations) in
+  `security.json` (mode 0600) and survives logging out.
+
+```bash
+wattfish-cli pin set          # or: change / clear
+wattfish-cli exec '{"type": "unlock"}' --pin 1234
+```
+
+## Command line (`wattfish-cli`)
+
+`wattfish-cli` uses the same configuration, providers and commands as the app.
+It is meant for testing, scripting and (later) timers.
+
+| Command | Purpose |
+|---|---|
+| `wattfish-cli login --username you@example.com [--region mg_eu]` | log in (password is prompted) and store the configuration |
+| `wattfish-cli status [--fresh]` | print the vehicle status as JSON; `--fresh` wakes the car |
+| `wattfish-cli exec '<json>' [--pin CODE]` | run a command |
+| `wattfish-cli pin set\|change\|clear` | manage the security code |
+| `wattfish-cli schedules` | list stored timers |
+| `wattfish-cli run-schedule <id>` | execute a stored timer |
+| `wattfish-cli migrate` | copy data from the former MG4App configuration |
+
+Regions: `mg_eu`, `mg_au`, `mg_tr`, `mg_br`, `maxus_eu`.
+
+Commands for `exec`:
+
+```json
+{"type": "lock"}
+{"type": "unlock"}
+{"type": "tailgate"}
+{"type": "climate", "on": true, "temperature_c": 21, "fan_level": 3}
+{"type": "climate", "on": false}
+{"type": "defrost"}
+{"type": "seat_heating", "seat": "front_left", "level": 2}
+{"type": "steering_wheel_heating", "on": true}
+{"type": "rear_window_heating", "on": false}
+```
+
+Seats: `front_left`, `front_right`, `rear_left`, `rear_right` (rear seats are
+on/off only).
+
+## Data and privacy
+
+All data stays on the phone and is only sent to the manufacturer's cloud.
+
+| File (in `~/.config/org.wattfish/wattfish/`) | Content |
+|---|---|
+| `config.json` | provider, login data (user name, **password in plain text**, region), selected vehicle |
+| `security.json` | hash of the security code and lockout state |
+| `schedules.json` | stored timers |
+
+All files are created with mode 0600, the directory with 0700. The app runs
+inside the Sailjail sandbox with the `Internet` permission only.
+
+Logging out deletes `config.json`; the security code is kept.
+
+## Architecture
+
+```
+┌──────────────────────────┐     ┌────────────────────┐
+│ QML / Silica UI (qml/)   │     │ wattfish-cli       │
+└────────────┬─────────────┘     └─────────┬──────────┘
+             │ PyOtherSide                 │
+┌────────────▼─────────────────────────────▼──────────┐
+│ wattfish.backend  (asyncio loop in a thread, events) │
+│ wattfish.security (security code)                    │
+├──────────────────────────────────────────────────────┤
+│ wattfish.core – brand-neutral                        │
+│   models · provider interface · commands · schedule  │
+├──────────────────────────────────────────────────────┤
+│ wattfish.providers                                   │
+│   saic  → saic-python-client-ng → SAIC iSmart cloud  │
+│   fake  → simulated demo vehicle                     │
+└──────────────────────────────────────────────────────┘
+```
+
+- **QML** never talks to a vendor library. It calls functions of
+  `wattfish.backend` and receives events (`busy`, `loggedIn`, `vehicle`,
+  `status`, `commandDone`, `error`). Error codes are translated in QML.
+- **Backend** runs all network work on its own asyncio loop in a background
+  thread, so the UI never blocks.
+- **Commands** (`core/commands.py`) are serialisable objects. The UI, the CLI
+  and timers all execute the same objects; commands that open the vehicle are
+  flagged `security_relevant`.
+- **Providers** translate between the brand-neutral models and a concrete
+  API. Only `providers/saic/` imports `saic_ismart_client_ng`; a unit test
+  enforces this.
+
+| Path | Content |
+|---|---|
+| `qml/` | Silica UI: pages, cover, keypad dialog |
+| `python/wattfish/core/` | models, `VehicleProvider` interface, errors, commands, schedules |
+| `python/wattfish/providers/` | provider registry, `saic` and `fake` providers |
+| `python/wattfish/backend.py` | bridge to QML |
+| `python/wattfish/cli.py` | command line tool |
+| `python/wattfish/security.py` | security code store |
+| `python/wattfish/licenses.py` | license list shown in the app |
+| `python/vendor/` | bundled pure-Python dependencies + their licenses |
+| `python/tests/` | unit tests |
+| `third_party/` | SAIC library (git submodule), pycryptodome sdist, Python 3.11 backport |
+| `tools/` | vendoring, icon, translation and license helper scripts |
+| `rpm/` | RPM spec and changelog |
+| `deploy.sh` | install the RPM on a phone |
+
+## Adding another brand or API
+
+1. Create a package `python/wattfish/providers/<name>/` with a class that
+   subclasses `wattfish.core.provider.VehicleProvider`:
+
+   ```python
+   class MyBrandProvider(VehicleProvider):
+       id = "mybrand"
+       name = "My Brand Connect"
+
+       @classmethod
+       def settings_schema(cls):
+           return [SettingField("username", "E-mail address", kind="email"),
+                   SettingField("password", "Password", kind="password")]
+
+       async def login(self): ...
+       async def list_vehicles(self): ...
+       async def get_status(self, vehicle_id, *, fresh): ...
+
+       def capabilities(self, vehicle_id):
+           return {Feature.STATUS, Feature.LOCK, Feature.CLIMATE}
+
+       async def lock(self, vehicle_id): ...
+       async def set_climate(self, vehicle_id, request): ...
+   ```
+
+2. Register it in `python/wattfish/providers/__init__.py` (`_PROVIDERS`).
+3. Map library errors to `wattfish.core.errors` (`AuthError`,
+   `VehicleUnreachableError`, `RequestRejectedError`, …).
+4. Bundle its dependencies via `tools/vendor.sh`.
+
+The login form is built from `settings_schema()`, and the UI shows only the
+functions listed in `capabilities()`. Unimplemented commands raise
+`NotSupportedError` by default. Backend, CLI and QML need no changes. If more
+than one provider is registered, the login page shows a service selector.
+
+## Building from source
+
+```bash
+git clone --recursive <repository-url> wattfish
+cd wattfish
+# (if cloned without --recursive)
+git submodule update --init
+
+mkdir -p build-aarch64 && cd build-aarch64
+sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
+# RPM: build-aarch64/RPMS/wattfish-<version>-1.aarch64.rpm
+```
+
+For the emulator use the `i486` target (`build-i486`). The SDK's Qt Creator
+can open `wattfish.pro` as well.
+
+During the RPM build
+
+- `tools/build_saic.py` copies the SAIC library from the submodule and applies
+  the Python 3.11 backport,
+- pycryptodome (C extension, used for AES) is compiled for the target from
+  `third_party/pycryptodome-*.tar.gz`,
+- translations are compiled, and all license texts are collected.
+
+## Testing
+
+**Unit tests (host)**
+
+```bash
+pip install pytest pycryptodome
+cd python && python3 -m pytest tests
+```
+
+The tests cover the core, the security code, the backend event flow, the CLI
+and the SAIC mapping with a mocked library – no network or car needed.
+
+**Demo vehicle** – start the app or the CLI with `WATTFISH_DEMO=1` to get an
+additional "Demo vehicle" service with a simulated car (any user name works,
+password `wrong` simulates a failed login). `WATTFISH_DEMO_DELAY` sets the
+simulated command delay in seconds.
+
+**On the phone** – after `wattfish-cli login …`:
+
+```bash
+wattfish-cli status            # cached values from the server
+wattfish-cli status --fresh    # wakes up the car
+```
+
+App log output:
 
 ```bash
 devel-su journalctl -f | grep -E "sailfish-qml|wattfish"
 ```
 
-## Erster Test auf dem Gerät
+## Screenshots for this README
+
+The images in `docs/screenshots/` (`vehicle.png`, `climate.png`,
+`settings.png`) are taken with the demo vehicle (`WATTFISH_DEMO=1`) or on a
+phone: press *volume up* and *volume down* at the same time; Sailfish OS saves
+the screenshot to `~/Pictures/Screenshots/`. Copy them with e.g.
 
 ```bash
-wattfish-cli login --username du@example.com --region mg_eu
-wattfish-cli status            # zwischengespeicherte Werte
-wattfish-cli status --fresh    # weckt das Auto
+scp defaultuser@192.168.2.15:Pictures/Screenshots/<file>.png docs/screenshots/vehicle.png
 ```
 
-Die Zugangsdaten liegen in `~/.config/org.wattfish/wattfish/config.json` (Modus 0600).
+Avoid real data (VIN, location) in published screenshots.
+
+## Translations and icon
+
+- UI strings are English source texts (`qsTr`), German is provided in
+  `translations/wattfish-de.ts`. The build updates the `.ts` files with
+  `lupdate`; add German texts to `tools/translations_de.py` and run it.
+- The launcher icon follows the
+  [Sailfish OS app icon guidelines](https://sailfishos.org/design/icons/):
+  base shape with one square corner, edge to edge, diagonal gradient and a
+  flat metaphor inside the inset guide. It is rendered by
+  `python3 tools/make_icons.py` (needs Pillow) in 86, 108, 128 and 172 px.
+
+## Third-party library and Python 3.11
+
+The SAIC client is included as git submodule in
+`third_party/saic-python-client-ng`, pinned to a release tag and never
+modified. Sailfish OS 5.x ships Python 3.11 while the library requires 3.12 –
+but the only 3.12 feature it uses is the PEP 695 generic syntax in
+`api/base.py`. `third_party/patches/py311_backport.py` rewrites that in the
+build copy and verifies all files against the Python 3.11 grammar.
+
+Update to a new release:
+
+```bash
+git -C third_party/saic-python-client-ng fetch --tags
+git -C third_party/saic-python-client-ng checkout <tag>
+git add third_party/saic-python-client-ng
+```
+
+Then compare the dependencies in `tools/vendor.sh` with the library's
+`pyproject.toml`, run `./tools/vendor.sh` and the tests.
+
+The other dependencies are pure-Python wheels unpacked into `python/vendor/`
+by `tools/vendor.sh` (pinned versions, licenses kept).
+
+## Upgrading from MG4App
+
+Up to version 0.2.0 the app was called *MG4App*. The `wattfish` package
+replaces the old `mg4app` package automatically (`Obsoletes`). Login data,
+security code and timers moved from `~/.config/org.mg4app/mg4app/` to
+`~/.config/org.wattfish/wattfish/`; `wattfish-cli migrate` copies them once
+(`deploy.sh` does this automatically). Existing files are never overwritten
+and the old directory is left untouched, so it can be deleted afterwards.
+
+## Roadmap
+
+- **Timers for climate/heating** – the data model (`core/schedule.py`),
+  storage and the headless runner (`wattfish-cli run-schedule`) exist; missing
+  are the UI and the execution backends (vehicle-side timers where supported,
+  otherwise a systemd user timer or Sailfish `timed` on the phone).
+- Charging: start/stop, target state of charge, charging port lock
+- Find my car (horn/lights)
+- Further brands via additional providers
+
+## Licenses
+
+Wattfish is free software under the [MIT license](LICENSE).
+
+Bundled third-party code keeps its own license. All license texts are
+installed with the app under
+`/usr/share/wattfish/python/vendor/LICENSES/<package>/` and can be read in the
+app under *Settings → Licenses*.
+
+| Library | Version | Purpose | License |
+|---|---|---|---|
+| saic-python-client-ng | 0.16.0 | SAIC iSmart API client | MIT |
+| httpx | 0.28.1 | HTTP client | BSD-3-Clause |
+| httpcore | 1.0.9 | HTTP transport for httpx | BSD-3-Clause |
+| h11 | 0.16.0 | HTTP/1.1 protocol | MIT |
+| anyio | 4.16.0 | async I/O for httpx | MIT |
+| idna | 3.20 | internationalised domain names | BSD-3-Clause |
+| certifi | 2026.11.20 | Mozilla CA certificates | MPL-2.0 |
+| typing_extensions | 4.16.0 | typing backports | PSF-2.0 |
+| tenacity | 9.2.1 | retry logic | Apache-2.0 |
+| dacite | 1.9.3 | dataclass conversion | MIT |
+| pycryptodome | 3.24.1 | AES encryption | BSD-2-Clause / public domain |
+
+`tools/vendor.sh` collects the license files of the wheels automatically
+(`tools/collect_licenses.py`); those of pycryptodome and the SAIC library are
+added during the RPM build.
+
+Used from the system but not bundled: Python, PyOtherSide, Qt, Sailfish Silica
+and libsailfishapp.

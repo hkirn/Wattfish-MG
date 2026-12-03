@@ -1,3 +1,8 @@
+* Fri Dec 04 2026 Wattfish 0.3.1-1
+- Ship the license texts of all bundled libraries
+  (/usr/share/wattfish/python/vendor/LICENSES) and Wattfish's own MIT license
+  (/usr/share/licenses/wattfish); new Settings -> Licenses page
+
 * Fri Dec 04 2026 Wattfish 0.3.0-1
 - Renamed from MG4App to Wattfish (package, paths, CLI wattfish-cli);
   obsoletes the mg4app package, `wattfish-cli migrate` takes over login

@@ -116,6 +116,24 @@
     </message>
 </context>
 <context>
+    <name>LicenseTextPage</name>
+    <message>
+        <source>Open project website</source>
+        <translation>Projektseite öffnen</translation>
+    </message>
+    <message>
+        <source>License text not available.</source>
+        <translation>Lizenztext nicht verfügbar.</translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <source>Licenses</source>
+        <translation>Lizenzen</translation>
+    </message>
+</context>
+<context>
     <name>LoginPage</name>
     <message>
         <source>Log in</source>
@@ -271,10 +289,6 @@
         <translation>Wattfish %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.</translation>
     </message>
     <message>
-        <source>Uses %1 (MIT license).</source>
-        <translation>Verwendet %1 (MIT-Lizenz).</translation>
-    </message>
-    <message>
         <source>Security</source>
         <translation>Sicherheit</translation>
     </message>
@@ -305,6 +319,14 @@
     <message>
         <source>Remove code</source>
         <translation>Code entfernen</translation>
+    </message>
+    <message>
+        <source>Wattfish is free software under the MIT license. It uses %1 and further open source libraries.</source>
+        <translation>Wattfish ist freie Software unter der MIT-Lizenz. Verwendet werden %1 und weitere Open-Source-Bibliotheken.</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Lizenzen</translation>
     </message>
 </context>
 <context>

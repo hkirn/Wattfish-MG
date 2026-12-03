@@ -1,0 +1,9 @@
+{
+  "name": "tenacity",
+  "version": "9.2.1",
+  "license": "Apache-2.0",
+  "url": "https://github.com/jd/tenacity",
+  "files": [
+    "LICENSE"
+  ]
+}

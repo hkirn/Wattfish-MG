@@ -91,3 +91,17 @@ def test_registry_lists_login_fields():
     assert {"saic", "demo"} <= ids.keys()
     assert [f["key"] for f in ids["saic"]["fields"]] == ["username", "password", "region"]
     assert isinstance(create("demo", {"username": "x"}), FakeProvider)
+
+
+def test_licenses_cover_all_bundled_packages():
+    from wattfish.licenses import all_licenses
+
+    items = {i["name"].lower(): i for i in all_licenses()}
+    expected = {"wattfish", "saic-python-client-ng", "httpx", "httpcore", "h11", "anyio",
+                "idna", "certifi", "typing_extensions", "tenacity", "dacite"}
+    assert expected <= items.keys()
+    for name in expected:
+        assert items[name]["license"] not in ("", "unknown"), name
+        assert len(items[name]["text"]) > 100, name
+    assert items["wattfish"]["license"] == "MIT"
+    assert items["certifi"]["license"] == "MPL-2.0"

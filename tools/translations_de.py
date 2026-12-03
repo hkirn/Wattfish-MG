@@ -142,6 +142,12 @@ DE = {
     "Please enter the security code.": "Bitte Sicherheitscode eingeben.",
     "Wrong security code.": "Falscher Sicherheitscode.",
     "The code must have 4 to 8 digits.": "Der Code muss 4 bis 8 Ziffern haben.",
+    # licenses
+    "Licenses": "Lizenzen",
+    "Open project website": "Projektseite öffnen",
+    "License text not available.": "Lizenztext nicht verfügbar.",
+    "Wattfish is free software under the MIT license. It uses %1 and further open source libraries.":
+        "Wattfish ist freie Software unter der MIT-Lizenz. Verwendet werden %1 und weitere Open-Source-Bibliotheken.",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "wattfish-de.ts"

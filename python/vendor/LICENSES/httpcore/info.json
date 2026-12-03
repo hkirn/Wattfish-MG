@@ -1,0 +1,9 @@
+{
+  "name": "httpcore",
+  "version": "1.0.9",
+  "license": "BSD-3-Clause",
+  "url": "https://github.com/encode/httpcore",
+  "files": [
+    "LICENSE.md"
+  ]
+}

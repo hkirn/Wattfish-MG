@@ -85,8 +85,17 @@ Page {
                 text: qsTr("Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). " +
                            "Not affiliated with SAIC Motor or MG.").arg(app.version) +
                       "<br><br>" +
-                      qsTr("Uses %1 (MIT license).")
+                      qsTr("Wattfish is free software under the MIT license. It uses %1 and further " +
+                           "open source libraries.")
                         .arg("<a href=\"https://github.com/SAIC-iSmart-API/saic-python-client-ng\">saic-python-client-ng</a>")
+            }
+
+            Item { width: 1; height: Theme.paddingMedium }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Licenses")
+                onClicked: pageStack.push(Qt.resolvedUrl("LicensesPage.qml"))
             }
         }
 

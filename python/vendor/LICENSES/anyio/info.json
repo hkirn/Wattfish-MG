@@ -1,0 +1,9 @@
+{
+  "name": "anyio",
+  "version": "4.16.0",
+  "license": "MIT",
+  "url": "https://github.com/agronholm/anyio",
+  "files": [
+    "LICENSE"
+  ]
+}

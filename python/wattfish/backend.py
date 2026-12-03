@@ -260,6 +260,12 @@ def run_command(command: dict[str, Any], pin: str | None = None) -> None:
     _get().run_command(dict(command), pin or None)
 
 
+def licenses() -> list[dict[str, Any]]:
+    from wattfish import licenses as lic  # noqa: PLC0415
+
+    return lic.all_licenses()
+
+
 def security_status() -> dict[str, Any]:
     return _get().security_status()
 

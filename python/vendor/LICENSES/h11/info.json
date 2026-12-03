@@ -1,0 +1,9 @@
+{
+  "name": "h11",
+  "version": "0.16.0",
+  "license": "MIT",
+  "url": "https://github.com/python-hyper/h11",
+  "files": [
+    "LICENSE.txt"
+  ]
+}

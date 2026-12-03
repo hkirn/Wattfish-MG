@@ -1,0 +1,9 @@
+{
+  "name": "httpx",
+  "version": "0.28.1",
+  "license": "BSD-3-Clause",
+  "url": "https://github.com/encode/httpx",
+  "files": [
+    "LICENSE.md"
+  ]
+}

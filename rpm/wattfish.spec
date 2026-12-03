@@ -5,10 +5,9 @@ Name:       wattfish
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Remote control for MG / SAIC vehicles
-Version:    0.3.0
+Version:    0.3.1
 Release:    1
 License:    MIT
-URL:        https://github.com/SAIC-iSmart-API/saic-python-client-ng
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp-launcher
@@ -54,6 +53,19 @@ cd ..
 
 cp -a pycryptodome-build/lib/Crypto %{buildroot}%{_datadir}/%{name}/python/vendor/
 cp -a saic-build/saic_ismart_client_ng %{buildroot}%{_datadir}/%{name}/python/vendor/
+
+install -Dm644 %{_sourcedir}/../LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
+
+# license texts of the code built here (the wheels' ones are in python/vendor/LICENSES)
+cp -a saic-build/LICENSES/* %{buildroot}%{_datadir}/%{name}/python/vendor/LICENSES/
+CRYPTO_VERSION=$(sed -n 's/^Version: *//p' pycryptodome-build/PKG-INFO | head -n 1)
+python3 %{_sourcedir}/../tools/collect_licenses.py add \
+    %{buildroot}%{_datadir}/%{name}/python/vendor/LICENSES \
+    pycryptodome "$CRYPTO_VERSION" "BSD-2-Clause AND Unlicense" https://www.pycryptodome.org \
+    pycryptodome-build/LICENSE.rst pycryptodome-build/AUTHORS.rst \
+    pycryptodome-build/Doc/LEGAL/copy/LICENSE.libtom \
+    pycryptodome-build/Doc/LEGAL/copy/LICENSE.orig \
+    pycryptodome-build/Doc/LEGAL/copy/LICENSE.python-2.2
 find %{buildroot}%{_datadir}/%{name}/python/vendor/Crypto -type d -name SelfTest -prune -exec rm -rf {} +
 find %{buildroot}%{_datadir}/%{name}/python -type d -name __pycache__ -prune -exec rm -rf {} +
 chmod 755 %{buildroot}%{_bindir}/wattfish-cli
@@ -64,6 +76,7 @@ desktop-file-install --delete-original \
 
 %files
 %defattr(-,root,root,-)
+%{_datadir}/licenses/%{name}
 %{_bindir}/wattfish-cli
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
