@@ -5,7 +5,7 @@ Name:       mg4app
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Remote control for MG / SAIC vehicles
-Version:    0.1.0
+Version:    0.2.0
 Release:    1
 License:    MIT
 URL:        https://github.com/SAIC-iSmart-API/saic-python-client-ng

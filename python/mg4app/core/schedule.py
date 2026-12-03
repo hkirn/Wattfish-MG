@@ -43,6 +43,9 @@ class Schedule:
 
     def __post_init__(self) -> None:
         dt.time.fromisoformat(self.time)  # validate
+        unsafe = [c.type for c in self.commands if c.security_relevant]
+        if unsafe:
+            raise ValueError(f"security relevant commands not allowed in timers: {unsafe}")
         self.weekdays = tuple(sorted(set(self.weekdays)))
 
     def next_run(self, now: dt.datetime | None = None) -> dt.datetime | None:

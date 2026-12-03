@@ -114,6 +114,34 @@ DE = {
     "Please wait…": "Bitte warten…",
     "No vehicle found in this account.": "In diesem Konto wurde kein Fahrzeug gefunden.",
     "Internal error. See the system log for details.": "Interner Fehler. Details im Systemprotokoll.",
+    # security code
+    "Set security code": "Sicherheitscode festlegen",
+    "Change security code": "Sicherheitscode ändern",
+    "Remove security code": "Sicherheitscode entfernen",
+    "Security code": "Sicherheitscode",
+    "Enter a new code with %1 to %2 digits": "Neuen Code mit %1 bis %2 Ziffern eingeben",
+    "Repeat the new code": "Neuen Code wiederholen",
+    "Enter the security code to confirm": "Zum Bestätigen Sicherheitscode eingeben",
+    "Enter the current code": "Aktuellen Code eingeben",
+    "Confirm": "Bestätigen",
+    "Save": "Speichern",
+    "Too many wrong attempts. Try again in %1 s.":
+        "Zu viele Fehlversuche. Erneut versuchen in %1 s.",
+    "The codes do not match.": "Die Codes stimmen nicht überein.",
+    "Next": "Weiter",
+    "Security": "Sicherheit",
+    "active": "aktiv",
+    "not set": "nicht festgelegt",
+    "Optional. If set, the code is asked for before unlocking the vehicle or opening the tailgate.":
+        "Optional. Wenn festgelegt, wird der Code vor dem Entriegeln und dem Öffnen der Heckklappe abgefragt.",
+    "Set code": "Code festlegen",
+    "Change code": "Code ändern",
+    "Remove code": "Code entfernen",
+    "Security code removed.": "Sicherheitscode entfernt.",
+    "Security code saved.": "Sicherheitscode gespeichert.",
+    "Please enter the security code.": "Bitte Sicherheitscode eingeben.",
+    "Wrong security code.": "Falscher Sicherheitscode.",
+    "The code must have 4 to 8 digits.": "Der Code muss 4 bis 8 Ziffern haben.",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "mg4app-de.ts"

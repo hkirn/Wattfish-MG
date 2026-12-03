@@ -33,6 +33,44 @@ Page {
                                                        .filter(function(x) { return !!x }).join(" ") || "–" }
             DetailItem { label: qsTr("VIN"); value: app.vehicle.id || "–" }
 
+            SectionHeader { text: qsTr("Security") }
+
+            DetailItem {
+                label: qsTr("Security code")
+                value: app.pinSet ? qsTr("active") : qsTr("not set")
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+                text: qsTr("Optional. If set, the code is asked for before unlocking " +
+                           "the vehicle or opening the tailgate.")
+            }
+
+            Item { width: 1; height: Theme.paddingMedium }
+
+            ButtonLayout {
+                width: parent.width
+                Button {
+                    visible: !app.pinSet
+                    text: qsTr("Set code")
+                    onClicked: app.editSecurityCode("set")
+                }
+                Button {
+                    visible: app.pinSet
+                    text: qsTr("Change code")
+                    onClicked: app.editSecurityCode("change")
+                }
+                Button {
+                    visible: app.pinSet
+                    text: qsTr("Remove code")
+                    onClicked: app.editSecurityCode("clear")
+                }
+            }
+
             SectionHeader { text: qsTr("About") }
 
             Label {

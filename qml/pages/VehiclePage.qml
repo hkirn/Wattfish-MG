@@ -150,15 +150,13 @@ Page {
                     text: qsTr("Unlock")
                     visible: app.has("unlock")
                     enabled: !app.busy
-                    onClicked: Remorse.popupAction(page, qsTr("Unlocking vehicle"),
-                                                   function() { app.command({ type: "unlock" }) })
+                    onClicked: app.secureCommand({ type: "unlock" }, qsTr("Unlocking vehicle"), page)
                 }
                 Button {
                     text: qsTr("Open tailgate")
                     visible: app.has("tailgate")
                     enabled: !app.busy
-                    onClicked: Remorse.popupAction(page, qsTr("Opening tailgate"),
-                                                   function() { app.command({ type: "tailgate" }) })
+                    onClicked: app.secureCommand({ type: "tailgate" }, qsTr("Opening tailgate"), page)
                 }
             }
 

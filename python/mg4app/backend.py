@@ -16,6 +16,9 @@ event              payload
 ``error``          (str code, str operation, str detail)
 =================  ===========================================================
 
+Security relevant commands (unlock, tailgate) need the optional security
+code; it is verified here so that every front end follows the same rule.
+
 Error *codes* (see core.errors) are translated to text in QML.
 """
 
@@ -29,7 +32,8 @@ from typing import TYPE_CHECKING, Any
 from mg4app import __version__, providers
 from mg4app.config import AppConfig, ConfigStore
 from mg4app.core.commands import command_from_dict
-from mg4app.core.errors import AuthError, ConfigurationError, ProviderError
+from mg4app.core.errors import ConfigurationError, ProviderError
+from mg4app.security import PinError, PinLockedError, PinStore
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
@@ -58,6 +62,7 @@ class Backend:
         self.send = sender
         self.config: AppConfig = self.store.load()
         self.provider: VehicleProvider | None = None
+        self.pins = PinStore(self.store.directory / "security.json")
         self.loop = asyncio.new_event_loop()
         self._thread = threading.Thread(target=self.loop.run_forever, name="mg4app-loop", daemon=True)
         self._thread.start()
@@ -70,8 +75,8 @@ class Backend:
             self.send("busy", True, operation)
             try:
                 return await coro
-            except AuthError as exc:
-                self.send("error", exc.code, operation, str(exc))
+            except PinLockedError as exc:
+                self.send("error", exc.code, operation, str(exc.seconds))
             except ProviderError as exc:
                 self.send("error", exc.code, operation, str(exc))
             except Exception as exc:  # noqa: BLE001 - never kill the loop
@@ -107,6 +112,7 @@ class Backend:
             "provider": self.config.provider,
             "providers": providers.describe_all(),
             "version": __version__,
+            "pin_set": self.pins.is_set(),
         }
 
     def login(self, provider_id: str, settings: dict[str, Any]) -> None:
@@ -160,16 +166,37 @@ class Backend:
     def refresh(self, fresh: bool = True) -> None:
         self._submit("refresh", self._refresh(fresh=bool(fresh)))
 
-    def run_command(self, command: dict[str, Any]) -> None:
+    def run_command(self, command: dict[str, Any], pin: str | None = None) -> None:
         cmd = command_from_dict(command)
 
         async def run() -> None:
+            if cmd.security_relevant:
+                self.pins.verify(pin)
             provider = self._require_provider()
             await cmd.run(provider, self.config.vehicle_id)
             self.send("commandDone", cmd.type)
             await self._refresh(fresh=False)
 
         self._submit(cmd.type, run())
+
+    # ---- security code (synchronous, return a result dict) -------------------
+    def security_status(self) -> dict[str, Any]:
+        return self.pins.status()
+
+    def _pin_result(self, func: Any) -> dict[str, Any]:
+        try:
+            func()
+        except PinLockedError as exc:
+            return {"ok": False, "code": exc.code, "seconds": exc.seconds, **self.pins.status()}
+        except PinError as exc:
+            return {"ok": False, "code": exc.code, "seconds": 0, **self.pins.status()}
+        return {"ok": True, "code": "", "seconds": 0, **self.pins.status()}
+
+    def set_pin(self, new: str, old: str | None = None) -> dict[str, Any]:
+        return self._pin_result(lambda: self.pins.set_pin(new, old or None))
+
+    def clear_pin(self, old: str) -> dict[str, Any]:
+        return self._pin_result(lambda: self.pins.clear(old))
 
     def logout(self) -> None:
         async def run() -> None:
@@ -229,8 +256,20 @@ def refresh(fresh: bool = True) -> None:
     _get().refresh(fresh)
 
 
-def run_command(command: dict[str, Any]) -> None:
-    _get().run_command(dict(command))
+def run_command(command: dict[str, Any], pin: str | None = None) -> None:
+    _get().run_command(dict(command), pin or None)
+
+
+def security_status() -> dict[str, Any]:
+    return _get().security_status()
+
+
+def set_pin(new: str, old: str | None = None) -> dict[str, Any]:
+    return _get().set_pin(new, old)
+
+
+def clear_pin(old: str) -> dict[str, Any]:
+    return _get().clear_pin(old)
 
 
 def logout() -> None:

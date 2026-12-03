@@ -9,6 +9,7 @@ ApplicationWindow {
     // ---- state shared by all pages (filled by Python events) -------------
     property bool ready: false
     property string version: ""
+    property bool pinSet: false     // optional security code for unlock/tailgate
     property var providers: []
     property var vehicles: []
     property var vehicle: ({})          // id, name, model, brand, features[], limits{}
@@ -38,7 +39,35 @@ ApplicationWindow {
     function login(providerId, settings) { py.call("mg4app.backend.login", [providerId, settings]) }
     function selectVehicle(id) { py.call("mg4app.backend.select_vehicle", [id]) }
     function refresh(fresh) { py.call("mg4app.backend.refresh", [fresh === undefined ? true : fresh]) }
-    function command(cmd) { py.call("mg4app.backend.run_command", [cmd]) }
+    function command(cmd, pin) { py.call("mg4app.backend.run_command", [cmd, pin || ""]) }
+
+    // Commands that open the vehicle: security code if set, otherwise remorse.
+    function secureCommand(cmd, remorseText, page) {
+        if (pinSet) {
+            var dialog = pageStack.push(Qt.resolvedUrl("pages/PinDialog.qml"), { mode: "verify" })
+            dialog.accepted.connect(function() { command(cmd, dialog.currentPin) })
+        } else {
+            Remorse.popupAction(page, remorseText, function() { command(cmd) })
+        }
+    }
+
+    // mode: "set" | "change" | "clear"
+    function editSecurityCode(mode) {
+        var dialog = pageStack.push(Qt.resolvedUrl("pages/PinDialog.qml"), { mode: mode })
+        dialog.accepted.connect(function() {
+            var done = function(r) {
+                pinSet = r.pin_set
+                notice.text = r.ok ? (mode === "clear" ? qsTr("Security code removed.")
+                                                         : qsTr("Security code saved."))
+                                   : errorText(r.code, "", r.seconds)
+                notice.show()
+            }
+            if (mode === "clear")
+                py.call("mg4app.backend.clear_pin", [dialog.currentPin], done)
+            else
+                py.call("mg4app.backend.set_pin", [dialog.newPin, dialog.currentPin], done)
+        })
+    }
     function logout() { py.call("mg4app.backend.logout", []) }
 
     function showVehiclePage() {
@@ -48,8 +77,12 @@ ApplicationWindow {
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
     }
 
-    function errorText(code, operation) {
+    function errorText(code, operation, detail) {
         switch (code) {
+        case "pin_required":  return qsTr("Please enter the security code.")
+        case "pin_wrong":     return qsTr("Wrong security code.")
+        case "pin_locked":    return qsTr("Too many wrong attempts. Try again in %1 s.").arg(detail)
+        case "pin_invalid":   return qsTr("The code must have 4 to 8 digits.")
         case "auth":          return qsTr("Login failed. Please check your credentials.")
         case "unreachable":   return qsTr("The vehicle could not be reached. Try again later.")
         case "rejected":      return qsTr("The vehicle rejected the command.")
@@ -123,7 +156,7 @@ ApplicationWindow {
                     loginFailed(code, detail)
                     return
                 }
-                notice.text = errorText(code, operation)
+                notice.text = errorText(code, operation, detail)
                 notice.show()
                 if (code === "auth" || code === "config") showLoginPage()
             })
@@ -132,6 +165,7 @@ ApplicationWindow {
                 call("mg4app.backend.startup", [], function(result) {
                     providers = result.providers
                     version = result.version
+                    pinSet = result.pin_set
                     ready = true
                     if (result.configured) {
                         showVehiclePage()

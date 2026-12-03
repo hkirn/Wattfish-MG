@@ -164,6 +164,74 @@
     </message>
 </context>
 <context>
+    <name>PinDialog</name>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="38"/>
+        <source>Set security code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="39"/>
+        <source>Change security code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="40"/>
+        <source>Remove security code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="42"/>
+        <source>Security code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="47"/>
+        <source>Enter a new code with %1 to %2 digits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="48"/>
+        <source>Repeat the new code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="50"/>
+        <source>Enter the security code to confirm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="51"/>
+        <source>Enter the current code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="100"/>
+        <source>Confirm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="100"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="110"/>
+        <source>Too many wrong attempts. Try again in %1 s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="145"/>
+        <source>The codes do not match.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PinDialog.qml" line="152"/>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Provider</name>
     <message>
         <location filename="../qml/pages/LoginPage.qml" line="17"/>
@@ -260,16 +328,56 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="36"/>
+        <source>Security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="39"/>
+        <source>Security code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="40"/>
+        <source>active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="40"/>
+        <source>not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="49"/>
+        <source>Optional. If set, the code is asked for before unlocking the vehicle or opening the tailgate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="59"/>
+        <source>Set code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="64"/>
+        <source>Change code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="69"/>
+        <source>Remove code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="74"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="47"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="85"/>
         <source>MG4App %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="50"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="88"/>
         <source>Uses %1 (MIT license).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -360,7 +468,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="168"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="166"/>
         <source>Doors</source>
         <translation type="unfinished"></translation>
     </message>
@@ -395,94 +503,94 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="157"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="156"/>
         <source>Open tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="160"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="159"/>
         <source>Opening tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="166"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="164"/>
         <source>Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="169"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="167"/>
         <source>Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="171"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="169"/>
         <source>Tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="172"/>
-        <location filename="../qml/pages/VehiclePage.qml" line="177"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="170"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="175"/>
         <source>open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="172"/>
-        <location filename="../qml/pages/VehiclePage.qml" line="177"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="170"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="175"/>
         <source>closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="175"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="173"/>
         <source>Bonnet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="180"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="178"/>
         <source>Climate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="181"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="179"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="181"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="179"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="183"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="181"/>
         <source>Interior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="184"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="182"/>
         <source>Outside</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="185"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="183"/>
         <source>Odometer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="187"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="185"/>
         <source>12 V battery</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="201"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="199"/>
         <source>Showing the last values stored by the server. Pull down and choose Refresh to wake up the vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="208"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="206"/>
         <source>No data yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="209"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="207"/>
         <source>Pull down to refresh</source>
         <translation type="unfinished"></translation>
     </message>
@@ -503,87 +611,117 @@
 <context>
     <name>mg4app</name>
     <message>
-        <location filename="../qml/mg4app.qml" line="53"/>
+        <location filename="../qml/mg4app.qml" line="60"/>
+        <source>Security code removed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/mg4app.qml" line="61"/>
+        <source>Security code saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/mg4app.qml" line="82"/>
+        <source>Please enter the security code.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/mg4app.qml" line="83"/>
+        <source>Wrong security code.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/mg4app.qml" line="84"/>
+        <source>Too many wrong attempts. Try again in %1 s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/mg4app.qml" line="85"/>
+        <source>The code must have 4 to 8 digits.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/mg4app.qml" line="86"/>
         <source>Login failed. Please check your credentials.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="54"/>
+        <location filename="../qml/mg4app.qml" line="87"/>
         <source>The vehicle could not be reached. Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="55"/>
+        <location filename="../qml/mg4app.qml" line="88"/>
         <source>The vehicle rejected the command.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="56"/>
+        <location filename="../qml/mg4app.qml" line="89"/>
         <source>This function is not supported by your vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="57"/>
+        <location filename="../qml/mg4app.qml" line="90"/>
         <source>Please log in first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="58"/>
+        <location filename="../qml/mg4app.qml" line="91"/>
         <source>Communication with the server failed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="64"/>
+        <location filename="../qml/mg4app.qml" line="97"/>
         <source>Logging in…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="65"/>
+        <location filename="../qml/mg4app.qml" line="98"/>
         <source>Waking up the vehicle…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="66"/>
+        <location filename="../qml/mg4app.qml" line="99"/>
         <source>Locking…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="67"/>
+        <location filename="../qml/mg4app.qml" line="100"/>
         <source>Unlocking…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="68"/>
+        <location filename="../qml/mg4app.qml" line="101"/>
         <source>Opening tailgate…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="69"/>
+        <location filename="../qml/mg4app.qml" line="102"/>
         <source>Sending climate command…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="70"/>
+        <location filename="../qml/mg4app.qml" line="103"/>
         <source>Starting defrost…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="73"/>
+        <location filename="../qml/mg4app.qml" line="106"/>
         <source>Sending heating command…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="74"/>
+        <location filename="../qml/mg4app.qml" line="107"/>
         <source>Please wait…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="99"/>
+        <location filename="../qml/mg4app.qml" line="132"/>
         <source>No vehicle found in this account.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/mg4app.qml" line="148"/>
+        <location filename="../qml/mg4app.qml" line="182"/>
         <source>Internal error. See the system log for details.</source>
         <translation type="unfinished"></translation>
     </message>

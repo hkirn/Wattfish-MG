@@ -23,6 +23,8 @@ _REGISTRY: dict[str, type[Command]] = {}
 class Command(abc.ABC):
     type: ClassVar[str]
     feature: ClassVar[Feature]
+    #: Opens the vehicle -> needs the security code (if set), never in timers
+    security_relevant: ClassVar[bool] = False
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -52,6 +54,7 @@ class LockCommand(Command):
 class UnlockCommand(Command):
     type: ClassVar[str] = "unlock"
     feature: ClassVar[Feature] = Feature.UNLOCK
+    security_relevant: ClassVar[bool] = True
 
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.unlock(vehicle_id)
@@ -61,6 +64,7 @@ class UnlockCommand(Command):
 class TailgateCommand(Command):
     type: ClassVar[str] = "tailgate"
     feature: ClassVar[Feature] = Feature.TAILGATE
+    security_relevant: ClassVar[bool] = True
 
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.open_tailgate(vehicle_id)

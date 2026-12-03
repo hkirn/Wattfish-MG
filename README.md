@@ -40,6 +40,23 @@ Telefon per systemd-User-Timer/`timed`, der `mg4app-cli run-schedule <id>`
 aufruft. Modell, Speicherung und CLI-Runner sind vorhanden; UI und
 `ScheduleBackend`-Implementierungen fehlen noch.
 
+## Sicherheitscode
+
+Optionaler numerischer Code (4–8 Ziffern), festgelegt unter Einstellungen →
+Sicherheit. Ist er gesetzt, fragen Entriegeln und Heckklappe öffnen ihn ab
+(statt der Rückgängig-Leiste). Geprüft wird im Python-Backend
+(`python/mg4app/security.py`), also auch für `mg4app-cli`; Befehle mit
+`security_relevant = True` sind in Timern grundsätzlich verboten.
+
+- Gespeichert nur als gesalzener PBKDF2-Hash in `security.json` (Modus 0600).
+- Ab dem 3. Fehlversuch Sperre: 30 s, dann jeweils verdoppelt, max. 15 min.
+- Ändern/Entfernen erfordert den aktuellen Code; er bleibt beim Abmelden erhalten.
+
+```bash
+mg4app-cli pin set        # bzw. change / clear
+mg4app-cli exec '{"type": "unlock"}' --pin 1234
+```
+
 ## Python 3.11
 
 Sailfish OS 5.x hat Python 3.11, die Library verlangt 3.12 – genutzt wird aber
@@ -89,7 +106,20 @@ Ziel kompiliert.
 
 Demo-Fahrzeug ohne Cloud (z. B. im Emulator): App mit `MG4APP_DEMO=1` starten.
 
-## Installation auf dem Gerät (SCP + Konsole)
+## Installation auf dem Gerät mit deploy.sh
+
+```bash
+./deploy.sh                      # neuestes RPM aus build-aarch64/RPMS/
+./deploy.sh pfad/zu/mg4app.rpm   # bestimmtes RPM
+```
+
+Das Skript fragt die IP (Vorgabe `192.168.2.15`), kopiert das RPM per SCP,
+installiert es mit `devel-su pkcon install-local` und löscht das RPM danach
+wieder vom Gerät – auch wenn die Installation fehlschlägt. Das
+Entwicklermodus-Passwort wird zweimal eingegeben: einmal für SSH (eine
+gemeinsame Verbindung für alle Schritte) und einmal für `devel-su`.
+
+## Installation auf dem Gerät (SCP + Konsole, manuell)
 
 Voraussetzung: Auf dem Telefon ist der Entwicklermodus aktiv
 (Einstellungen → Entwicklerwerkzeuge), „Remote-Verbindung“ eingeschaltet und
@@ -98,14 +128,14 @@ sonst die WLAN-Adresse).
 
 ```bash
 # 1. RPM auf das Telefon kopieren
-scp build-aarch64/RPMS/mg4app-0.1.0-1.aarch64.rpm defaultuser@192.168.2.15:/home/defaultuser/
+scp build-aarch64/RPMS/mg4app-0.2.0-1.aarch64.rpm defaultuser@192.168.2.15:/home/defaultuser/
 
 # 2. Per SSH anmelden
 ssh defaultuser@192.168.2.15
 
 # 3. Auf dem Telefon als root installieren (devel-su fragt nach dem Entwicklerpasswort);
 #    fehlende Abhängigkeiten wie PyOtherSide holt pkcon aus den Jolla-Repositories
-devel-su pkcon -y install-local /home/defaultuser/mg4app-0.1.0-1.aarch64.rpm
+devel-su pkcon -y install-local /home/defaultuser/mg4app-0.2.0-1.aarch64.rpm
 ```
 
 Update: neues RPM kopieren und denselben `pkcon install-local`-Befehl erneut

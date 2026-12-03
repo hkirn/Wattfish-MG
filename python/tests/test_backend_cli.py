@@ -101,3 +101,51 @@ def test_cli_login_saves_config(tmp_path, monkeypatch, capsys):
     config = ConfigStore(tmp_path).load()
     assert config.provider == "demo" and config.vehicle_id == "DEMO0000000000001"
     assert config.settings["password"] == "pw"
+
+
+def _error(events, timeout=5):
+    while True:
+        event, args = events.q.get(timeout=timeout)
+        if event == "error":
+            return args
+        if event == "commandDone":
+            pytest.fail(f"command ran: {args}")
+
+
+def test_security_code_protects_unlock(backend):
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    assert b.set_pin("2468")["ok"] and b.startup()["pin_set"] is True
+
+    b.run_command({"type": "unlock"})
+    assert _error(events)[:2] == ("pin_required", "unlock")
+    b.run_command({"type": "tailgate"}, "1111")
+    assert _error(events)[:2] == ("pin_wrong", "tailgate")
+
+    b.run_command({"type": "lock"})  # not security relevant
+    assert events.wait_for("commandDone") == ("lock",)
+    b.run_command({"type": "unlock"}, "2468")
+    assert events.wait_for("commandDone") == ("unlock",)
+
+    result = b.clear_pin("0000")
+    assert result["ok"] is False and result["code"] == "pin_wrong"
+    assert b.clear_pin("2468")["ok"] and not b.security_status()["pin_set"]
+
+
+def test_schedule_rejects_unlock():
+    from mg4app.core.commands import UnlockCommand
+
+    with pytest.raises(ValueError):
+        Schedule(vehicle_id="V", time="07:00", commands=[UnlockCommand()])
+
+
+def test_cli_exec_needs_pin(tmp_path, monkeypatch):
+    from mg4app.security import PinStore
+
+    monkeypatch.setenv("MG4APP_CONFIG_DIR", str(tmp_path))
+    ConfigStore(tmp_path).save(AppConfig(provider="demo", settings={"username": "me"}, vehicle_id="V"))
+    PinStore(tmp_path / "security.json").set_pin("1357")
+    assert cli.main(["exec", '{"type": "unlock"}', "--pin", "9999"]) == 1
+    assert cli.main(["exec", '{"type": "unlock"}', "--pin", "1357"]) == 0
+    assert cli.main(["exec", '{"type": "lock"}']) == 0

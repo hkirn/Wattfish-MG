@@ -3,6 +3,7 @@
     mg4app-cli login --username you@example.com [--region mg_eu]
     mg4app-cli status [--fresh]
     mg4app-cli exec '{"type": "climate", "on": true, "temperature_c": 21}'
+    mg4app-cli pin set|change|clear
     mg4app-cli schedules
     mg4app-cli run-schedule <id>
 
@@ -24,6 +25,7 @@ from mg4app.config import AppConfig, ConfigStore
 from mg4app.core.commands import command_from_dict
 from mg4app.core.errors import ConfigurationError, ProviderError
 from mg4app.core.schedule import ScheduleStore
+from mg4app.security import PinLockedError, PinStore
 
 
 async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
@@ -47,8 +49,15 @@ async def _status(store: ConfigStore, fresh: bool) -> int:
     return 0
 
 
-async def _exec(store: ConfigStore, raw: str) -> int:
+def _pins(store: ConfigStore) -> PinStore:
+    return PinStore(store.directory / "security.json")
+
+
+async def _exec(store: ConfigStore, raw: str, pin: str | None) -> int:
     command = command_from_dict(json.loads(raw))
+    pins = _pins(store)
+    if command.security_relevant and pins.is_set():
+        pins.verify(pin or getpass.getpass("Security code: "))
     await _with_provider(store, lambda p, vid: command.run(p, vid))
     print(f"{command.type}: ok")
     return 0
@@ -98,6 +107,26 @@ async def _run_schedule(store: ConfigStore, schedule_id: str) -> int:
     return 0
 
 
+def _pin_command(pins: PinStore, action: str) -> int:
+    old = None
+    if pins.is_set():
+        old = getpass.getpass("Current security code: ")
+    elif action != "set":
+        print("no security code set", file=sys.stderr)
+        return 1
+    if action == "clear":
+        pins.clear(old)
+        print("security code removed")
+        return 0
+    new = getpass.getpass("New security code (4-8 digits): ")
+    if getpass.getpass("Repeat new security code: ") != new:
+        print("codes do not match", file=sys.stderr)
+        return 1
+    pins.set_pin(new, old)
+    print("security code saved")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mg4app-cli")
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -110,6 +139,9 @@ def main(argv: list[str] | None = None) -> int:
     p_status.add_argument("--fresh", action="store_true", help="wake the car")
     p_exec = sub.add_parser("exec", help="run a command given as JSON")
     p_exec.add_argument("command")
+    p_exec.add_argument("--pin", help="security code (asked for if needed and omitted)")
+    p_pin = sub.add_parser("pin", help="manage the security code for unlock/tailgate")
+    p_pin.add_argument("action", choices=["set", "change", "clear"])
     sub.add_parser("schedules", help="list stored timers")
     p_run = sub.add_parser("run-schedule", help="execute a stored timer")
     p_run.add_argument("schedule_id")
@@ -125,12 +157,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "status":
             return asyncio.run(_status(store, args.fresh))
         if args.cmd == "exec":
-            return asyncio.run(_exec(store, args.command))
+            return asyncio.run(_exec(store, args.command, args.pin))
+        if args.cmd == "pin":
+            return _pin_command(_pins(store), args.action)
         if args.cmd == "schedules":
             items = ScheduleStore(store.schedules_path).load()
             print(json.dumps([s.to_dict() for s in items], indent=2))
             return 0
         return asyncio.run(_run_schedule(store, args.schedule_id))
+    except PinLockedError as exc:
+        print(f"error [{exc.code}]: locked for {exc.seconds} s", file=sys.stderr)
+        return 1
     except ProviderError as exc:
         print(f"error [{exc.code}]: {exc}", file=sys.stderr)
         return 1

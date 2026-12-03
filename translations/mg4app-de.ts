@@ -131,6 +131,61 @@
     </message>
 </context>
 <context>
+    <name>PinDialog</name>
+    <message>
+        <source>Set security code</source>
+        <translation>Sicherheitscode festlegen</translation>
+    </message>
+    <message>
+        <source>Change security code</source>
+        <translation>Sicherheitscode ändern</translation>
+    </message>
+    <message>
+        <source>Remove security code</source>
+        <translation>Sicherheitscode entfernen</translation>
+    </message>
+    <message>
+        <source>Security code</source>
+        <translation>Sicherheitscode</translation>
+    </message>
+    <message>
+        <source>Enter a new code with %1 to %2 digits</source>
+        <translation>Neuen Code mit %1 bis %2 Ziffern eingeben</translation>
+    </message>
+    <message>
+        <source>Repeat the new code</source>
+        <translation>Neuen Code wiederholen</translation>
+    </message>
+    <message>
+        <source>Enter the security code to confirm</source>
+        <translation>Zum Bestätigen Sicherheitscode eingeben</translation>
+    </message>
+    <message>
+        <source>Enter the current code</source>
+        <translation>Aktuellen Code eingeben</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>Bestätigen</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Too many wrong attempts. Try again in %1 s.</source>
+        <translation>Zu viele Fehlversuche. Erneut versuchen in %1 s.</translation>
+    </message>
+    <message>
+        <source>The codes do not match.</source>
+        <translation>Die Codes stimmen nicht überein.</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Weiter</translation>
+    </message>
+</context>
+<context>
     <name>Provider</name>
     <message>
         <source>E-mail address</source>
@@ -218,6 +273,38 @@
     <message>
         <source>Uses %1 (MIT license).</source>
         <translation>Verwendet %1 (MIT-Lizenz).</translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation>Sicherheit</translation>
+    </message>
+    <message>
+        <source>Security code</source>
+        <translation>Sicherheitscode</translation>
+    </message>
+    <message>
+        <source>active</source>
+        <translation>aktiv</translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation>nicht festgelegt</translation>
+    </message>
+    <message>
+        <source>Optional. If set, the code is asked for before unlocking the vehicle or opening the tailgate.</source>
+        <translation>Optional. Wenn festgelegt, wird der Code vor dem Entriegeln und dem Öffnen der Heckklappe abgefragt.</translation>
+    </message>
+    <message>
+        <source>Set code</source>
+        <translation>Code festlegen</translation>
+    </message>
+    <message>
+        <source>Change code</source>
+        <translation>Code ändern</translation>
+    </message>
+    <message>
+        <source>Remove code</source>
+        <translation>Code entfernen</translation>
     </message>
 </context>
 <context>
@@ -470,6 +557,30 @@
     <message>
         <source>Internal error. See the system log for details.</source>
         <translation>Interner Fehler. Details im Systemprotokoll.</translation>
+    </message>
+    <message>
+        <source>Security code removed.</source>
+        <translation>Sicherheitscode entfernt.</translation>
+    </message>
+    <message>
+        <source>Security code saved.</source>
+        <translation>Sicherheitscode gespeichert.</translation>
+    </message>
+    <message>
+        <source>Please enter the security code.</source>
+        <translation>Bitte Sicherheitscode eingeben.</translation>
+    </message>
+    <message>
+        <source>Wrong security code.</source>
+        <translation>Falscher Sicherheitscode.</translation>
+    </message>
+    <message>
+        <source>Too many wrong attempts. Try again in %1 s.</source>
+        <translation>Zu viele Fehlversuche. Erneut versuchen in %1 s.</translation>
+    </message>
+    <message>
+        <source>The code must have 4 to 8 digits.</source>
+        <translation>Der Code muss 4 bis 8 Ziffern haben.</translation>
     </message>
 </context>
 </TS>

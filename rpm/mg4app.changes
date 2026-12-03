@@ -1,3 +1,8 @@
+* Thu Dec 03 2026 MG4App 0.2.0-1
+- Optional numeric security code (4-8 digits) for unlock and tailgate,
+  set/changed/removed in Settings; rate limited after wrong attempts
+- SAIC client library included as git submodule
+
 * Thu Dec 03 2026 MG4App 0.1.0-1
 - First version: status & battery, lock/unlock, tailgate, climate and heating
 - Brand-neutral provider interface, SAIC iSmart provider, demo provider
