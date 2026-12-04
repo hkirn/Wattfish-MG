@@ -11,6 +11,9 @@ Python for the logic, connected through
 hidden behind a brand-neutral provider interface so that other brands or APIs
 can be added later.
 
+**Website:** [hkirn.github.io](https://hkirn.github.io) ·
+**Downloads:** [Releases](https://github.com/hkirn/Wattfish-MG/releases)
+
 > **Disclaimer:** Wattfish is not affiliated with, endorsed or supported by
 > SAIC Motor, MG or Jolla. It uses an unofficial API that may change at any
 > time. Use at your own risk – especially for commands that open the vehicle.
@@ -47,6 +50,7 @@ pixelated).*
 - [Upgrading from MG4App](#upgrading-from-mg4app)
 - [Roadmap](#roadmap)
 - [Licenses](#licenses)
+- [Author](#author)
 
 ---
 
@@ -471,3 +475,7 @@ added during the RPM build.
 
 Used from the system but not bundled: Python, PyOtherSide, Qt, Sailfish Silica
 and libsailfishapp.
+
+## Author
+
+Holger Kirn – [hkirn.github.io](https://hkirn.github.io)
