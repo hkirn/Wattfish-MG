@@ -19,9 +19,12 @@ can be added later.
 
 ## Screenshots
 
-| Vehicle | Climate & heating | Settings |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/vehicle.png" width="240" alt="Vehicle page with state of charge, range and status"> | <img src="docs/screenshots/climate.png" width="240" alt="Climate and heating controls"> | <img src="docs/screenshots/settings.png" width="240" alt="Settings with security code and licenses"> |
+| Vehicle | Climate & heating | Settings | Cover |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/vehicle.png" width="200" alt="Vehicle page: state of charge, range, access buttons and status"> | <img src="docs/screenshots/climate.png" width="200" alt="Climate and heating controls"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings: vehicle, security code, about and licenses"> | <img src="docs/screenshots/cover.png" width="200" alt="App cover on the home screen with state of charge and range"> |
+
+*Taken on a Sailfish OS phone with a real MG4 Electric (German UI; the VIN is
+pixelated).*
 
 ---
 
@@ -374,15 +377,17 @@ devel-su journalctl -f | grep -E "sailfish-qml|wattfish"
 ## Screenshots for this README
 
 The images in `docs/screenshots/` (`vehicle.png`, `climate.png`,
-`settings.png`) are taken with the demo vehicle (`WATTFISH_DEMO=1`) or on a
-phone: press *volume up* and *volume down* at the same time; Sailfish OS saves
-the screenshot to `~/Pictures/Screenshots/`. Copy them with e.g.
+`settings.png`, `cover.png`) are taken on a phone: press *volume up* and
+*volume down* at the same time; Sailfish OS saves the screenshot to
+`~/Pictures/Screenshots/`. Copy it with e.g.
 
 ```bash
 scp defaultuser@192.168.2.15:Pictures/Screenshots/<file>.png docs/screenshots/vehicle.png
 ```
 
-Avoid real data (VIN, location) in published screenshots.
+Scale them down to about 540 px width before committing, and do not publish
+personal data: blur the VIN on the settings page and avoid location data. The
+demo vehicle (`WATTFISH_DEMO=1`) is an alternative without real data.
 
 ## Translations and icon
 
