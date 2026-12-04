@@ -8,6 +8,25 @@ Page {
 
     readonly property var s: app.status
     readonly property bool hasStatus: F.known(s.timestamp)
+    readonly property bool climateAvailable: app.has("climate") || app.has("seat_heating_front")
+                                             || app.has("seat_heating_rear")
+                                             || app.has("steering_wheel_heating")
+                                             || app.has("rear_window_heating")
+
+    // Climate & heating is attached to the right of this page: swipe left to
+    // open it (Sailfish attached page). Features arrive asynchronously, so
+    // this runs when the page becomes active and when the features change.
+    function updateAttachedPage() {
+        if (status !== PageStatus.Active) return
+        var attached = pageStack.nextPage(page)
+        if (climateAvailable && !attached)
+            pageStack.pushAttached(Qt.resolvedUrl("ClimatePage.qml"))
+        else if (!climateAvailable && attached)
+            pageStack.popAttached()
+    }
+
+    onStatusChanged: updateAttachedPage()
+    onClimateAvailableChanged: updateAttachedPage()
 
     function sideName(key) {
         switch (key) {
@@ -55,8 +74,9 @@ Page {
             }
             MenuItem {
                 text: qsTr("Climate & heating")
-                visible: app.has("climate") || app.has("seat_heating_front")
-                onClicked: pageStack.push(Qt.resolvedUrl("ClimatePage.qml"))
+                visible: page.climateAvailable
+                onClicked: pageStack.nextPage(page) ? pageStack.navigateForward()
+                                                    : pageStack.push(Qt.resolvedUrl("ClimatePage.qml"))
             }
             MenuItem {
                 text: qsTr("Refresh")
@@ -104,7 +124,7 @@ Page {
                 minimumValue: 0
                 maximumValue: 100
                 value: F.known(page.s.soc) ? page.s.soc : 0
-                label: page.s.charging ? qsTr("Charging") : (page.s.plugged_in ? qsTr("Plugged in") : "")
+                label: page.s.charging ? app.chargingText(page.s) : (page.s.plugged_in ? qsTr("Plugged in") : "")
             }
 
             Item {

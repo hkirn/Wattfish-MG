@@ -41,7 +41,7 @@ CoverBackground {
             font.pixelSize: Theme.fontSizeExtraSmall
             color: Theme.secondaryColor
             text: app.busy ? qsTr("Updating…")
-                  : s.charging ? qsTr("Charging")
+                  : s.charging ? app.chargingText(s)
                   : s.locked === true ? qsTr("Locked")
                   : s.locked === false ? qsTr("Unlocked") : ""
         }

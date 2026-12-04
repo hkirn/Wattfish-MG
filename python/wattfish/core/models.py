@@ -81,6 +81,9 @@ class VehicleStatus:
     climate_on: bool | None = None
     charging: bool | None = None
     plugged_in: bool | None = None
+    # charging power in kW while charging; 0.0 when not charging (so that a
+    # merged status does not keep the last power after charging ended)
+    charging_power_kw: float | None = None
     odometer_km: float | None = None
     battery_voltage: float | None = None  # 12 V battery
     seat_heating: dict[str, int] = field(default_factory=dict)

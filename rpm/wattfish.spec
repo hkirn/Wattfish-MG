@@ -5,7 +5,7 @@ Name:       wattfish
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Remote control for MG / SAIC vehicles
-Version:    0.3.1
+Version:    0.3.2
 Release:    1
 License:    MIT
 Source0:    %{name}-%{version}.tar.bz2

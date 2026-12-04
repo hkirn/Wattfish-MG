@@ -82,3 +82,67 @@ def test_error_mapping(provider):
     provider._api.lock_vehicle.side_effect = SaicLogoutException("expired", 401)
     with pytest.raises(AuthError):
         asyncio.run(provider.lock("VIN1"))
+
+
+def _set_heated_seat_config(provider, value):
+    item = SimpleNamespace(itemCode="HeatedSeat", itemValue=value)
+    info = provider._api.vehicle_list.return_value.vinList[0]
+    info.vehicleModelConfiguration = [item]
+    asyncio.run(provider.list_vehicles())
+
+
+def _cached_status(provider, **levels):
+    provider._api.get_vehicle_status_cached = mock.AsyncMock(return_value=SimpleNamespace(
+        basicVehicleStatus=BasicVehicleStatus(lockStatus=1, **levels),
+        statusTime=1, gpsPosition=None,
+    ))
+    return asyncio.run(provider.get_status("VIN1", fresh=False))
+
+
+@pytest.mark.parametrize(("value", "offered"), [("1", True), ("2", True), (None, True), ("", True), ("0", False)])
+def test_seat_heating_from_model_configuration(provider, value, offered):
+    from wattfish.core.models import Feature
+
+    _set_heated_seat_config(provider, value)
+    assert (Feature.SEAT_HEATING_FRONT in provider.capabilities("VIN1")) is offered
+    assert Feature.SEAT_HEATING_REAR not in provider.capabilities("VIN1")
+
+
+def test_seat_heating_proven_by_status(provider):
+    """Configuration says no seat heating, but the car reports seat levels."""
+    from wattfish.core.models import Feature
+
+    _set_heated_seat_config(provider, "0")
+    assert Feature.SEAT_HEATING_FRONT not in provider.capabilities("VIN1")
+    _cached_status(provider, frontLeftSeatHeatLevel=0, frontRightSeatHeatLevel=0)
+    features = provider.capabilities("VIN1")
+    assert Feature.SEAT_HEATING_FRONT in features
+    assert Feature.SEAT_HEATING_REAR not in features
+    _cached_status(provider, secondRowLeftSeatHeatLevel=0)   # rear seats reported too
+    assert Feature.SEAT_HEATING_REAR in provider.capabilities("VIN1")
+
+
+def _charging(**mgmt):
+    from saic_ismart_client_ng.api.vehicle_charging.schema import ChrgMgmtData, ChrgMgmtDataResp
+
+    return saic.status_from_charging(ChrgMgmtDataResp(chrgMgmtData=ChrgMgmtData(**mgmt)))
+
+
+def test_charging_power_while_charging():
+    # current = raw * 0.05 - 1000 -> -20 A (charging), voltage = raw * 0.25 -> 370 V
+    s = _charging(bmsChrgSts=1, bmsPackCrnt=19600, bmsPackVol=1480)
+    assert s.charging is True and s.charging_power_kw == 7.4
+
+
+def test_charging_power_cleared_when_not_charging():
+    s = _charging(bmsChrgSts=0, bmsPackCrnt=19600, bmsPackVol=1480)
+    assert s.charging is False and s.charging_power_kw == 0.0
+    # merged onto an older status the old power must not survive
+    from wattfish.core.models import VehicleStatus
+    merged = VehicleStatus(charging=True, charging_power_kw=11.0).merged_with(s)
+    assert merged.charging is False and merged.charging_power_kw == 0.0
+
+
+def test_charging_power_unknown_or_implausible():
+    assert _charging(bmsChrgSts=1).charging_power_kw is None
+    assert _charging(bmsChrgSts=1, bmsPackCrnt=0, bmsPackVol=4000).charging_power_kw is None

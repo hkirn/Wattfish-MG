@@ -35,6 +35,14 @@ ApplicationWindow {
 
     function has(feature) { return features.indexOf(feature) >= 0 }
 
+    // "Charging" plus the charging power when the car reported it
+    function chargingText(s) {
+        if (s.charging_power_kw > 0)
+            return qsTr("Charging · %1 kW")
+                   .arg(Number(s.charging_power_kw).toLocaleString(Qt.locale(), "f", 1))
+        return qsTr("Charging")
+    }
+
     // ---- actions ------------------------------------------------------------
     function login(providerId, settings) { py.call("wattfish.backend.login", [providerId, settings]) }
     function selectVehicle(id) { py.call("wattfish.backend.select_vehicle", [id]) }
@@ -140,10 +148,13 @@ ApplicationWindow {
                 showLoginPage()
             })
             setHandler("vehicle", function(meta) {
+                // sent again when the feature list changes: keep the user's
+                // climate settings unless it is another vehicle
+                var otherVehicle = meta.id !== vehicle.id
                 vehicle = meta
                 features = meta.features
                 limits = meta.limits
-                climateTemperature = meta.limits.temp_default
+                if (otherVehicle) climateTemperature = meta.limits.temp_default
             })
             setHandler("status", function(s, fresh) {
                 status = s

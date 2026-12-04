@@ -103,10 +103,6 @@
         <translation>Aktualisiere…</translation>
     </message>
     <message>
-        <source>Charging</source>
-        <translation>Lädt</translation>
-    </message>
-    <message>
         <source>Locked</source>
         <translation>Verriegelt</translation>
     </message>
@@ -146,6 +142,17 @@
     <message>
         <source>Service</source>
         <translation>Dienst</translation>
+    </message>
+</context>
+<context>
+    <name>OnOffComboBox</name>
+    <message>
+        <source>off</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>an</translation>
     </message>
 </context>
 <context>
@@ -387,10 +394,6 @@
         <translation>Reichweite %1</translation>
     </message>
     <message>
-        <source>Charging</source>
-        <translation>Lädt</translation>
-    </message>
-    <message>
         <source>Plugged in</source>
         <translation>Angesteckt</translation>
     </message>
@@ -603,6 +606,14 @@
     <message>
         <source>The code must have 4 to 8 digits.</source>
         <translation>Der Code muss 4 bis 8 Ziffern haben.</translation>
+    </message>
+    <message>
+        <source>Charging · %1 kW</source>
+        <translation>Lädt · %1 kW</translation>
+    </message>
+    <message>
+        <source>Charging</source>
+        <translation>Lädt</translation>
     </message>
 </context>
 </TS>

@@ -32,12 +32,18 @@ from typing import TYPE_CHECKING, Any
 from wattfish import __version__, providers
 from wattfish.config import AppConfig, ConfigStore
 from wattfish.core.commands import command_from_dict
-from wattfish.core.errors import ConfigurationError, ProviderError
+from wattfish.core.errors import (
+    AuthError,
+    ConfigurationError,
+    NotSupportedError,
+    ProviderError,
+)
 from wattfish.security import PinError, PinLockedError, PinStore
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
 
+    from wattfish.core.models import VehicleStatus
     from wattfish.core.provider import VehicleProvider
 
 LOG = logging.getLogger(__name__)
@@ -53,6 +59,10 @@ def _default_sender(event: str, *args: Any) -> None:
 
 
 class Backend:
+    #: Seconds to wait after a sent command (successful or not) before reading
+    #: the live status, so that the vehicle reports the new state.
+    post_command_delay = 2.0
+
     def __init__(
         self,
         store: ConfigStore | None = None,
@@ -63,6 +73,12 @@ class Backend:
         self.config: AppConfig = self.store.load()
         self.provider: VehicleProvider | None = None
         self.pins = PinStore(self.store.directory / "security.json")
+        # Last known status of the selected vehicle. Responses that only carry
+        # part of the values (e.g. the server's cached status) are merged into
+        # it, so values like the odometer do not disappear again.
+        self._status: VehicleStatus | None = None
+        # Vehicle description last sent to QML ("vehicle" event)
+        self._meta: dict[str, Any] | None = None
         self.loop = asyncio.new_event_loop()
         self._thread = threading.Thread(target=self.loop.run_forever, name="wattfish-loop", daemon=True)
         self._thread.start()
@@ -126,6 +142,8 @@ class Backend:
                 await provider.close()
                 raise
             self.provider = provider
+            self._status = None
+            self._meta = None
             self.config = AppConfig(provider=provider_id, settings=dict(settings))
             if len(vehicles) == 1:
                 self.config.vehicle_id = vehicles[0].id
@@ -138,6 +156,8 @@ class Backend:
 
     def select_vehicle(self, vehicle_id: str) -> None:
         async def run() -> None:
+            if vehicle_id != self.config.vehicle_id:
+                self._status = None
             self.config.vehicle_id = vehicle_id
             self.store.save(self.config)
             await self._announce_vehicle()
@@ -155,13 +175,53 @@ class Backend:
         info = next((v for v in vehicles if v.id == self.config.vehicle_id), None)
         if info:
             meta.update(name=info.name, model=info.model, brand=info.brand)
+        self._meta = meta
         self.send("vehicle", meta)
         await self._refresh(fresh=False)
 
     async def _refresh(self, *, fresh: bool) -> None:
         provider = self._require_provider()
         status = await provider.get_status(self.config.vehicle_id, fresh=fresh)
+        if self._status is not None:
+            status = self._status.merged_with(status)
+        self._status = status
         self.send("status", status.to_dict(), fresh)
+        self._update_vehicle_meta()
+
+    def _update_vehicle_meta(self) -> None:
+        """Re-send the vehicle description if a status changed what it offers.
+
+        Providers may learn capabilities from the status (e.g. seat heating
+        reported by the car), so the UI gets the new feature list.
+        """
+        if self._meta is None or self._meta.get("id") != self.config.vehicle_id:
+            return
+        current = self._vehicle_meta()
+        if current["features"] != self._meta["features"] or current["limits"] != self._meta["limits"]:
+            self._meta = {**self._meta, **current}
+            self.send("vehicle", self._meta)
+
+    async def _refresh_after_command(self) -> None:
+        """Read the live status so the UI shows the effect of the command.
+
+        Runs after every sent command, also after a failed one (the vehicle
+        may have executed it anyway). The command's own result was already
+        reported, so a failing live read only falls back to the server's
+        cached status instead of reporting another error.
+        """
+        self.send("busy", True, "refresh")
+        try:
+            if self.post_command_delay:
+                await asyncio.sleep(self.post_command_delay)
+            try:
+                await self._refresh(fresh=True)
+            except AuthError:
+                raise
+            except ProviderError as exc:
+                LOG.warning("live status after command failed: %s", exc)
+                await self._refresh(fresh=False)
+        finally:
+            self.send("busy", False, "refresh")
 
     def refresh(self, fresh: bool = True) -> None:
         self._submit("refresh", self._refresh(fresh=bool(fresh)))
@@ -170,12 +230,24 @@ class Backend:
         cmd = command_from_dict(command)
 
         async def run() -> None:
+            # Errors before cmd.run() mean the command was never sent: they go
+            # to _submit() as usual and no status is read.
             if cmd.security_relevant:
                 self.pins.verify(pin)
             provider = self._require_provider()
-            await cmd.run(provider, self.config.vehicle_id)
+            try:
+                await cmd.run(provider, self.config.vehicle_id)
+            except (AuthError, NotSupportedError):
+                raise  # not sent (login failed / function not offered)
+            except ProviderError as exc:
+                # The request reached the backend but no success came back
+                # (unreachable, rejected, timeout ...). The vehicle may still
+                # have executed it, so report the error and read the status.
+                self.send("error", exc.code, cmd.type, str(exc))
+                await self._refresh_after_command()
+                return
             self.send("commandDone", cmd.type)
-            await self._refresh(fresh=False)
+            await self._refresh_after_command()
 
         self._submit(cmd.type, run())
 
@@ -205,6 +277,8 @@ class Backend:
             await self._close_provider()
             self.store.clear()
             self.config = AppConfig()
+            self._status = None
+            self._meta = None
             self.send("loggedOut")
 
         self._submit("logout", run())

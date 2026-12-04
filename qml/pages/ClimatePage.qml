@@ -146,32 +146,29 @@ Page {
                        ? [{ seat: "rear_left", name: qsTr("Seat rear left") },
                           { seat: "rear_right", name: qsTr("Seat rear right") }]
                        : []
-                delegate: TextSwitch {
-                    text: modelData.name
-                    automaticCheck: false
+                delegate: OnOffComboBox {
+                    label: modelData.name
                     enabled: !app.busy
-                    checked: page.seatLevel(modelData.seat) > 0
-                    onClicked: app.command({ type: "seat_heating", seat: modelData.seat,
-                                             level: checked ? 0 : 1 })
+                    active: page.seatLevel(modelData.seat) > 0
+                    onSelected: app.command({ type: "seat_heating", seat: modelData.seat,
+                                              level: switchOn ? 1 : 0 })
                 }
             }
 
-            TextSwitch {
+            OnOffComboBox {
                 visible: app.has("steering_wheel_heating")
-                text: qsTr("Steering wheel heating")
-                automaticCheck: false
+                label: qsTr("Steering wheel heating")
                 enabled: !app.busy
-                checked: page.s.steering_wheel_heating === true
-                onClicked: app.command({ type: "steering_wheel_heating", on: !checked })
+                active: page.s.steering_wheel_heating === true
+                onSelected: app.command({ type: "steering_wheel_heating", on: switchOn })
             }
 
-            TextSwitch {
+            OnOffComboBox {
                 visible: app.has("rear_window_heating")
-                text: qsTr("Rear window heating")
-                automaticCheck: false
+                label: qsTr("Rear window heating")
                 enabled: !app.busy
-                checked: page.s.rear_window_heating === true
-                onClicked: app.command({ type: "rear_window_heating", on: !checked })
+                active: page.s.rear_window_heating === true
+                onSelected: app.command({ type: "rear_window_heating", on: switchOn })
             }
 
             Item { width: 1; height: Theme.paddingLarge }

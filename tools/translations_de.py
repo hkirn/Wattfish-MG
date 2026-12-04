@@ -34,6 +34,7 @@ DE = {
     "Wattfish": "Wattfish",
     "Updating…": "Aktualisiere…",
     "Charging": "Lädt",
+    "Charging · %1 kW": "Lädt · %1 kW",
     "Locked": "Verriegelt",
     "Unlocked": "Entriegelt",
     "Log in": "Anmelden",

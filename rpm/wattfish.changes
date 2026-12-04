@@ -1,3 +1,22 @@
+* Fri Dec 04 2026 Wattfish 0.3.2-1
+- After a command the live vehicle status is read, so the app shows the new
+  state (e.g. climate on). This also happens when a sent command reports an
+  error (unreachable, rejected, timeout), as the car may have executed it
+  anyway; not for commands that were never sent (wrong security code,
+  unsupported, login failed). Falls back to the server's cached status
+  without an extra error if the car does not answer
+- Partial status responses no longer clear known values such as interior
+  temperature and odometer
+- Seat heating is offered when the vehicle status reports seat heating
+  levels, even if the model configuration does not list it (MG4); an empty
+  configuration value counts as unknown. The UI updates its controls when
+  the vehicle's features change
+- Charging power (kW) shown while charging on the vehicle page and the cover
+  (from the live status)
+- Climate & heating is attached to the vehicle page: swipe left to open it
+- Steering wheel, rear window and rear seat heating use an off/on selection
+  like the seat heating levels, for a uniform look
+
 * Fri Dec 04 2026 Wattfish 0.3.1-1
 - Ship the license texts of all bundled libraries
   (/usr/share/wattfish/python/vendor/LICENSES) and Wattfish's own MIT license

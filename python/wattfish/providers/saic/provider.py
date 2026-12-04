@@ -151,11 +151,25 @@ def status_from_charging(resp: ChrgMgmtDataResp | None) -> VehicleStatus:
             status.soc = _soc(mgmt.bmsPackSOCDsp / 10.0)
         if mgmt.bmsChrgSts is not None:
             status.charging = mgmt.is_bms_charging
+            status.charging_power_kw = _charging_power(mgmt) if status.charging else 0.0
     if (rvs := resp.rvsChargeStatus) is not None:
         status.range_km = _range_km(rvs.fuelRangeElec)
         if rvs.chargingGunState is not None:
             status.plugged_in = rvs.chargingGunState != 0
     return status
+
+
+def _charging_power(mgmt: Any) -> float | None:
+    """Charging power in kW from battery current x voltage (library helper).
+
+    The battery current is negative while charging, so the magnitude is used.
+    Implausible values (e.g. sensor defaults) are dropped.
+    """
+    power = mgmt.decoded_power
+    if power is None:
+        return None
+    power = abs(power)
+    return round(power, 1) if power < 400 else None
 
 
 def _gps(status: VehicleStatus, gps: Any) -> None:
@@ -176,6 +190,9 @@ class SaicProvider(VehicleProvider):
         factory = _REGIONS.get(region, SaicApiConfiguration.mg_eu)
         self._api = SaicApi(factory(settings["username"], settings["password"]))
         self._vehicles: dict[str, VinInfo] = {}
+        # Seats for which the vehicle status reported a heating level: proof
+        # that the car has seat heating, whatever its model configuration says
+        self._seats_seen: dict[str, set[str]] = {}
         self._login_lock = asyncio.Lock()
 
     @classmethod
@@ -260,10 +277,15 @@ class SaicProvider(VehicleProvider):
         return info.series if info else None
 
     def _model_property(self, vehicle_id: str, code: str) -> str | None:
+        """Value of an item of the vehicle's model configuration.
+
+        None if the item is missing or has no value (= unknown).
+        """
         info = self._vehicles.get(vehicle_id)
         for item in info.vehicleModelConfiguration if info else []:
             if (item.itemCode or "").strip().upper() == code.upper():
-                return (item.itemValue or "").strip()
+                value = (item.itemValue or "").strip()
+                return value or None
         return None
 
     def capabilities(self, vehicle_id: str) -> set[Feature]:
@@ -277,9 +299,17 @@ class SaicProvider(VehicleProvider):
             Feature.STEERING_WHEEL_HEATING,
             Feature.REAR_WINDOW_HEATING,
         }
+        # Seat heating: the model configuration ("HeatedSeat": 1 = levels,
+        # 2 = on/off, 0 = none) is not reliable (an MG4 with seat heating did
+        # not report it), so a heating level in the vehicle status counts as
+        # proof as well. Unknown configuration -> offered; the car rejects the
+        # command if it has no seat heating.
+        seen = self._seats_seen.get(vehicle_id, set())
         heated = self._model_property(vehicle_id, "HeatedSeat")
-        if heated in (None, "1", "2"):  # unknown -> offer it, the car rejects if absent
+        if heated != "0" or seen & {Seat.FRONT_LEFT.value, Seat.FRONT_RIGHT.value}:
             features.add(Feature.SEAT_HEATING_FRONT)
+        if seen & {Seat.REAR_LEFT.value, Seat.REAR_RIGHT.value}:
+            features.add(Feature.SEAT_HEATING_REAR)
         return features
 
     def climate_limits(self, vehicle_id: str) -> ClimateLimits:
@@ -307,6 +337,12 @@ class SaicProvider(VehicleProvider):
             await self.list_vehicles()
 
     async def get_status(self, vehicle_id: str, *, fresh: bool) -> VehicleStatus:
+        status = await self._read_status(vehicle_id, fresh=fresh)
+        if status.seat_heating:
+            self._seats_seen.setdefault(vehicle_id, set()).update(status.seat_heating)
+        return status
+
+    async def _read_status(self, vehicle_id: str, *, fresh: bool) -> VehicleStatus:
         await self._ensure_vehicles()
         if not fresh:
             cached = await self._call(lambda: self._api.get_vehicle_status_cached(vehicle_id))
