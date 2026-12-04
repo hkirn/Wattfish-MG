@@ -288,6 +288,9 @@ Logging out deletes `config.json`; the security code is kept.
 | `rpm/` | RPM spec and changelog |
 | `deploy.sh` | install the RPM on a phone |
 
+> Contributing with an AI coding agent? See [AGENTS.md](AGENTS.md) for the
+> architecture rules, workflows, pitfalls and the decision log.
+
 ## Adding another brand or API
 
 1. Create a package `python/wattfish/providers/<name>/` with a class that

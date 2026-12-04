@@ -1,0 +1,269 @@
+# AGENTS.md – guide for AI coding agents
+
+This file is for AI agents (Claude Code, Codex, Copilot, …) working on
+**Wattfish**. Read it completely before changing anything. The user-facing
+documentation is `README.md`; this file adds the context, rules and decisions
+an agent needs and that the code alone does not tell.
+
+Keep this file up to date: when you change architecture, workflows or make a
+decision worth remembering, add it here (see [Decision log](#decision-log)).
+
+---
+
+## 1. Working with the user (most important)
+
+- **Language:** talk to the user in **German**. Code, comments, commit
+  messages, README and this file are in **English**. UI source strings are
+  English (`qsTr`), German translations live in `translations/`.
+- **Explain first when asked.** If the user asks for an explanation or a plan
+  ("erst erklären", "geht das?"), explain feasibility and drawbacks and wait.
+- **No build, commit or push without an explicit OK.** The user reviews code
+  before it is built ("erst reviewen, bauen erst wenn ich es will"). Typical
+  flow: implement → run host tests → show the diff / summarise → user reviews
+  → user says *bauen* → build → user tests on the phone → user says
+  *committen* / *pushen*.
+- **The user tests on the real phone and car** (Sailfish OS 5.1 aarch64,
+  MG4 Electric). Never claim something works on the car unless the user
+  confirmed it. Say clearly what was only tested on the host or emulator.
+- **Never publish personal data.** The GitHub repo is public. Screenshots or
+  logs from the user's car may contain the VIN or GPS position – pixelate /
+  remove before committing. Never commit `config.json`/`security.json`.
+- **Passwords:** never type the user's passwords anywhere. The deploy script
+  lets the user enter them interactively.
+
+## 2. Project overview
+
+Wattfish is an unofficial Sailfish OS app to remote control connected cars.
+First backend: **SAIC iSmart** (MG, Maxus) via the Python library
+[saic-python-client-ng](https://github.com/SAIC-iSmart-API/saic-python-client-ng).
+
+- UI: QML + Sailfish Silica (`qml/`), launched by `sailfish-qml` (no C++).
+- Logic: Python 3.11 (`python/wattfish/`), connected via PyOtherSide.
+- Packaging: RPM built with the Sailfish SDK (`sfdk`), qmake project
+  `wattfish.pro`, spec `rpm/wattfish.spec`.
+- Repository: https://github.com/hkirn/Wattfish-MG (public, branch `master`),
+  project website https://hkirn.github.io.
+- The local checkout folder is still called `MG4App` (historic name, see
+  decision log); the app/package is `wattfish`.
+
+## 3. Architecture and rules
+
+```
+QML (qml/)  ──PyOtherSide──▶  wattfish.backend ──▶ wattfish.core (brand-neutral)
+wattfish-cli ───────────────▶  (same core)          └─▶ wattfish.providers.saic → saic_ismart_client_ng
+                                                    └─▶ wattfish.providers.fake (demo vehicle)
+```
+
+**Hard rules**
+
+1. **Only `python/wattfish/providers/saic/` may import `saic_ismart_client_ng`.**
+   `tests/test_core.py::test_saic_library_only_imported_by_saic_provider`
+   enforces it. QML and backend only know `wattfish.core`.
+2. **Every vehicle action is a command object** (`core/commands.py`). UI, CLI
+   and future timers execute the same objects. Commands that open the vehicle
+   set `security_relevant = True` (unlock, tailgate): they need the security
+   code if set and are **never allowed in timers** (`Schedule.__post_init__`).
+3. **The security code is checked in the Python backend**, not only in QML,
+   so every front end follows the same rule (`wattfish/security.py`).
+4. **QML never blocks:** backend work runs on its own asyncio loop in a thread
+   (`Backend._submit`), results come back as PyOtherSide events.
+5. **Errors are brand-neutral** (`core/errors.py`); providers map library
+   exceptions to them; QML translates the `code` into text (`errorText()` in
+   `qml/wattfish.qml`).
+6. **Features drive the UI:** providers report `capabilities()` (set of
+   `Feature`) and `climate_limits()`; QML hides what is not offered
+   (`app.has("…")`).
+
+**Backend → QML events** (`wattfish/backend.py`)
+
+| Event | Payload |
+|---|---|
+| `busy` | `(running, operation)` – counted in QML (`busyCount`) |
+| `loggedIn` | list of vehicles |
+| `loggedOut` | – |
+| `vehicle` | `{id, name, model, brand, features[], limits{}}` – sent again when features change |
+| `status` | `(VehicleStatus dict, fresh)` |
+| `commandDone` | command type |
+| `error` | `(code, operation, detail)` |
+
+QML calls the module functions at the bottom of `backend.py` (`startup`,
+`login`, `resume`, `select_vehicle`, `refresh`, `run_command(cmd, pin)`,
+`logout`, `licenses`, `security_status`, `set_pin`, `clear_pin`, `shutdown`).
+
+**Status handling (backend)**
+
+- `get_status(fresh=False)` = server's cached status (cheap, does not wake the
+  car, but **incomplete**: no interior temperature/odometer/charging data);
+  `fresh=True` wakes the car (up to ~30 s).
+- The backend keeps the last status (`Backend._status`) and **merges** new
+  responses into it (`VehicleStatus.merged_with`), so partial responses do not
+  clear known values. Fields that must disappear (e.g. charging power after
+  charging ended) are set to an explicit value (`0.0`), not `None`.
+- After every **sent** command (successful *or* failed with
+  unreachable/rejected/timeout) the backend waits `post_command_delay` (2 s)
+  and reads the live status (`_refresh_after_command`); if that fails it
+  silently falls back to the cached status. Commands that were **not sent**
+  (security code wrong/locked, `NotSupportedError`, `AuthError`, not
+  configured) do not trigger a status read.
+- `_update_vehicle_meta()` re-sends the `vehicle` event when a status changed
+  the provider's capabilities (e.g. seat heating detected).
+
+**SAIC provider specifics** (`providers/saic/provider.py`)
+
+- Region → `SaicApiConfiguration.mg_eu/mg_au/mg_tr/mg_br/maxus_eu`.
+- Re-login once on `SaicLogoutException` inside `_call`.
+- Temperature: `temperature_to_idx(series, °C)`; MG4 = series `EH32`,
+  17–31 °C, idx = °C − 14 (**verified on the real car**: 21 °C → 21 °C).
+- Value conversions follow `saic-python-mqtt-gateway` (mileage /10, range /10,
+  SoC from `bmsPackSOCDsp`/10 or `extendedData1`, invalid temperature 87).
+- Seat heating: the model configuration `HeatedSeat` (1 levels, 2 on/off,
+  0 none) is **unreliable** – the user's MG4 has seat heating but the UI hid
+  it. Seat heating is offered if the config is not `"0"` (missing/empty =
+  unknown → offered) **or** the status reported seat levels (`_seats_seen`).
+  Rear seats only if the status reported rear levels (the MG4 has none).
+- Charging power: `ChrgMgmtData.decoded_power` (current × voltage, negative
+  while charging) → `abs`, rounded, `0.0` when not charging, ≥ 400 kW dropped.
+
+## 4. Repository layout
+
+| Path | Content |
+|---|---|
+| `qml/wattfish.qml` | ApplicationWindow, shared state, Python bridge, event handlers |
+| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage`, `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
+| `qml/cover/CoverPage.qml` | cover (SoC, range, charging/lock state, refresh action) |
+| `python/wattfish/core/` | `models.py`, `provider.py` (interface), `errors.py`, `commands.py`, `schedule.py` |
+| `python/wattfish/providers/` | registry `__init__.py`, `saic/`, `fake/` |
+| `python/wattfish/backend.py` | QML bridge |
+| `python/wattfish/cli.py` | `wattfish-cli` (login, status, exec, pin, schedules, run-schedule, migrate) |
+| `python/wattfish/security.py` | security code store (PBKDF2, lockout) |
+| `python/wattfish/licenses.py` | license list for the app |
+| `python/wattfish/config.py` | config store, legacy MG4App migration |
+| `python/vendor/` | pure-Python dependencies + `LICENSES/` (generated by `tools/vendor.sh`, committed) |
+| `python/tests/` | pytest suite (host) |
+| `third_party/saic-python-client-ng/` | git submodule, pinned tag, **never modified** |
+| `third_party/patches/py311_backport.py` | rewrites PEP 695 generics for Python 3.11 |
+| `third_party/pycryptodome-*.tar.gz` | sdist, compiled in the RPM build |
+| `tools/` | `vendor.sh`, `build_saic.py`, `collect_licenses.py`, `make_icons.py`, `translations_de.py` |
+| `rpm/wattfish.spec`, `rpm/wattfish.changes` | packaging, changelog (add an entry per version) |
+| `deploy.sh` | install an RPM on the phone |
+| `docs/screenshots/`, `docs/social-preview.png` | README images |
+| `bin/wattfish-cli` | shell wrapper installed to `/usr/bin` |
+
+Generated / ignored: `build-*/`, `dist/`, `python/.generated/`, `*.qm`.
+
+## 5. Commands
+
+```bash
+# host tests (needs pytest + pycryptodome; conftest generates python/.generated)
+cd python && python3 -m pytest -q tests
+#   without system packages: pip install --target <dir> pytest pycryptodome==3.24.1
+#   and run with PYTHONPATH=<dir>
+
+# RPM build (only when the user asked for it!)
+cd build-aarch64 && ~/SailfishOS/bin/sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
+#   other targets: SailfishOS-5.1.0.11-armv7hl, SailfishOS-5.1.0.11-i486 (emulator)
+
+# update translations (lupdate runs inside the SDK target)
+~/SailfishOS/bin/sfdk tools exec SailfishOS-5.1.0.11-i486 -- \
+    sh -c "cd $PWD && lupdate -no-obsolete qml -ts translations/wattfish-de.ts translations/wattfish.ts"
+python3 tools/translations_de.py      # fill German texts; add new strings to its DE dict first
+
+# re-vendor dependencies (versions pinned in tools/vendor.sh)
+./tools/vendor.sh
+
+# icon
+python3 tools/make_icons.py           # needs Pillow
+
+# install on the phone (the user runs it; asks IP, password twice)
+./deploy.sh [path/to/rpm]
+
+# emulator deploy (i486 build)
+cd build-i486 && ~/SailfishOS/bin/sfdk -c target=SailfishOS-5.1.0.11-i486 \
+    -c device="Sailfish OS Emulator 5.1.0.11" deploy --sdk
+```
+
+Python 3.11 compatibility of app code: keep it parseable with
+`ast.parse(src, feature_version=(3, 11))` (no PEP 695 generics, no 3.12 stdlib).
+
+## 6. Pitfalls and environment facts
+
+- **Python 3.11 on the device**, the SAIC library needs 3.12 → the submodule
+  is copied and patched at build time (`tools/build_saic.py`), never edited.
+- **RPM version comes from git** once the repo has tags: `sfdk` names untagged
+  builds e.g. `wattfish-0.3.1+master.<date>.<hash>-1`. For a release, bump
+  `Version:` in the spec **and** `__version__` in `python/wattfish/__init__.py`,
+  add a changelog entry, tag `vX.Y.Z` on that commit, then build.
+- **Sailjail:** the app runs sandboxed (`wattfish.desktop`,
+  `OrganizationName=org.wattfish`, `Permissions=Internet`). Config dir
+  `~/.config/org.wattfish/wattfish/` (`config.json`, `security.json`,
+  `schedules.json`, all 0600). The sandboxed app cannot see other config dirs.
+- **Logs:** `sailfish-qml` writes to the systemd journal, not to stdout:
+  `devel-su journalctl -f | grep -E "sailfish-qml|wattfish"`.
+- **devel-su** reads its password from the terminal. Automating it (pty
+  helper, `SSH_ASKPASS`) did **not** work on the user's phone – `deploy.sh`
+  therefore lets the user type the password (SSH once via ControlMaster,
+  devel-su once).
+- **Emulator:** SSH `-p 2223` with `~/SailfishOS/vmshare/ssh/private_keys/sdk`
+  (`defaultuser` or `root`); no `devel-su`, no `mcetool`. Apps started via SSH
+  get no visible window while the lock screen is active, the lock screen
+  cannot be dismissed remotely, lipstick screenshots are white and the
+  VirtualBox screenshot crops the 720×1600 display → **screenshots come from
+  the user's phone** (volume up + down). Restore any setting you change in the
+  emulator (e.g. MCE `inhibit_blank_mode` back to 0).
+- **Silica specifics** (Qt 5.6 / QtQuick 2.6): no `topPadding` on `Text`, no
+  `String.repeat`; verified available: `Notice`, `ButtonLayout`, `Remorse`,
+  `Keypad`, `Format`/`Formatter`, `Icon`, `HighlightImage`;
+  theme icon `image://theme/icon-m-backspace` exists.
+  `DialogHeader` logs `pageStack._pageStackIndicator` warnings when the app is
+  started via SSH (environment issue, not ours).
+- **Licenses:** every bundled package needs its license in
+  `python/vendor/LICENSES/<name>/` (`info.json` + texts). `vendor.sh`,
+  `build_saic.py` and the spec handle it; a test checks all are present.
+- **Icon** must follow the Sailfish app icon guidelines (base shape with one
+  square corner, edge to edge, no shadow, flat metaphor in the inset guide).
+
+## 7. Release checklist
+
+1. User approved code and tested the build on the phone.
+2. Version bumped (spec + `__init__.py`), changelog entry, tests green.
+3. Commit, tag `vX.Y.Z`, push `master` and tag (only with the user's OK).
+4. Build aarch64, armv7hl, i486 from the tagged commit; `sha256sum` →
+   `dist/SHA256SUMS`; release notes in `dist/RELEASE_NOTES.md` (English).
+5. `gh release create vX.Y.Z -R hkirn/Wattfish-MG --verify-tag …` with the
+   RPMs and checksums.
+
+## 8. Decision log
+
+Chronological; add new entries at the end.
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | QML/Silica UI + Python backend via PyOtherSide, no C++ | reuse the Python SAIC library; launched by `sailfish-qml` |
+| 2 | Distribution via own RPMs / OpenRepos-style, not Harbour | allows bundling Python libs incl. a C extension (pycryptodome) |
+| 3 | Brand-neutral provider abstraction, SAIC library only in its provider | later switch library or support other brands |
+| 4 | Credentials stored in plain JSON (0600) in the Sailjail config dir | user's choice over Sailfish Secrets (simplicity) |
+| 5 | Commands as serialisable objects, schedule model + headless CLI from the start | prepare climate/heating timers that run while the app is closed |
+| 6 | Python 3.11 backport by rewriting PEP 695 syntax at build time | device has 3.11, library only uses that 3.12 feature |
+| 7 | SAIC client as git submodule (tag 0.16.0), dependencies vendored | clear provenance and easy updates; submodule stays unmodified |
+| 8 | Optional security code (4–8 digits) for unlock and tailgate, PBKDF2 hash, lockout 30 s doubling to 15 min after 3 failures, checked in the backend | user wanted protection of commands that open the car; not for logout/settings (user's choice) |
+| 9 | Launcher icon redrawn after the Sailfish icon guidelines | first round icon did not meet the guidelines |
+| 10 | `deploy.sh` with interactive passwords (SSH once, devel-su once) | automatic password handling failed on the device |
+| 11 | Renamed MG4App → **Wattfish** (`Obsoletes: mg4app`, `wattfish-cli migrate`) | avoid the MG trademark in the name, name fits other brands |
+| 12 | Ship all license texts, own MIT license, Licenses page in the app | license obligations of bundled libraries |
+| 13 | README in English and detailed; screenshots from the user's phone, VIN pixelated | public GitHub repo |
+| 14 | Published to GitHub `hkirn/Wattfish-MG`, release v0.3.1 with aarch64/armv7hl/i486 RPMs | user request |
+| 15 | Read the live status after every sent command (also failed ones), merge partial status | status stayed "climate off" after a successful command; a failed reply may still have been executed by the car; cached status cleared known values |
+| 16 | Seat heating detected from the status as well as the model configuration | MG4 config did not report seat heating although the car has it |
+| 17 | Charging power shown while charging (vehicle page + cover) | user request; snapshot value, no polling to protect the 12 V battery |
+| 18 | Climate page attached to the vehicle page (swipe left), menu entry kept | user request; standard Sailfish pattern |
+| 19 | All heaters use combo boxes (seats: levels; steering wheel, rear window, rear seats: off/on) | uniform look requested by the user; commands stay |
+
+## 9. Open items / ideas
+
+- Timers for climate/heating: UI and execution backends (vehicle-side if
+  `Feature.CLIMATE_SCHEDULE`, else systemd user timer / `timed` calling
+  `wattfish-cli run-schedule <id>`).
+- Charging control (start/stop, target SoC, charging port lock), find my car.
+- Cover action for locking was planned but not added (no suitable cover icon).
+- Interior temperature/odometer are missing right after app start until a
+  live refresh (the cached status does not contain them).
