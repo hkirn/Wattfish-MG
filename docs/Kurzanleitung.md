@@ -1,0 +1,100 @@
+# Wattfish – Kurzanleitung
+
+*Version 0.3.3 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
+
+> Wattfish ist eine inoffizielle App und steht in keiner Verbindung zu SAIC
+> Motor, MG oder Jolla. Sie nutzt eine inoffizielle Schnittstelle, die sich
+> jederzeit ändern kann. Nutzung auf eigene Gefahr.
+
+## 1. Voraussetzungen
+
+- Telefon mit **Sailfish OS 5.x**
+- Ein **MG-iSMART-Konto** (Hersteller-App), in dem dein Auto eingetragen ist
+- Für die Installation: **Entwicklermodus** (Einstellungen → Entwicklerwerkzeuge)
+  mit eingeschalteter *Remote-Verbindung* und gesetztem Passwort
+
+## 2. Installation
+
+Passende Datei aus dem Release herunterladen – für aktuelle Telefone
+`wattfish-…aarch64.rpm`, für ältere 32-Bit-Geräte `…armv7hl.rpm`.
+
+**Vom PC aus** (IP-Adresse des Telefons steht in den Entwicklerwerkzeugen,
+per USB meist `192.168.2.15`):
+
+```
+scp wattfish-0.3.3-1.aarch64.rpm defaultuser@192.168.2.15:
+ssh defaultuser@192.168.2.15
+devel-su pkcon -y install-local wattfish-0.3.3-1.aarch64.rpm
+```
+
+Wer den Quellcode hat, kann stattdessen `./deploy.sh` verwenden.
+Ein Update wird genauso installiert; Anmeldung und Sicherheitscode bleiben
+erhalten.
+
+## 3. Erste Anmeldung
+
+1. **Wattfish** im App-Raster starten.
+2. E-Mail-Adresse und Passwort des **MG-iSMART-Kontos** eingeben und die
+   Region wählen (in Deutschland: *MG Europa*).
+3. Bei mehreren Autos eines auswählen.
+
+Die Zugangsdaten werden nur auf dem Telefon gespeichert.
+
+## 4. Bedienung
+
+**Fahrzeugseite**
+
+- Oben Ladestand und Reichweite, beim Laden auch die Ladeleistung.
+- *Zugang*: Verriegeln, Entriegeln, Heckklappe öffnen.
+- Darunter der Status: Türen, Fenster, Temperaturen, Kilometerstand u. a.
+- **Nach unten ziehen → *Aktualisieren*** holt die aktuellen Werte vom Auto.
+  Ohne Aktualisieren zeigt die App die letzten Werte vom Server.
+
+**Klima & Heizung** – auf der Fahrzeugseite **nach links wischen**
+
+- Temperatur und Gebläsestufe wählen, dann *Starten*; *Stoppen* schaltet aus.
+- *Enteisen* startet die Frontscheiben-Enteisung.
+- Sitzheizung (Stufen), Lenkrad- und Heckscheibenheizung (aus/an) über die
+  Auswahllisten. Die Sitzheizung erscheint nach dem ersten Aktualisieren.
+
+**Cover** (App im Hintergrund): Ladestand, Reichweite und Zustand; die
+Cover-Aktion aktualisiert.
+
+**Gut zu wissen**
+
+- Befehle laufen über den Server des Herstellers und wecken das Auto auf –
+  das dauert **bis zu 30 Sekunden**. Danach fragt die App den Status ab.
+- Meldet der Server einen Fehler, das Auto hat den Befehl aber trotzdem
+  ausgeführt, zeigt die App keine Fehlermeldung an (kommt z. B. beim
+  Ausschalten der Klimaanlage vor).
+
+## 5. Sicherheitscode (optional)
+
+Unter **Einstellungen → Sicherheit** lässt sich ein Zahlencode (4–8 Ziffern)
+festlegen. Dann fragen *Entriegeln* und *Heckklappe öffnen* diesen Code ab.
+Nach drei Fehlversuchen wird die Eingabe kurz gesperrt (30 Sekunden,
+danach länger). Ändern und Entfernen erfordern den aktuellen Code.
+
+## 6. Bei Problemen: API-Protokoll
+
+Unter **Einstellungen → Protokoll → API-Protokoll aufzeichnen** schreibt die
+App die Kommunikation mit dem Hersteller-Server in eine Datei – ohne
+Passwort, Token, Konto, FIN und Position. Lesen mit Entwicklermodus:
+
+```
+ssh defaultuser@192.168.2.15 'tail -n 100 ~/.local/share/org.wattfish/wattfish/wattfish.log'
+```
+
+Das Protokoll danach wieder ausschalten oder unter *Protokoll löschen*
+entfernen.
+
+## 7. Abmelden und Deinstallieren
+
+- **Abmelden:** Einstellungen → nach unten ziehen → *Abmelden*.
+- **Deinstallieren:** App-Symbol lange drücken → *Deinstallieren*, oder per
+  Terminal `devel-su pkcon remove wattfish`.
+
+## 8. Mehr Informationen
+
+Ausführliche Anleitung, Quellcode und Lizenzen:
+<https://github.com/hkirn/Wattfish-MG> · Website: <https://hkirn.github.io>

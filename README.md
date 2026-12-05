@@ -14,7 +14,8 @@ hidden behind a brand-neutral provider interface so that other brands or APIs
 can be added later.
 
 **Website:** [hkirn.github.io](https://hkirn.github.io) ·
-**Downloads:** [Releases](https://github.com/hkirn/Wattfish-MG/releases)
+**Downloads:** [Releases](https://github.com/hkirn/Wattfish-MG/releases) ·
+**Quick guide (German):** [Kurzanleitung](docs/Kurzanleitung.md)
 
 > **Disclaimer:** Wattfish is not affiliated with, endorsed or supported by
 > SAIC Motor, MG or Jolla. It uses an unofficial API that may change at any

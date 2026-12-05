@@ -15,7 +15,8 @@ angesprochen – gekapselt hinter einer markenneutralen Provider-Schnittstelle,
 damit später weitere Marken oder APIs ergänzt werden können.
 
 **Website:** [hkirn.github.io](https://hkirn.github.io) ·
-**Downloads:** [Releases](https://github.com/hkirn/Wattfish-MG/releases)
+**Downloads:** [Releases](https://github.com/hkirn/Wattfish-MG/releases) ·
+**[Kurzanleitung](docs/Kurzanleitung.md)**
 
 > **Hinweis:** Wattfish steht in keiner Verbindung zu SAIC Motor, MG oder Jolla
 > und wird von ihnen weder unterstützt noch empfohlen. Die App nutzt eine

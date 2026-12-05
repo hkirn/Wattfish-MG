@@ -162,10 +162,11 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 | `third_party/saic-python-client-ng/` | git submodule, pinned tag, **never modified** |
 | `third_party/patches/py311_backport.py` | rewrites PEP 695 generics for Python 3.11 |
 | `third_party/pycryptodome-*.tar.gz` | sdist, compiled in the RPM build |
-| `tools/` | `vendor.sh`, `build_saic.py`, `collect_licenses.py`, `make_icons.py`, `translations_de.py` |
+| `tools/` | `vendor.sh`, `build_saic.py`, `collect_licenses.py`, `make_icons.py`, `translations_de.py`, `make_guide_pdf.sh` |
 | `rpm/wattfish.spec`, `rpm/wattfish.changes` | packaging, changelog (add an entry per version) |
 | `deploy.sh` | install an RPM on the phone |
 | `README.md`, `README.de.md` | user documentation, English and German (keep in sync) |
+| `docs/Kurzanleitung.md` | German quick guide, attached to every release as PDF (`tools/make_guide_pdf.sh`) |
 | `docs/screenshots/`, `docs/social-preview.png` | README images |
 | `bin/wattfish-cli` | shell wrapper installed to `/usr/bin` |
 
@@ -254,11 +255,16 @@ Python 3.11 compatibility of app code: keep it parseable with
 
 1. User approved code and tested the build on the phone.
 2. Version bumped (spec + `__init__.py`), changelog entry, tests green.
-3. Commit, tag `vX.Y.Z`, push `master` and tag (only with the user's OK).
-4. Build aarch64, armv7hl, i486 from the tagged commit; `sha256sum` →
-   `dist/SHA256SUMS`; release notes in `dist/RELEASE_NOTES.md` (English).
-5. `gh release create vX.Y.Z -R hkirn/Wattfish-MG --verify-tag …` with the
-   RPMs and checksums.
+3. **German quick guide (always, user's rule):** update
+   `docs/Kurzanleitung.md` to the release (version in the subtitle, new or
+   changed functions, install command with the new file name).
+4. Commit, tag `vX.Y.Z`, push `master` and tag (only with the user's OK).
+5. Build aarch64, armv7hl, i486 from the tagged commit; `sha256sum` →
+   `dist/SHA256SUMS`; release notes in `dist/RELEASE_NOTES.md` (English) with
+   a German section *Kurzanleitung* linking the guide;
+   `tools/make_guide_pdf.sh` → `dist/Wattfish-Kurzanleitung.pdf`.
+6. `gh release create vX.Y.Z -R hkirn/Wattfish-MG --verify-tag …` with the
+   RPMs, `SHA256SUMS` and `Wattfish-Kurzanleitung.pdf`.
 
 ## 8. Decision log
 
@@ -288,6 +294,7 @@ Chronological; add new entries at the end.
 | 20 | German README (`README.de.md`) next to the English one, same content | user request |
 | 21 | Optional API log of the library communication in the app's private data dir, redacted, off by default, setting in `preferences.json` | troubleshooting (e.g. unlock without reaction); user chose the private folder over `~/Documents` |
 | 22 | A sent command with an error counts as successful if the status read afterwards shows the requested state (`Command.confirmed_by`) | API log showed `stop_ac` failing with 500 while the car switched off; avoid misleading error messages |
+| 23 | Every release includes a German quick guide (`docs/Kurzanleitung.md`, PDF asset, German section in the release notes) | user's rule for all future releases |
 
 ## 9. Open items / ideas
 
