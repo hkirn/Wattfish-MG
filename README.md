@@ -1,5 +1,7 @@
 # Wattfish
 
+**English** · [Deutsch](README.de.md)
+
 Wattfish is an unofficial [Sailfish OS](https://sailfishos.org) app to remote
 control connected cars from your phone. The first supported backend is the
 **SAIC iSmart** cloud used by **MG** (e.g. MG4 Electric) and Maxus vehicles.
@@ -40,7 +42,7 @@ pixelated).*
 - [Using the app](#using-the-app)
 - [Security code](#security-code)
 - [Command line (`wattfish-cli`)](#command-line-wattfish-cli)
-- [Data and privacy](#data-and-privacy)
+- [Data and privacy](#data-and-privacy) · [API log](#api-log)
 - [Architecture](#architecture)
 - [Adding another brand or API](#adding-another-brand-or-api)
 - [Building from source](#building-from-source)
@@ -58,11 +60,11 @@ pixelated).*
 
 | Area | What you can do |
 |---|---|
-| **Status** | State of charge, electric range, central locking, doors, windows, tailgate, bonnet, interior and outside temperature, odometer, 12 V battery, charging/plugged-in state |
+| **Status** | State of charge, electric range, charging power, central locking, doors, windows, tailgate, bonnet, interior and outside temperature, odometer, 12 V battery, charging/plugged-in state |
 | **Access** | Lock, unlock, open tailgate – unlock and tailgate optionally protected by a [security code](#security-code) |
 | **Climate** | Start/stop climate with target temperature and fan speed, windscreen defrost |
 | **Heating** | Front seat heating (levels), rear seat heating (on/off, if available), steering wheel and rear window heating |
-| **Cover** | State of charge, range and lock state on the Sailfish cover, with a refresh action |
+| **Cover** | State of charge, range, charging power and lock state on the Sailfish cover, with a refresh action |
 | **Misc** | English and German UI, portrait and landscape, demo vehicle for testing without a car, headless command line tool |
 
 Functions the vehicle does not support are hidden automatically.
@@ -70,10 +72,14 @@ Functions the vehicle does not support are hidden automatically.
 Commands go through the manufacturer's cloud and wake up the car, so they can
 take up to about 30 seconds. The app first shows the last values stored on the
 server (cheap, does not wake the car); pull down and choose *Refresh* to fetch
-live data.
+live data. After every command the app reads the live status automatically –
+also when the command reported an error, because the car may have executed it
+anyway (the server sometimes answers with an error 500 although the car
+switched). If the status then shows the requested state, the command counts as
+successful and no error is shown.
 
-Verified on a real MG4 Electric: status, climate (target temperature) and seat
-heating.
+Verified on a real MG4 Electric: status, climate (target temperature), seat
+heating and charging power.
 
 ## Requirements
 
@@ -148,22 +154,26 @@ The credentials are stored on the phone only (see
 
 **Vehicle page** – large state of charge display and range, followed by the
 *Access* section (lock / unlock / open tailgate) and the full status list.
-Pull-down menu: *Settings*, *Climate & heating*, *Refresh*.
+While charging, the charging power is shown below the battery bar (value of
+the last live refresh). Swipe left to open *Climate & heating*. Pull-down menu:
+*Settings*, *Climate & heating*, *Refresh*.
 
 Without a security code, *Unlock* and *Open tailgate* show the usual Sailfish
 remorse timer, so an accidental tap can still be cancelled.
 
 **Climate & heating** – choose temperature (MG4: 17–31 °C) and fan speed, then
-*Start* / *Apply* / *Stop*; *Defrost* starts the windscreen defrost. Seat
-heating levels are chosen from a combo box, steering wheel and rear window
-heating are switches. All controls show the state reported by the car.
+*Start* / *Apply* / *Stop*; *Defrost* starts the windscreen defrost. Heaters
+use selection lists: seat heating with levels (off, 1–3), steering wheel and
+rear window heating with off/on. All controls show the state reported by the
+car.
 
 **Settings** – vehicle details (name, model, VIN), *Change vehicle* (with
-several cars), the [security code](#security-code), *Log out* and *About* with
-the list of [licenses](#licenses).
+several cars), the [security code](#security-code), the optional
+[API log](#api-log), *Log out* and *About* with the list of
+[licenses](#licenses).
 
-**Cover** – state of charge, range and locked/unlocked/charging; the cover
-action refreshes the data.
+**Cover** – state of charge, range and locked/unlocked/charging (with power);
+the cover action refreshes the data.
 
 **Error messages** – e.g. *The vehicle could not be reached* (car asleep or no
 network) or *The vehicle rejected the command* (for instance a door is open).
@@ -202,6 +212,7 @@ It is meant for testing, scripting and (later) timers.
 | `wattfish-cli status [--fresh]` | print the vehicle status as JSON; `--fresh` wakes the car |
 | `wattfish-cli exec '<json>' [--pin CODE]` | run a command |
 | `wattfish-cli pin set\|change\|clear` | manage the security code |
+| `wattfish-cli log on\|off\|clear\|status` | switch the [API log](#api-log) on/off, delete it, show path and size |
 | `wattfish-cli schedules` | list stored timers |
 | `wattfish-cli run-schedule <id>` | execute a stored timer |
 | `wattfish-cli migrate` | copy data from the former MG4App configuration |
@@ -225,6 +236,10 @@ Commands for `exec`:
 Seats: `front_left`, `front_right`, `rear_left`, `rear_right` (rear seats are
 on/off only).
 
+With `-v` the tool prints all debug messages, including complete server
+responses (vehicle data with GPS position, access token). Do not share such
+output unchecked.
+
 ## Data and privacy
 
 All data stays on the phone and is only sent to the manufacturer's cloud.
@@ -234,11 +249,38 @@ All data stays on the phone and is only sent to the manufacturer's cloud.
 | `config.json` | provider, login data (user name, **password in plain text**, region), selected vehicle |
 | `security.json` | hash of the security code and lockout state |
 | `schedules.json` | stored timers |
+| `preferences.json` | app preferences (API log on/off), kept on logout |
 
 All files are created with mode 0600, the directory with 0700. The app runs
 inside the Sailjail sandbox with the `Internet` permission only.
 
 Logging out deletes `config.json`; the security code is kept.
+
+Apart from the optional [API log](#api-log), Wattfish writes to the system
+journal only when it shows an error.
+
+### API log
+
+For troubleshooting, Wattfish can record the communication with the vehicle
+library: every call (e.g. `unlock_vehicle`, `start_ac` with its parameters)
+and what comes back – the result (e.g. the server's `failureType` and
+`rvcReqSts` for commands) or the error with code and message.
+
+- Switch it on under *Settings → Log* or with `wattfish-cli log on`. It is
+  **off by default**; the setting is kept on logout.
+- File: `~/.local/share/org.wattfish/wattfish/wattfish.log` (mode 0600), the
+  app's private folder inside the sandbox. Rotating, at most about 3 MB
+  (`wattfish.log`, `.1`, `.2`).
+- Password, tokens, account and user names, e-mail addresses, VIN (shortened
+  to e.g. `LSJ…123`) and GPS position are removed before writing. Still check
+  a log before you share it.
+- Reading it requires developer mode (the folder is hidden and not visible to
+  other apps or over USB):
+
+```bash
+ssh defaultuser@192.168.2.15 'tail -n 100 ~/.local/share/org.wattfish/wattfish/wattfish.log'
+scp defaultuser@192.168.2.15:.local/share/org.wattfish/wattfish/wattfish.log .
+```
 
 ## Architecture
 
@@ -375,10 +417,11 @@ wattfish-cli status            # cached values from the server
 wattfish-cli status --fresh    # wakes up the car
 ```
 
-App log output:
+App log output (the app only writes to the journal when it shows an error;
+entries may appear under the booster's name, so filter for the text):
 
 ```bash
-devel-su journalctl -f | grep -E "sailfish-qml|wattfish"
+devel-su journalctl -b --no-pager | grep -iE "wattfish|sailfish-qml|python" | tail -50
 ```
 
 ## Screenshots for this README
