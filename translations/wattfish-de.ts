@@ -651,5 +651,13 @@
         <source>Charging</source>
         <translation>Lädt</translation>
     </message>
+    <message>
+        <source>Too many remote commands in a row. Start the vehicle once with the key, switch it off and lock it – then remote commands work again.</source>
+        <translation>Zu viele Fernbefehle hintereinander. Fahrzeug einmal mit dem Schlüssel starten, ausschalten und verriegeln – danach funktionieren Fernbefehle wieder.</translation>
+    </message>
+    <message>
+        <source>The vehicle rejected the command: %1</source>
+        <translation>Das Fahrzeug hat den Befehl abgelehnt: %1</translation>
+    </message>
 </context>
 </TS>

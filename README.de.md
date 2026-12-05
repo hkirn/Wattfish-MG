@@ -187,8 +187,14 @@ mehreren Autos), der [Sicherheitscode](#sicherheitscode), das optionale
 Leistung); die Cover-Aktion aktualisiert die Daten.
 
 **Fehlermeldungen** – z. B. *Das Fahrzeug ist nicht erreichbar* (Auto schläft
-oder kein Netz) oder *Das Fahrzeug hat den Befehl abgelehnt* (etwa weil eine
-Tür offen ist). Läuft die Anmeldung ab, meldet sich die App automatisch neu
+oder kein Netz) oder *Das Fahrzeug hat den Befehl abgelehnt* mit dem Grund vom
+Server (etwa weil eine Tür offen ist). Fehler erscheinen in einem Kasten oben
+auf der Fahrzeug- und der Klimaseite; er bleibt stehen, bis du ihn schließt,
+die nächste Aktion startest oder ein Befehl erfolgreich war. Nach mehreren Fernbefehlen hintereinander
+(beim MG4 nach drei Klimastarts innerhalb von etwa 30 Minuten) sperrt das Auto
+weitere Fernbefehle; die App weist dann darauf hin: Fahrzeug einmal mit dem
+Schlüssel starten, ausschalten und verriegeln – danach funktionieren
+Fernbefehle wieder. Läuft die Anmeldung ab, meldet sich die App automatisch neu
 an; klappt das nicht (geändertes Passwort), kehrt sie zur Anmeldeseite zurück.
 
 ## Sicherheitscode
@@ -286,6 +292,9 @@ Meldung.
 - Datei: `~/.local/share/org.wattfish/wattfish/wattfish.log` (Modus 0600), der
   private Ordner der App in der Sandbox. Mit Dateiwechsel, höchstens etwa 3 MB
   (`wattfish.log`, `.1`, `.2`).
+- Bei einem fehlgeschlagenen Aufruf steht zusätzlich die Ursachenkette im
+  Protokoll (Typ, Meldung und Stelle im Code), z. B. was hinter dem
+  allgemeinen „failed unexpectedly“ (Rückgabecode 500) der Library steckt.
 - Passwort, Token, Konto- und Benutzernamen, E-Mail-Adressen, FIN (gekürzt auf
   z. B. `LSJ…123`) und GPS-Position werden vor dem Schreiben entfernt. Ein
   Protokoll vor dem Weitergeben trotzdem kurz ansehen.

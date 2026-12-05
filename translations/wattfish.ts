@@ -14,104 +14,104 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="43"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="45"/>
         <source>Climate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="49"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="51"/>
         <source>State</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="50"/>
-        <location filename="../qml/pages/ClimatePage.qml" line="135"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="52"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="137"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="50"/>
-        <location filename="../qml/pages/ClimatePage.qml" line="134"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="52"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="136"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="54"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="56"/>
         <source>Interior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="61"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="63"/>
         <source>Temperature</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="73"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="75"/>
         <source>Fan speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="87"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="89"/>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="87"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="89"/>
         <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="93"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="95"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="99"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="101"/>
         <source>Defrost</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="107"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="109"/>
         <source>Heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="114"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="116"/>
         <source>Seat front left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="115"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="117"/>
         <source>Seat front right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="135"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="137"/>
         <source>level %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="146"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="148"/>
         <source>Seat rear left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="147"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="149"/>
         <source>Seat rear right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="160"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="162"/>
         <source>Steering wheel heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="168"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="170"/>
         <source>Rear window heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="182"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="184"/>
         <source>Commands are sent via the manufacturer&apos;s server and can take up to 30 seconds while the vehicle wakes up.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -527,144 +527,144 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="116"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="118"/>
         <source>Range %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="127"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="129"/>
         <source>Plugged in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="154"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="156"/>
         <source>Access</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="186"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="188"/>
         <source>Doors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="158"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="160"/>
         <source>locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="157"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="159"/>
         <source>Central locking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="158"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="160"/>
         <source>unlocked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="164"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="166"/>
         <source>Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="170"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="172"/>
         <source>Unlock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="173"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="175"/>
         <source>Unlocking vehicle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="176"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="178"/>
         <source>Open tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="179"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="181"/>
         <source>Opening tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="184"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="186"/>
         <source>Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="187"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="189"/>
         <source>Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="189"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="191"/>
         <source>Tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="190"/>
-        <location filename="../qml/pages/VehiclePage.qml" line="195"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="192"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="197"/>
         <source>open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="190"/>
-        <location filename="../qml/pages/VehiclePage.qml" line="195"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="192"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="197"/>
         <source>closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="193"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="195"/>
         <source>Bonnet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="198"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="200"/>
         <source>Climate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="199"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="201"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="199"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="201"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="201"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="203"/>
         <source>Interior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="202"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="204"/>
         <source>Outside</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="203"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="205"/>
         <source>Odometer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="205"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="207"/>
         <source>12 V battery</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="219"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="221"/>
         <source>Showing the last values stored by the server. Pull down and choose Refresh to wake up the vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="226"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="228"/>
         <source>No data yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="227"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="229"/>
         <source>Pull down to refresh</source>
         <translation type="unfinished"></translation>
     </message>
@@ -685,127 +685,137 @@
 <context>
     <name>wattfish</name>
     <message>
-        <location filename="../qml/wattfish.qml" line="41"/>
+        <location filename="../qml/wattfish.qml" line="44"/>
         <source>Charging · %1 kW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="43"/>
+        <location filename="../qml/wattfish.qml" line="46"/>
         <source>Charging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="68"/>
+        <location filename="../qml/wattfish.qml" line="77"/>
         <source>Security code removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="69"/>
+        <location filename="../qml/wattfish.qml" line="78"/>
         <source>Security code saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="90"/>
+        <location filename="../qml/wattfish.qml" line="99"/>
         <source>Please enter the security code.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="91"/>
+        <location filename="../qml/wattfish.qml" line="100"/>
         <source>Wrong security code.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="92"/>
+        <location filename="../qml/wattfish.qml" line="101"/>
         <source>Too many wrong attempts. Try again in %1 s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="93"/>
+        <location filename="../qml/wattfish.qml" line="102"/>
         <source>The code must have 4 to 8 digits.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="94"/>
+        <location filename="../qml/wattfish.qml" line="103"/>
         <source>Login failed. Please check your credentials.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="95"/>
+        <location filename="../qml/wattfish.qml" line="104"/>
         <source>The vehicle could not be reached. Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="96"/>
-        <source>The vehicle rejected the command.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="97"/>
-        <source>This function is not supported by your vehicle.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="98"/>
-        <source>Please log in first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="99"/>
-        <source>Communication with the server failed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/wattfish.qml" line="105"/>
-        <source>Logging in…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="106"/>
-        <source>Waking up the vehicle…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="107"/>
-        <source>Locking…</source>
+        <source>Too many remote commands in a row. Start the vehicle once with the key, switch it off and lock it – then remote commands work again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="108"/>
-        <source>Unlocking…</source>
+        <source>The vehicle rejected the command: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="109"/>
-        <source>Opening tailgate…</source>
+        <source>The vehicle rejected the command.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="110"/>
-        <source>Sending climate command…</source>
+        <source>This function is not supported by your vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="111"/>
+        <source>Please log in first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="112"/>
+        <source>Communication with the server failed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="118"/>
+        <source>Logging in…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="119"/>
+        <source>Waking up the vehicle…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="120"/>
+        <source>Locking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="121"/>
+        <source>Unlocking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="122"/>
+        <source>Opening tailgate…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="123"/>
+        <source>Sending climate command…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="124"/>
         <source>Starting defrost…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="114"/>
+        <location filename="../qml/wattfish.qml" line="127"/>
         <source>Sending heating command…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="115"/>
+        <location filename="../qml/wattfish.qml" line="128"/>
         <source>Please wait…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="140"/>
+        <location filename="../qml/wattfish.qml" line="153"/>
         <source>No vehicle found in this account.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="193"/>
+        <location filename="../qml/wattfish.qml" line="216"/>
         <source>Internal error. See the system log for details.</source>
         <translation type="unfinished"></translation>
     </message>

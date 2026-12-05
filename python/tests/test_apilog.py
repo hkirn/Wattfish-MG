@@ -100,3 +100,38 @@ def test_cli_log_command(tmp_path, logdir, monkeypatch, capsys):
     assert "wattfish.log" in capsys.readouterr().out
     assert cli.main(["log", "off"]) == 0
     assert "API log: off" in capsys.readouterr().out
+
+
+def test_error_logs_cause_chain(logdir):
+    """The library's generic 'failed unexpectedly' (500) hides the real cause."""
+    pytest.importorskip("Crypto")
+    from saic_ismart_client_ng.exceptions import SaicApiException
+
+    def parse_response():
+        raise KeyError(f"rvcReqSts missing for {FAKE_VIN}")
+
+    def deserialize():
+        try:
+            parse_response()
+        except KeyError as exc:
+            raise ValueError("cannot build VehicleControlResp") from exc
+
+    apilog.configure(True)
+    try:
+        try:
+            deserialize()
+        except ValueError as exc:
+            raise SaicApiException("API call POST /vehicle/control failed unexpectedly",
+                                   return_code=500) from exc
+    except SaicApiException as exc:
+        apilog.error("saic", "stop_ac", exc)
+    apilog.configure(False)
+
+    lines = (logdir / "wattfish.log").read_text().splitlines()
+    text = "\n".join(lines)
+    assert "saic ✗ stop_ac: SaicApiException" in text and '"return_code":500' in text
+    assert "caused by ValueError: cannot build VehicleControlResp at test_apilog.py:" in text
+    assert "in deserialize" in text
+    assert "caused by KeyError: 'rvcReqSts missing for LSJ…001' at test_apilog.py:" in text
+    assert "in parse_response" in text
+    assert FAKE_VIN not in text

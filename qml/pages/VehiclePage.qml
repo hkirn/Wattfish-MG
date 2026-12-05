@@ -94,6 +94,8 @@ Page {
                 description: clock.tick >= 0 ? page.updatedText() : ""
             }
 
+            ErrorBanner { }
+
             // ---- battery -------------------------------------------------------
             Item {
                 width: parent.width

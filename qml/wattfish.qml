@@ -10,6 +10,9 @@ ApplicationWindow {
     property bool ready: false
     property string version: ""
     property bool pinSet: false     // optional security code for unlock/tailgate
+    // last error of a command/refresh, shown by pages/ErrorBanner.qml until it is
+    // closed, the next action starts or a command succeeds
+    property string errorMessage: ""
     property var providers: []
     property var vehicles: []
     property var vehicle: ({})          // id, name, model, brand, features[], limits{}
@@ -46,8 +49,14 @@ ApplicationWindow {
     // ---- actions ------------------------------------------------------------
     function login(providerId, settings) { py.call("wattfish.backend.login", [providerId, settings]) }
     function selectVehicle(id) { py.call("wattfish.backend.select_vehicle", [id]) }
-    function refresh(fresh) { py.call("wattfish.backend.refresh", [fresh === undefined ? true : fresh]) }
-    function command(cmd, pin) { py.call("wattfish.backend.run_command", [cmd, pin || ""]) }
+    function refresh(fresh) {
+        errorMessage = ""
+        py.call("wattfish.backend.refresh", [fresh === undefined ? true : fresh])
+    }
+    function command(cmd, pin) {
+        errorMessage = ""
+        py.call("wattfish.backend.run_command", [cmd, pin || ""])
+    }
 
     // Commands that open the vehicle: security code if set, otherwise remorse.
     function secureCommand(cmd, remorseText, page) {
@@ -93,7 +102,11 @@ ApplicationWindow {
         case "pin_invalid":   return qsTr("The code must have 4 to 8 digits.")
         case "auth":          return qsTr("Login failed. Please check your credentials.")
         case "unreachable":   return qsTr("The vehicle could not be reached. Try again later.")
-        case "rejected":      return qsTr("The vehicle rejected the command.")
+        case "rate_limited":  return qsTr("Too many remote commands in a row. Start the vehicle once " +
+                                      "with the key, switch it off and lock it – then remote " +
+                                      "commands work again.")
+        case "rejected":      return detail ? qsTr("The vehicle rejected the command: %1").arg(detail)
+                                            : qsTr("The vehicle rejected the command.")
         case "not_supported": return qsTr("This function is not supported by your vehicle.")
         case "config":        return qsTr("Please log in first.")
         default:              return qsTr("Communication with the server failed.")
@@ -144,6 +157,7 @@ ApplicationWindow {
                 }
             })
             setHandler("loggedOut", function() {
+                errorMessage = ""
                 vehicle = ({}); status = ({}); features = []; vehicles = []
                 showLoginPage()
             })
@@ -160,16 +174,25 @@ ApplicationWindow {
                 status = s
                 statusFresh = fresh
             })
-            setHandler("commandDone", function(cmd) { commandFinished(cmd) })
+            setHandler("commandDone", function(cmd) {
+                errorMessage = ""
+                commandFinished(cmd)
+            })
             setHandler("error", function(code, operation, detail) {
                 console.warn("wattfish error", code, operation, detail)
                 if (operation === "login") {
                     loginFailed(code, detail)
                     return
                 }
-                notice.text = errorText(code, operation, detail)
-                notice.show()
-                if (code === "auth" || code === "config") showLoginPage()
+                if (code === "auth" || code === "config") {
+                    errorMessage = ""
+                    notice.text = errorText(code, operation, detail)
+                    notice.show()
+                    showLoginPage()
+                    return
+                }
+                // multi-line banner on the page instead of a short one-line Notice
+                errorMessage = errorText(code, operation, detail)
             })
 
             importModule("wattfish.backend", function() {

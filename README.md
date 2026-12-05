@@ -177,7 +177,13 @@ several cars), the [security code](#security-code), the optional
 the cover action refreshes the data.
 
 **Error messages** – e.g. *The vehicle could not be reached* (car asleep or no
-network) or *The vehicle rejected the command* (for instance a door is open).
+network) or *The vehicle rejected the command* followed by the server's reason
+(for instance a door is open). Errors appear in a box at the top of the
+vehicle and climate page; it stays until you close it, start the next action
+or a command succeeds. After several remote commands in a row (seen on
+the MG4 after three climate starts within about 30 minutes) the car blocks
+further remote commands; the app then says so: start the vehicle once with the
+key, switch it off and lock it – afterwards remote commands work again.
 If the login expires, the app logs in again automatically; if that fails
 (changed password) it returns to the login page.
 
@@ -272,6 +278,9 @@ and what comes back – the result (e.g. the server's `failureType` and
 - File: `~/.local/share/org.wattfish/wattfish/wattfish.log` (mode 0600), the
   app's private folder inside the sandbox. Rotating, at most about 3 MB
   (`wattfish.log`, `.1`, `.2`).
+- For a failed call the log also lists the chain of causes (type, message
+  and source location), e.g. what lies behind the library's generic
+  "failed unexpectedly" (return code 500).
 - Password, tokens, account and user names, e-mail addresses, VIN (shortened
   to e.g. `LSJ…123`) and GPS position are removed before writing. Still check
   a log before you share it.

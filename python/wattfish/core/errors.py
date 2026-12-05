@@ -25,6 +25,13 @@ class RequestRejectedError(ProviderError):
     code = "rejected"
 
 
+class RateLimitedError(RequestRejectedError):
+    """Too many remote commands in a row; the vehicle has to be used once
+    (start with the key, switch off, lock) before it accepts them again."""
+
+    code = "rate_limited"
+
+
 class NotSupportedError(ProviderError):
     """The provider or vehicle does not offer this function."""
 

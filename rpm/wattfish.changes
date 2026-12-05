@@ -1,3 +1,16 @@
+* Sun Dec 06 2026 Wattfish 0.3.4-1
+- API log: failed library calls are written with their complete cause chain
+  (type, message and source location of every chained exception), because
+  the SAIC library reports any unexpected problem as "failed unexpectedly"
+  with its own return code 500
+- "Too frequent operations" (SAIC code 8/71, remote commands blocked after
+  several in a row) gets its own message explaining how to unblock the car;
+  other rejections show the server's reason
+- Errors of commands and refreshes are shown in a multi-line box on the
+  vehicle and climate page that stays until it is closed, the next action
+  starts or a command succeeds (instead of a one-line notice that vanished
+  before longer texts were readable)
+
 * Sat Dec 05 2026 Wattfish 0.3.3-1
 - Optional API log (Settings -> Log, `wattfish-cli log on|off|clear|status`):
   every call into the vehicle library and its result or exception is written

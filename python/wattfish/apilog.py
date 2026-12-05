@@ -19,6 +19,7 @@ import logging
 import logging.handlers
 import os
 import re
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -171,8 +172,43 @@ def result(provider: str, name: str, value: Any) -> None:
         _log.info("%s ← %s: %s", provider, name, _dump(value))
 
 
+MAX_CAUSES = 5
+MAX_TEXT = 500
+
+
+def _location(exc: BaseException) -> str:
+    """Where ``exc`` was raised: innermost frame as ``file:line in function``."""
+    frames = traceback.extract_tb(exc.__traceback__) if exc.__traceback__ else []
+    if not frames:
+        return ""
+    frame = frames[-1]
+    return f" at {Path(frame.filename).name}:{frame.lineno} in {frame.name}"
+
+
+def _describe(exc: BaseException) -> str:
+    text = _redact_text(str(exc))
+    if len(text) > MAX_TEXT:
+        text = text[:MAX_TEXT] + "…"
+    return f"{type(exc).__name__}: {text}"
+
+
 def error(provider: str, name: str, exc: BaseException) -> None:
-    if _handler is not None:
-        details = {k: getattr(exc, k) for k in ("return_code", "saic_message") if hasattr(exc, k)}
-        _log.info("%s ✗ %s: %s %s %s", provider, name, type(exc).__name__,
-                  _redact_text(str(exc)), _dump(details) if details else "")
+    """Log a failed library call including its cause chain.
+
+    Libraries often wrap the real problem (e.g. saic_ismart_client_ng turns
+    any unexpected exception into "failed unexpectedly", return code 500), so
+    every chained cause is written with type, message and the place where it
+    was raised.
+    """
+    if _handler is None:
+        return
+    details = {k: getattr(exc, k) for k in ("return_code", "saic_message") if hasattr(exc, k)}
+    _log.info("%s ✗ %s: %s %s", provider, name, _describe(exc), _dump(details) if details else "")
+    seen = {id(exc)}
+    cause = exc.__cause__ or exc.__context__
+    for _ in range(MAX_CAUSES):
+        if cause is None or id(cause) in seen:
+            break
+        seen.add(id(cause))
+        _log.info("%s   caused by %s%s", provider, _describe(cause), _location(cause))
+        cause = cause.__cause__ or cause.__context__

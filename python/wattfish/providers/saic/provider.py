@@ -22,6 +22,7 @@ from wattfish import apilog
 from wattfish.core.errors import (
     AuthError,
     ProviderError,
+    RateLimitedError,
     RequestRejectedError,
     VehicleUnreachableError,
 )
@@ -161,6 +162,16 @@ def status_from_charging(resp: ChrgMgmtDataResp | None) -> VehicleStatus:
     return status
 
 
+def _is_rate_limit(message: str) -> bool:
+    """SAIC's "too frequent operations" rejection (return code 8, reason 71).
+
+    Seen on an MG4 after three remote climate starts within ~30 minutes:
+    "Too frequent operations. Please use the physical key to restart the
+    vehicle, lock the car and turn off the engine, and then try again.(71)"
+    """
+    return "(71)" in message or "too frequent" in message.lower()
+
+
 def _charging_power(mgmt: Any) -> float | None:
     """Charging power in kW from battery current x voltage (library helper).
 
@@ -270,6 +281,8 @@ class SaicProvider(VehicleProvider):
             return AuthError(message)
         if exc.is_vehicle_unreachable:
             return VehicleUnreachableError(message)
+        if exc.is_request_rejected and _is_rate_limit(message):
+            return RateLimitedError(message)
         if exc.is_request_rejected or exc.is_vehicle_not_locked:
             return RequestRejectedError(message)
         return ProviderError(message)

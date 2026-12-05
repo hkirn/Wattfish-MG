@@ -31,6 +31,10 @@ decision worth remembering, add it here (see [Decision log](#decision-log)).
 - **Never publish personal data.** The GitHub repo is public. Screenshots or
   logs from the user's car may contain the VIN or GPS position – pixelate /
   remove before committing. Never commit `config.json`/`security.json`.
+- **Installations need a confirmation on the device.** `sfdk deploy --sdk`
+  (emulator) shows "Please confirm installation on device"; without the
+  confirmation the install times out ("Deploy failed"). Whenever you start an
+  installation, tell the user right away to confirm it on the device.
 - **Passwords:** never type the user's passwords anywhere. The deploy script
   lets the user enter them interactively.
 
@@ -108,8 +112,12 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   silently falls back to the cached status. For a sent command that reported
   an error, the error is only shown if `Command.confirmed_by(status)` (status
   read **after** the command) does not return True; otherwise it counts as
-  success (`commandDone`). Seen on the real car: `stop_ac` → server error 500,
-  but the climate was off. Commands without an observable state (tailgate)
+  success (`commandDone`). Seen on the real car: `stop_ac` → return code 500,
+  but the climate was off. **Note:** 500 is *not* from the SAIC server – it is
+  the library's own `UNEXPECTED_FAILURE` for any unexpected exception during
+  the request (network, JSON, decryption, dacite conversion …); the real
+  cause is the exception's `__cause__`, which `apilog.error` writes as a
+  "caused by" chain with source location. Commands without an observable state (tailgate)
   return None → the error is shown. Commands that were **not sent**
   (security code wrong/locked, `NotSupportedError`, `AuthError`, not
   configured) do not trigger a status read.
@@ -137,6 +145,11 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   logs every coroutine call, its result (dataclasses → dict) or exception via
   `wattfish.apilog`; redaction by field names and VIN/e-mail patterns. A new
   provider should wrap its library the same way.
+- Rate limit: return code 8 with reason "(71)" / "Too frequent operations"
+  → `RateLimitedError` (`rate_limited`). Seen on the MG4 after three remote
+  climate starts within ~30 min (12 V battery at 12.3 V). Cleared by starting
+  the car once with the key, switching off and locking. Other rejections
+  (code 8) stay `RequestRejectedError`; QML appends the server's message.
 - Charging power: `ChrgMgmtData.decoded_power` (current × voltage, negative
   while charging) → `abs`, rounded, `0.0` when not charging, ≥ 400 kW dropped.
   **Verified on the real car:** 4.6 kW shown while the AC charger showed
@@ -147,7 +160,7 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 | Path | Content |
 |---|---|
 | `qml/wattfish.qml` | ApplicationWindow, shared state, Python bridge, event handlers |
-| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage`, `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
+| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage`, `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
 | `qml/cover/CoverPage.qml` | cover (SoC, range, charging/lock state, refresh action) |
 | `python/wattfish/core/` | `models.py`, `provider.py` (interface), `errors.py`, `commands.py`, `schedule.py` |
 | `python/wattfish/providers/` | registry `__init__.py`, `saic/`, `fake/` |
@@ -295,6 +308,9 @@ Chronological; add new entries at the end.
 | 21 | Optional API log of the library communication in the app's private data dir, redacted, off by default, setting in `preferences.json` | troubleshooting (e.g. unlock without reaction); user chose the private folder over `~/Documents` |
 | 22 | A sent command with an error counts as successful if the status read afterwards shows the requested state (`Command.confirmed_by`) | API log showed `stop_ac` failing with 500 while the car switched off; avoid misleading error messages |
 | 23 | Every release includes a German quick guide (`docs/Kurzanleitung.md`, PDF asset, German section in the release notes) | user's rule for all future releases |
+| 24 | API log writes the cause chain of failed library calls | the library's 500 hides the real error (research: no public reports on `stop_ac`); needed to analyse or report it upstream |
+| 25 | Own error `rate_limited` for SAIC's "too frequent operations" (71) with instructions; other rejections show the server's reason | the generic "rejected" message did not tell the user how to unblock the car |
+| 26 | Errors of commands/refreshes go to `ErrorBanner` on the page, not to a `Notice` (Notices only for short confirmations) | Silica Notices are one line and vanish before longer texts (e.g. the rate-limit hint) are readable |
 
 ## 9. Open items / ideas
 

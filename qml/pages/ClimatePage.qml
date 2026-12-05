@@ -38,6 +38,8 @@ Page {
                 description: app.busy ? app.operationText(app.busyOperation) : ""
             }
 
+            ErrorBanner { }
+
             // ---- climate -----------------------------------------------------------
             SectionHeader {
                 text: qsTr("Climate")

@@ -101,6 +101,9 @@ DE = {
     "Login failed. Please check your credentials.": "Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.",
     "The vehicle could not be reached. Try again later.": "Das Fahrzeug ist nicht erreichbar. Bitte später erneut versuchen.",
     "The vehicle rejected the command.": "Das Fahrzeug hat den Befehl abgelehnt.",
+    "The vehicle rejected the command: %1": "Das Fahrzeug hat den Befehl abgelehnt: %1",
+    "Too many remote commands in a row. Start the vehicle once with the key, switch it off and lock it – then remote commands work again.":
+        "Zu viele Fernbefehle hintereinander. Fahrzeug einmal mit dem Schlüssel starten, ausschalten und verriegeln – danach funktionieren Fernbefehle wieder.",
     "This function is not supported by your vehicle.": "Diese Funktion wird von deinem Fahrzeug nicht unterstützt.",
     "Please log in first.": "Bitte zuerst anmelden.",
     "Communication with the server failed.": "Die Verbindung zum Server ist fehlgeschlagen.",

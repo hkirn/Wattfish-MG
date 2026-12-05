@@ -146,3 +146,20 @@ def test_charging_power_cleared_when_not_charging():
 def test_charging_power_unknown_or_implausible():
     assert _charging(bmsChrgSts=1).charging_power_kw is None
     assert _charging(bmsChrgSts=1, bmsPackCrnt=0, bmsPackVol=4000).charging_power_kw is None
+
+
+@pytest.mark.parametrize(
+    ("return_code", "message", "expected"),
+    [
+        (8, "Too frequent operations. Please use the physical key to restart the vehicle, "
+            "lock the car and turn off the engine, and then try again.(71)", "rate_limited"),
+        (8, "Vehicle is not locked", "rejected"),
+        (4, "The remote control instruction failed, please try again later.", "unreachable"),
+    ],
+)
+def test_error_mapping_rate_limit(provider, return_code, message, expected):
+    provider._api.lock_vehicle.side_effect = SaicApiException(message, return_code=return_code)
+    with pytest.raises(Exception) as exc:
+        asyncio.run(provider.lock("VIN1"))
+    assert exc.value.code == expected
+    assert str(exc.value) == message                     # server text kept for the UI
