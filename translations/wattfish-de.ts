@@ -335,6 +335,42 @@
         <source>Licenses</source>
         <translation>Lizenzen</translation>
     </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 Byte</translation>
+    </message>
+    <message>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Protokoll</translation>
+    </message>
+    <message>
+        <source>Record API log</source>
+        <translation>API-Protokoll aufzeichnen</translation>
+    </message>
+    <message>
+        <source>Writes the communication with the vehicle library to a file in the app&apos;s private folder. Password, tokens, account, VIN and position are removed. Only for troubleshooting.</source>
+        <translation>Schreibt die Kommunikation mit der Fahrzeug-Bibliothek in eine Datei im privaten Ordner der App. Passwort, Token, Konto, FIN und Position werden entfernt. Nur zur Fehlersuche.</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Delete log</source>
+        <translation>Protokoll löschen</translation>
+    </message>
+    <message>
+        <source>Deleting log</source>
+        <translation>Protokoll wird gelöscht</translation>
+    </message>
 </context>
 <context>
     <name>StartupPage</name>

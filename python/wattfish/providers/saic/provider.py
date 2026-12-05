@@ -6,6 +6,7 @@ This is the ONLY module of the app that may import the SAIC library.
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 from typing import TYPE_CHECKING, Any, TypeVar
 
@@ -17,6 +18,7 @@ from saic_ismart_client_ng.api.vehicle.climate.schema import (
 from saic_ismart_client_ng.exceptions import SaicApiException, SaicLogoutException
 from saic_ismart_client_ng.model import SaicApiConfiguration
 
+from wattfish import apilog
 from wattfish.core.errors import (
     AuthError,
     ProviderError,
@@ -179,6 +181,32 @@ def _gps(status: VehicleStatus, gps: Any) -> None:
         status.longitude = pos.longitude / 1_000_000
 
 
+class _LoggedApi:
+    """Pass-through to ``SaicApi`` that writes every call into the library and
+    what comes back (result or exception) to the optional API log
+    (``wattfish.apilog``; filtered for personal data, off by default)."""
+
+    def __init__(self, api: SaicApi) -> None:
+        self._wrapped = api
+
+    def __getattr__(self, name: str) -> Any:
+        attr = getattr(self._wrapped, name)
+        if not inspect.iscoroutinefunction(attr):
+            return attr  # properties and plain methods (is_logged_in, logout …)
+
+        async def logged(*args: Any, **kwargs: Any) -> Any:
+            apilog.call("saic", name, args, kwargs)
+            try:
+                value = await attr(*args, **kwargs)
+            except BaseException as exc:
+                apilog.error("saic", name, exc)
+                raise
+            apilog.result("saic", name, value)
+            return value
+
+        return logged
+
+
 # ---- provider ---------------------------------------------------------------
 class SaicProvider(VehicleProvider):
     id = "saic"
@@ -188,7 +216,7 @@ class SaicProvider(VehicleProvider):
         super().__init__(settings)
         region = settings.get("region", "mg_eu")
         factory = _REGIONS.get(region, SaicApiConfiguration.mg_eu)
-        self._api = SaicApi(factory(settings["username"], settings["password"]))
+        self._api = _LoggedApi(SaicApi(factory(settings["username"], settings["password"])))
         self._vehicles: dict[str, VinInfo] = {}
         # Seats for which the vehicle status reported a heating level: proof
         # that the car has seat heating, whatever its model configuration says

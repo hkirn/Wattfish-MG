@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 from .models import ClimateRequest, Feature, Seat
 
 if TYPE_CHECKING:
+    from .models import VehicleStatus
     from .provider import VehicleProvider
 
 _REGISTRY: dict[str, type[Command]] = {}
@@ -33,6 +34,16 @@ class Command(abc.ABC):
     @abc.abstractmethod
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None: ...
 
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        """Does ``status`` show that this command took effect?
+
+        True = the requested state is reported, False = it is not, None = the
+        status cannot tell (unknown value or no observable state). Used when the
+        backend reported an error although the vehicle may have executed the
+        command anyway.
+        """
+        return None
+
     def to_dict(self) -> dict[str, Any]:
         data = {"type": self.type}
         for f in fields(self):  # type: ignore[arg-type]
@@ -49,6 +60,9 @@ class LockCommand(Command):
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.lock(vehicle_id)
 
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        return _same(status and status.locked, True)
+
 
 @dataclass
 class UnlockCommand(Command):
@@ -58,6 +72,9 @@ class UnlockCommand(Command):
 
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.unlock(vehicle_id)
+
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        return _same(status and status.locked, False)
 
 
 @dataclass
@@ -83,6 +100,9 @@ class ClimateCommand(Command):
             vehicle_id, ClimateRequest(self.on, self.temperature_c, self.fan_level)
         )
 
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        return _same(status and status.climate_on, self.on)
+
 
 @dataclass
 class DefrostCommand(Command):
@@ -91,6 +111,9 @@ class DefrostCommand(Command):
 
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.defrost(vehicle_id)
+
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        return _same(status and status.climate_on, True)
 
 
 @dataclass
@@ -106,6 +129,14 @@ class SeatHeatingCommand(Command):
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.set_seat_heating(vehicle_id, self.seat, self.level)
 
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        reported = status.seat_heating.get(self.seat.value) if status else None
+        if reported is None:
+            return None
+        if self.seat.is_rear:  # rear seats are on/off; the car reports its own level
+            return (reported > 0) == (self.level > 0)
+        return reported == self.level
+
 
 @dataclass
 class SteeringWheelHeatingCommand(Command):
@@ -116,6 +147,9 @@ class SteeringWheelHeatingCommand(Command):
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.set_steering_wheel_heating(vehicle_id, self.on)
 
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        return _same(status and status.steering_wheel_heating, self.on)
+
 
 @dataclass
 class RearWindowHeatingCommand(Command):
@@ -125,6 +159,16 @@ class RearWindowHeatingCommand(Command):
 
     async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
         await provider.set_rear_window_heating(vehicle_id, self.on)
+
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        return _same(status and status.rear_window_heating, self.on)
+
+
+def _same(reported: Any, expected: bool) -> bool | None:
+    """Compare a reported boolean state; None if the state is unknown."""
+    if reported is None or reported == {}:
+        return None
+    return bool(reported) == expected
 
 
 def command_from_dict(data: dict[str, Any]) -> Command:

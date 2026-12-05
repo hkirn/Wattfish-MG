@@ -95,3 +95,25 @@ class ConfigStore:
     @property
     def schedules_path(self) -> Path:
         return self.directory / "schedules.json"
+
+    # ---- app preferences (kept on logout, unlike config.json) ---------------
+    @property
+    def preferences_path(self) -> Path:
+        return self.directory / "preferences.json"
+
+    def load_preferences(self) -> dict[str, Any]:
+        try:
+            data = json.loads(self.preferences_path.read_text(encoding="utf-8"))
+        except (FileNotFoundError, json.JSONDecodeError):
+            data = {}
+        return {"api_log": bool(data.get("api_log", False))}
+
+    def save_preferences(self, **changes: Any) -> dict[str, Any]:
+        prefs = {**self.load_preferences(), **changes}
+        self.directory.mkdir(parents=True, exist_ok=True)
+        tmp = self.preferences_path.with_suffix(".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(prefs, fh, indent=2)
+        tmp.replace(self.preferences_path)
+        return prefs

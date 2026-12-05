@@ -105,3 +105,28 @@ def test_licenses_cover_all_bundled_packages():
         assert len(items[name]["text"]) > 100, name
     assert items["wattfish"]["license"] == "MIT"
     assert items["certifi"]["license"] == "MPL-2.0"
+
+
+@pytest.mark.parametrize(
+    ("command", "status", "expected"),
+    [
+        (LockCommand(), VehicleStatus(locked=True), True),
+        (LockCommand(), VehicleStatus(locked=False), False),
+        (LockCommand(), VehicleStatus(), None),
+        (ClimateCommand(on=False), VehicleStatus(climate_on=False), True),
+        (ClimateCommand(on=True), VehicleStatus(climate_on=False), False),
+        (SeatHeatingCommand(seat=Seat.FRONT_LEFT, level=2), VehicleStatus(seat_heating={"front_left": 2}), True),
+        (SeatHeatingCommand(seat=Seat.FRONT_LEFT, level=2), VehicleStatus(seat_heating={"front_left": 1}), False),
+        (SeatHeatingCommand(seat=Seat.REAR_LEFT, level=1), VehicleStatus(seat_heating={"rear_left": 3}), True),
+        (SeatHeatingCommand(seat=Seat.FRONT_RIGHT, level=0), VehicleStatus(seat_heating={}), None),
+        (command_from_dict({"type": "steering_wheel_heating", "on": True}),
+         VehicleStatus(steering_wheel_heating=True), True),
+        (command_from_dict({"type": "rear_window_heating", "on": False}),
+         VehicleStatus(rear_window_heating=True), False),
+        (command_from_dict({"type": "unlock"}), VehicleStatus(locked=False), True),
+        (command_from_dict({"type": "tailgate"}), VehicleStatus(tailgate_open=True), None),
+        (LockCommand(), None, None),
+    ],
+)
+def test_command_confirmed_by_status(command, status, expected):
+    assert command.confirmed_by(status) is expected

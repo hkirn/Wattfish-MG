@@ -248,28 +248,75 @@ def _collect(events, *, until_status=True, timeout=5):
             return seen
 
 
-def test_failed_command_still_reads_status(backend):
-    """Command reported as failed, but the car executed it anyway."""
+def _until_result(events, timeout=5):
+    """Events until the command's outcome (commandDone or error)."""
+    seen = []
+    while True:
+        event, args = events.q.get(timeout=timeout)
+        seen.append((event, args))
+        if event in ("commandDone", "error"):
+            return seen
+
+
+def _failing_lock(provider, *, executed):
+    from wattfish.core.errors import ProviderError
+
+    async def lock(vehicle_id):
+        if executed:
+            provider.status.locked = True               # the car did lock ...
+        raise ProviderError("API call POST /vehicle/control failed unexpectedly")
+
+    provider.status.locked = False
+    provider.lock = lock
+
+
+def test_failed_command_confirmed_by_status_counts_as_success(backend):
+    """Server reports an error (e.g. 500), but the car executed the command."""
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    _failing_lock(b.provider, executed=True)
+    b.run_command({"type": "lock"})
+    seen = _until_result(events)
+    names = [e for e, _ in seen]
+    assert names[-1] == "commandDone" and "error" not in names
+    status, fresh = next(a for e, a in seen if e == "status")
+    assert fresh is True and status["locked"] is True     # status read before deciding
+
+
+def test_failed_command_not_executed_reports_error(backend):
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    _failing_lock(b.provider, executed=False)
+    b.run_command({"type": "lock"})
+    seen = _until_result(events)
+    names = [e for e, _ in seen]
+    assert "status" in names and names.index("status") < names.index("error")
+    assert seen[-1][1][:2] == ("provider_error", "lock")
+
+
+def test_failed_command_without_new_status_reports_error(backend):
+    """The status from before the command must not confirm it."""
     from wattfish.core.errors import VehicleUnreachableError
 
     b, events = backend
     b.login("demo", {"username": "me"})
     events.wait_for("status")
     provider = b.provider
+    provider.status.locked = True                         # already locked before
 
-    async def lock_but_timeout(vehicle_id):
-        provider.status.locked = True          # the car did lock ...
-        raise VehicleUnreachableError("timeout")  # ... but no success reply
+    async def lock(vehicle_id):
+        raise VehicleUnreachableError("timeout")
 
-    provider.status.locked = False
-    provider.lock = lock_but_timeout
+    async def no_status(vehicle_id, *, fresh):
+        raise VehicleUnreachableError("asleep")
+
+    provider.lock = lock
+    provider.get_status = no_status
     b.run_command({"type": "lock"})
-    seen = _collect(events)
-    names = [e for e, _ in seen]
-    assert ("error", ("unreachable", "lock", "timeout")) in seen
-    assert "commandDone" not in names
-    status, fresh = seen[-1][1]
-    assert fresh is True and status["locked"] is True
+    seen = _until_result(events)
+    assert seen[-1] == ("error", ("unreachable", "lock", "timeout"))
 
 
 @pytest.mark.parametrize("case", ["wrong_pin", "not_supported", "auth"])

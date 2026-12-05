@@ -1,0 +1,178 @@
+"""Optional log of the communication with the vehicle library.
+
+When enabled (Settings or ``wattfish-cli log on``), providers write every
+call into their vehicle library and what comes back (result or exception) to
+``~/.local/share/org.wattfish/wattfish/wattfish.log`` – the app's private data
+directory inside the Sailjail sandbox. Off by default.
+
+Personal data is removed before writing (tokens, account names, VIN,
+e-mail addresses, GPS position). The filter works on known field names and on
+VIN / e-mail patterns, so it also catches values in parameters and messages.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import enum
+import json
+import logging
+import logging.handlers
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+from wattfish.config import APPLICATION, ORGANIZATION
+
+LOGGER_NAME = "wattfish.api"
+FILE_NAME = "wattfish.log"
+MAX_BYTES = 1_000_000
+BACKUP_COUNT = 2          # wattfish.log + .1 + .2 = at most ~3 MB
+
+_log = logging.getLogger(LOGGER_NAME)
+_log.propagate = False    # never end up in the journal / console
+_log.setLevel(logging.INFO)
+_handler: logging.Handler | None = None
+
+# ---- redaction ------------------------------------------------------------
+_SECRET_KEYS = {
+    "access_token", "refresh_token", "token", "jti", "password", "authorization",
+    "oauth_id", "user_id", "subscriberid", "subaccountid", "deviceid", "avatar",
+}
+_PERSON_KEYS = {"account", "useraccount", "user_name", "username", "email"}
+_POSITION_KEYS = {"latitude", "longitude"}
+_VIN_RE = re.compile(r"\b[A-HJ-NPR-Z0-9]{17}\b")
+_EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+
+
+def _mask_vin(match: re.Match[str]) -> str:
+    vin = match.group(0)
+    return f"{vin[:3]}…{vin[-3:]}"
+
+
+def _redact_text(text: str) -> str:
+    text = _EMAIL_RE.sub("<e-mail>", text)
+    return _VIN_RE.sub(_mask_vin, text)
+
+
+def redact(value: Any) -> Any:
+    """Copy of ``value`` (JSON-like data) with personal data removed."""
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            k = str(key).lower()
+            if item is None:
+                out[key] = None
+            elif k in _SECRET_KEYS:
+                out[key] = "***"
+            elif k in _PERSON_KEYS:
+                out[key] = "<user>"
+            elif k in _POSITION_KEYS:
+                out[key] = "<removed>"
+            else:
+                out[key] = redact(item)
+        return out
+    if isinstance(value, (list, tuple)):
+        return [redact(v) for v in value]
+    if isinstance(value, str):
+        return _redact_text(value)
+    return value
+
+
+def to_data(value: Any) -> Any:
+    """Turn library objects (dataclasses, enums, bytes …) into JSON-like data."""
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {f.name: to_data(getattr(value, f.name)) for f in dataclasses.fields(value)}
+    if isinstance(value, enum.Enum):
+        return value.name
+    if isinstance(value, dict):
+        return {str(k): to_data(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [to_data(v) for v in value]
+    if isinstance(value, bytes):
+        return value.hex()
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
+def _dump(value: Any) -> str:
+    return json.dumps(redact(to_data(value)), ensure_ascii=False, separators=(",", ":"))
+
+
+# ---- file handling ----------------------------------------------------------
+def log_dir() -> Path:
+    override = os.environ.get("WATTFISH_DATA_DIR")
+    if override:
+        return Path(override)
+    base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+    return base / ORGANIZATION / APPLICATION
+
+
+def log_path() -> Path:
+    return log_dir() / FILE_NAME
+
+
+def is_enabled() -> bool:
+    return _handler is not None
+
+
+def configure(enabled: bool) -> None:
+    """Switch the file log on or off (idempotent)."""
+    global _handler  # noqa: PLW0603
+    if enabled and _handler is None:
+        path = log_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        os.chmod(path.parent, 0o700)
+        handler = logging.handlers.RotatingFileHandler(
+            path, maxBytes=MAX_BYTES, backupCount=BACKUP_COUNT, encoding="utf-8"
+        )
+        handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+        _log.addHandler(handler)
+        _handler = handler
+        os.chmod(path, 0o600)
+        _log.info("=== log enabled (pid %d) ===", os.getpid())
+    elif not enabled and _handler is not None:
+        _log.info("=== log disabled ===")
+        _log.removeHandler(_handler)
+        _handler.close()
+        _handler = None
+
+
+def clear() -> None:
+    """Delete the log files (keeps logging on if it is enabled)."""
+    was_enabled = is_enabled()
+    configure(False)
+    for path in [log_path(), *(log_path().with_name(f"{FILE_NAME}.{i}") for i in range(1, BACKUP_COUNT + 1))]:
+        path.unlink(missing_ok=True)
+    if was_enabled:
+        configure(True)
+
+
+def status() -> dict[str, Any]:
+    path = log_path()
+    size = sum(
+        p.stat().st_size
+        for p in [path, *(path.with_name(f"{FILE_NAME}.{i}") for i in range(1, BACKUP_COUNT + 1))]
+        if p.exists()
+    )
+    return {"enabled": is_enabled(), "path": str(path), "size": size}
+
+
+# ---- entries ----------------------------------------------------------------
+def call(provider: str, name: str, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None:
+    if _handler is not None:
+        params = [_dump(a) for a in args] + [f"{k}={_dump(v)}" for k, v in kwargs.items()]
+        _log.info("%s → %s(%s)", provider, name, ", ".join(params))
+
+
+def result(provider: str, name: str, value: Any) -> None:
+    if _handler is not None:
+        _log.info("%s ← %s: %s", provider, name, _dump(value))
+
+
+def error(provider: str, name: str, exc: BaseException) -> None:
+    if _handler is not None:
+        details = {k: getattr(exc, k) for k in ("return_code", "saic_message") if hasattr(exc, k)}
+        _log.info("%s ✗ %s: %s %s %s", provider, name, type(exc).__name__,
+                  _redact_text(str(exc)), _dump(details) if details else "")

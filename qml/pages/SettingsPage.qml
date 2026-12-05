@@ -5,6 +5,18 @@ Page {
     id: page
     allowedOrientations: Orientation.All
 
+    // API log (see python/wattfish/apilog.py)
+    property var apiLog: ({ enabled: false, path: "", size: 0 })
+
+    function updateApiLog(result) { apiLog = result }
+
+    function sizeText(bytes) {
+        return bytes < 1024 ? qsTr("%1 bytes").arg(bytes)
+                            : qsTr("%1 KB").arg(Math.round(bytes / 1024))
+    }
+
+    Component.onCompleted: py.call("wattfish.backend.api_log_status", [], updateApiLog)
+
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
@@ -70,6 +82,40 @@ Page {
                     onClicked: app.editSecurityCode("clear")
                 }
             }
+
+            SectionHeader { text: qsTr("Log") }
+
+            TextSwitch {
+                text: qsTr("Record API log")
+                description: qsTr("Writes the communication with the vehicle library to a file in " +
+                                  "the app's private folder. Password, tokens, account, VIN and " +
+                                  "position are removed. Only for troubleshooting.")
+                automaticCheck: false
+                checked: page.apiLog.enabled
+                onClicked: py.call("wattfish.backend.set_api_log", [!checked], page.updateApiLog)
+            }
+
+            DetailItem {
+                label: qsTr("File")
+                value: page.apiLog.path
+                visible: page.apiLog.enabled || page.apiLog.size > 0
+            }
+            DetailItem {
+                label: qsTr("Size")
+                value: page.sizeText(page.apiLog.size)
+                visible: page.apiLog.enabled || page.apiLog.size > 0
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Delete log")
+                visible: page.apiLog.size > 0
+                onClicked: Remorse.popupAction(page, qsTr("Deleting log"), function() {
+                    py.call("wattfish.backend.clear_api_log", [], page.updateApiLog)
+                })
+            }
+
+            Item { width: 1; height: Theme.paddingMedium }
 
             SectionHeader { text: qsTr("About") }
 

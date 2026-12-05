@@ -147,6 +147,17 @@ DE = {
     "Licenses": "Lizenzen",
     "Open project website": "Projektseite öffnen",
     "License text not available.": "Lizenztext nicht verfügbar.",
+    # API log
+    "Log": "Protokoll",
+    "Record API log": "API-Protokoll aufzeichnen",
+    "Writes the communication with the vehicle library to a file in the app's private folder. Password, tokens, account, VIN and position are removed. Only for troubleshooting.":
+        "Schreibt die Kommunikation mit der Fahrzeug-Bibliothek in eine Datei im privaten Ordner der App. Passwort, Token, Konto, FIN und Position werden entfernt. Nur zur Fehlersuche.",
+    "File": "Datei",
+    "Size": "Größe",
+    "Delete log": "Protokoll löschen",
+    "Deleting log": "Protokoll wird gelöscht",
+    "%1 bytes": "%1 Byte",
+    "%1 KB": "%1 KB",
     "Wattfish is free software under the MIT license. It uses %1 and further open source libraries.":
         "Wattfish ist freie Software unter der MIT-Lizenz. Verwendet werden %1 und weitere Open-Source-Bibliotheken.",
 }

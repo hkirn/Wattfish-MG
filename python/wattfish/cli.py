@@ -4,6 +4,7 @@
     wattfish-cli status [--fresh]
     wattfish-cli exec '{"type": "climate", "on": true, "temperature_c": 21}'
     wattfish-cli pin set|change|clear
+    wattfish-cli log on|off|clear|status
     wattfish-cli schedules
     wattfish-cli run-schedule <id>
 
@@ -20,7 +21,7 @@ import logging
 import sys
 import time
 
-from wattfish import providers
+from wattfish import apilog, providers
 from wattfish.config import AppConfig, ConfigStore, migrate_legacy_config
 from wattfish.core.commands import command_from_dict
 from wattfish.core.errors import ConfigurationError, ProviderError
@@ -140,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     p_exec = sub.add_parser("exec", help="run a command given as JSON")
     p_exec.add_argument("command")
     p_exec.add_argument("--pin", help="security code (asked for if needed and omitted)")
+    p_log = sub.add_parser("log", help="API log of the library communication")
+    p_log.add_argument("action", choices=["on", "off", "clear", "status"])
     p_pin = sub.add_parser("pin", help="manage the security code for unlock/tailgate")
     p_pin.add_argument("action", choices=["set", "change", "clear"])
     sub.add_parser("schedules", help="list stored timers")
@@ -150,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.WARNING)
 
     store = ConfigStore()
+    apilog.configure(store.load_preferences()["api_log"])
     try:
         if args.cmd == "login":
             settings = {"username": args.username, "region": args.region,
@@ -159,6 +163,15 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_status(store, args.fresh))
         if args.cmd == "exec":
             return asyncio.run(_exec(store, args.command, args.pin))
+        if args.cmd == "log":
+            if args.action in ("on", "off"):
+                store.save_preferences(api_log=args.action == "on")
+                apilog.configure(args.action == "on")
+            elif args.action == "clear":
+                apilog.clear()
+            info = apilog.status()
+            print(f"API log: {'on' if info['enabled'] else 'off'}, {info['path']} ({info['size']} bytes)")
+            return 0
         if args.cmd == "pin":
             return _pin_command(_pins(store), args.action)
         if args.cmd == "migrate":

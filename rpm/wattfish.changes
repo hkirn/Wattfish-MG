@@ -1,3 +1,13 @@
+* Sat Dec 05 2026 Wattfish 0.3.3-1
+- Optional API log (Settings -> Log, `wattfish-cli log on|off|clear|status`):
+  every call into the vehicle library and its result or exception is written
+  to ~/.local/share/org.wattfish/wattfish/wattfish.log (rotating, max ~3 MB).
+  Password, tokens, account names, VIN, e-mail and GPS position are removed.
+  Off by default; the setting is kept in preferences.json and survives logout
+- A command that reports an error (e.g. server error 500) counts as successful
+  if the status read afterwards shows the requested state; no misleading error
+  message in that case
+
 * Fri Dec 04 2026 Wattfish 0.3.2-1
 - After a command the live vehicle status is read, so the app shows the new
   state (e.g. climate on). This also happens when a sent command reports an

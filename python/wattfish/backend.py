@@ -29,7 +29,7 @@ import logging
 import threading
 from typing import TYPE_CHECKING, Any
 
-from wattfish import __version__, providers
+from wattfish import __version__, apilog, providers
 from wattfish.config import AppConfig, ConfigStore
 from wattfish.core.commands import command_from_dict
 from wattfish.core.errors import (
@@ -73,6 +73,7 @@ class Backend:
         self.config: AppConfig = self.store.load()
         self.provider: VehicleProvider | None = None
         self.pins = PinStore(self.store.directory / "security.json")
+        apilog.configure(self.store.load_preferences()["api_log"])
         # Last known status of the selected vehicle. Responses that only carry
         # part of the values (e.g. the server's cached status) are merged into
         # it, so values like the odometer do not disappear again.
@@ -241,10 +242,21 @@ class Backend:
                 raise  # not sent (login failed / function not offered)
             except ProviderError as exc:
                 # The request reached the backend but no success came back
-                # (unreachable, rejected, timeout ...). The vehicle may still
-                # have executed it, so report the error and read the status.
-                self.send("error", exc.code, cmd.type, str(exc))
-                await self._refresh_after_command()
+                # (unreachable, rejected, timeout, server error 500 ...). The
+                # vehicle may still have executed it: read the status first and
+                # only report the error if the status does not show the
+                # requested state.
+                status_after = None  # only a status read after the command counts
+                try:
+                    await self._refresh_after_command()
+                    status_after = self._status
+                except ProviderError:
+                    LOG.warning("no status after failed %s", cmd.type, exc_info=True)
+                if cmd.confirmed_by(status_after):
+                    LOG.warning("%s reported %s but the status confirms it", cmd.type, exc.code)
+                    self.send("commandDone", cmd.type)
+                else:
+                    self.send("error", exc.code, cmd.type, str(exc))
                 return
             self.send("commandDone", cmd.type)
             await self._refresh_after_command()
@@ -269,6 +281,19 @@ class Backend:
 
     def clear_pin(self, old: str) -> dict[str, Any]:
         return self._pin_result(lambda: self.pins.clear(old))
+
+    # ---- API log (synchronous) -------------------------------------------------
+    def api_log_status(self) -> dict[str, Any]:
+        return apilog.status()
+
+    def set_api_log(self, enabled: bool) -> dict[str, Any]:
+        self.store.save_preferences(api_log=bool(enabled))
+        apilog.configure(bool(enabled))
+        return apilog.status()
+
+    def clear_api_log(self) -> dict[str, Any]:
+        apilog.clear()
+        return apilog.status()
 
     def logout(self) -> None:
         async def run() -> None:
@@ -346,6 +371,18 @@ def security_status() -> dict[str, Any]:
 
 def set_pin(new: str, old: str | None = None) -> dict[str, Any]:
     return _get().set_pin(new, old)
+
+
+def api_log_status() -> dict[str, Any]:
+    return _get().api_log_status()
+
+
+def set_api_log(enabled: bool) -> dict[str, Any]:
+    return _get().set_api_log(enabled)
+
+
+def clear_api_log() -> dict[str, Any]:
+    return _get().clear_api_log()
 
 
 def clear_pin(old: str) -> dict[str, Any]:
