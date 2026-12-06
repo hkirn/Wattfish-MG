@@ -192,7 +192,12 @@ oder kein Netz) oder *Das Fahrzeug hat den Befehl abgelehnt* mit dem Grund vom
 Server (etwa weil eine Tür offen ist). Ist das Auto eingeschaltet
 (fahrbereit, Schlüssel im Auto), lehnt es Fernbefehle wie Verriegeln oder Klima
 ab; die App zeigt den *Betriebszustand* auf der Fahrzeugseite, warnt vor dem
-Senden (abbrechbar) und erklärt die Ablehnung. Fehler erscheinen in einem Kasten oben
+Senden (abbrechbar) und erklärt die Ablehnung. Ausschalten lässt sich das Auto aus der Ferne
+nicht, in diesem Zustand kann die App es also nicht verriegeln – im Auto
+ausschalten (oder mit dem Knopf am Türgriff verriegeln); siehe
+[Issue #2](https://github.com/hkirn/Wattfish-MG/issues/2). Eine solche Ablehnung
+erscheint erst nach etwa 30 Sekunden, weil die SAIC-Library den Server bis zu
+ihrem Zeitlimit nach dem Ergebnis fragt. Fehler erscheinen in einem Kasten oben
 auf der Fahrzeug- und der Klimaseite; er bleibt stehen, bis du ihn schließt,
 die nächste Aktion startest oder ein Befehl erfolgreich war. Nach mehreren Fernbefehlen hintereinander
 (beim MG4 nach drei Klimastarts innerhalb von etwa 30 Minuten) sperrt das Auto

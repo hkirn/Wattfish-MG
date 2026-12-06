@@ -181,7 +181,12 @@ network) or *The vehicle rejected the command* followed by the server's reason
 (for instance a door is open). While the car is switched on (ready, key
 inside) it refuses remote commands such as locking or climate; the app shows
 the *Power state* on the vehicle page, warns before sending (cancellable) and
-explains the rejection. Errors appear in a box at the top of the
+explains the rejection. The car cannot be switched off remotely, so it cannot
+be locked from the app in this state – switch it off in the car (or lock it
+with the button on the door handle); see
+[issue #2](https://github.com/hkirn/Wattfish-MG/issues/2). Such a rejection
+only appears after about 30 seconds, because the SAIC library keeps polling
+the server for the result until its time limit. Errors appear in a box at the top of the
 vehicle and climate page; it stays until you close it, start the next action
 or a command succeeds. After several remote commands in a row (seen on
 the MG4 after three climate starts within about 30 minutes) the car blocks

@@ -154,6 +154,13 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   had `powerMode 2` (key seen). `powerMode` → `VehicleStatus.powered_on`
   (0 off, >0 on; only 0 and 2 observed). QML warns with a remorse timer before
   sending a command while `powered_on` is true (warn, never block).
+  The car cannot be switched off remotely (no documented API; issue #2 asks
+  whether the official app can lock in this state). A rejection takes ~30 s:
+  the library polls the command result with the event id every
+  `sms_delivery_delay` (3 s) and treats **every** non-zero return code during
+  polling as "retry" (`SaicApiRetryException`) until `stop_after_delay(30)`,
+  so even a final code 8 is repeated until the time limit. Not patched here
+  (submodule stays unmodified); an upstream change would be the right place.
 - Rate limit: return code 8 with reason "(71)" / "Too frequent operations"
   → `RateLimitedError` (`rate_limited`). Seen on the MG4 after three remote
   climate starts within ~30 min (12 V battery at 12.3 V). Cleared by starting

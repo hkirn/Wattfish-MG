@@ -19,6 +19,8 @@
   says the car is on show a cancellable warning first
 - SAIC provider: read timeout raised from the library default of 5 s to 15 s
   (the charging data timed out right after waking the car)
+- Documentation: a switched-on car cannot be locked remotely and the
+  rejection takes ~30 s (library polling), see issue #2
 
 * Sat Dec 05 2026 Wattfish 0.3.3-1
 - Optional API log (Settings -> Log, `wattfish-cli log on|off|clear|status`):

@@ -1,6 +1,6 @@
 # Wattfish – Kurzanleitung
 
-*Version 0.3.3 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
+*Version 0.3.4 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
 
 > Wattfish ist eine inoffizielle App und steht in keiner Verbindung zu SAIC
 > Motor, MG oder Jolla. Sie nutzt eine inoffizielle Schnittstelle, die sich
@@ -22,9 +22,9 @@ Passende Datei aus dem Release herunterladen – für aktuelle Telefone
 per USB meist `192.168.2.15`):
 
 ```
-scp wattfish-0.3.3-1.aarch64.rpm defaultuser@192.168.2.15:
+scp wattfish-0.3.4-1.aarch64.rpm defaultuser@192.168.2.15:
 ssh defaultuser@192.168.2.15
-devel-su pkcon -y install-local wattfish-0.3.3-1.aarch64.rpm
+devel-su pkcon -y install-local wattfish-0.3.4-1.aarch64.rpm
 ```
 
 Wer den Quellcode hat, kann stattdessen `./deploy.sh` verwenden.
@@ -46,7 +46,8 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert.
 
 - Oben Ladestand und Reichweite, beim Laden auch die Ladeleistung.
 - *Zugang*: Verriegeln, Entriegeln, Heckklappe öffnen.
-- Darunter der Status: Türen, Fenster, Temperaturen, Kilometerstand u. a.
+- Darunter der Status: Betriebszustand (ein/aus), Türen, Fenster,
+  Temperaturen, Kilometerstand u. a.
 - **Nach unten ziehen → *Aktualisieren*** holt die aktuellen Werte vom Auto.
   Ohne Aktualisieren zeigt die App die letzten Werte vom Server.
 
@@ -63,10 +64,20 @@ Cover-Aktion aktualisiert.
 **Gut zu wissen**
 
 - Befehle laufen über den Server des Herstellers und wecken das Auto auf –
-  das dauert **bis zu 30 Sekunden**. Danach fragt die App den Status ab.
+  das dauert **bis zu 30 Sekunden**. Meist liefert die Antwort den neuen
+  Zustand gleich mit; sonst fragt die App den Status danach ab.
+- **Fehlermeldungen** stehen in einem Kasten oben auf der Seite und bleiben,
+  bis du sie schließt oder die nächste Aktion startest.
+- **Zu viele Fernbefehle hintereinander** (beim MG4 z. B. drei Klimastarts in
+  etwa 30 Minuten) sperrt das Auto weitere Fernbefehle. Abhilfe: einmal mit
+  dem Schlüssel starten, ausschalten und verriegeln.
 - Meldet der Server einen Fehler, das Auto hat den Befehl aber trotzdem
   ausgeführt, zeigt die App keine Fehlermeldung an (kommt z. B. beim
   Ausschalten der Klimaanlage vor).
+- **Ist das Auto eingeschaltet** (fahrbereit, Schlüssel erkannt), lehnt es
+  Verriegeln und Klima ab. Die App warnt vorher; die Ablehnung kommt erst nach
+  etwa 30 Sekunden. Aus der Ferne ausschalten geht nicht – im Auto ausschalten
+  oder mit dem Knopf am Türgriff verriegeln.
 
 ## 5. Sicherheitscode (optional)
 
