@@ -102,6 +102,12 @@ DE = {
     "The vehicle could not be reached. Try again later.": "Das Fahrzeug ist nicht erreichbar. Bitte später erneut versuchen.",
     "The vehicle rejected the command.": "Das Fahrzeug hat den Befehl abgelehnt.",
     "The vehicle rejected the command: %1": "Das Fahrzeug hat den Befehl abgelehnt: %1",
+    "The vehicle is switched on and refuses the command. Switch it off and try again.":
+        "Das Fahrzeug ist eingeschaltet und lehnt den Befehl ab. Bitte ausschalten und erneut versuchen.",
+    "Vehicle is switched on – sending anyway": "Fahrzeug ist eingeschaltet – wird trotzdem gesendet",
+    "Power state": "Betriebszustand",
+    "switched on": "eingeschaltet",
+    "switched off": "ausgeschaltet",
     "Too many remote commands in a row. Start the vehicle once with the key, switch it off and lock it – then remote commands work again.":
         "Zu viele Fernbefehle hintereinander. Fahrzeug einmal mit dem Schlüssel starten, ausschalten und verriegeln – danach funktionieren Fernbefehle wieder.",
     "This function is not supported by your vehicle.": "Diese Funktion wird von deinem Fahrzeug nicht unterstützt.",

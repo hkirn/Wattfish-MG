@@ -8,9 +8,11 @@ from __future__ import annotations
 import asyncio
 import inspect
 import logging
+import time
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from saic_ismart_client_ng import SaicApi
+from saic_ismart_client_ng.api.vehicle.schema import BasicVehicleStatus
 from saic_ismart_client_ng.api.vehicle.climate.schema import (
     REAR_HEATED_SEAT_ON_LEVEL,
     HeatedSeat,
@@ -24,6 +26,7 @@ from wattfish.core.errors import (
     ProviderError,
     RateLimitedError,
     RequestRejectedError,
+    VehicleOnError,
     VehicleUnreachableError,
 )
 from wattfish.core.models import (
@@ -39,11 +42,15 @@ from wattfish.core.provider import SettingField, VehicleProvider
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
-    from saic_ismart_client_ng.api.vehicle.schema import BasicVehicleStatus, VinInfo
+    from saic_ismart_client_ng.api.vehicle.schema import VinInfo
     from saic_ismart_client_ng.api.vehicle_charging.schema import ChrgMgmtDataResp
 
 LOG = logging.getLogger(__name__)
 R = TypeVar("R")
+
+# Seconds to wait for a reply. The library's default of 5 s is too short right
+# after the car was woken up (seen: ReadTimeout on the charging data).
+READ_TIMEOUT = 15.0
 
 _REGIONS = {
     "mg_eu": SaicApiConfiguration.mg_eu,
@@ -121,6 +128,10 @@ def status_from_basic(basic: BasicVehicleStatus | None) -> VehicleStatus:
     )
     if basic.remoteClimateStatus is not None:
         status.climate_on = basic.remoteClimateStatus > 0
+    if basic.powerMode is not None:
+        # 0 = off; 2 = on (seen while the car refused remote commands with
+        # "Vehicle is powered on"); other values are treated as on as well
+        status.powered_on = basic.powerMode > 0
     doors = {
         "front_left": basic.driverDoor,
         "front_right": basic.passengerDoor,
@@ -160,6 +171,14 @@ def status_from_charging(resp: ChrgMgmtDataResp | None) -> VehicleStatus:
         if rvs.chargingGunState is not None:
             status.plugged_in = rvs.chargingGunState != 0
     return status
+
+
+def _is_vehicle_on(message: str) -> bool:
+    """SAIC's "Vehicle is powered on" rejection (return code 8, reason 1).
+
+    Seen on an MG4 for lock and climate while the status reported powerMode 2.
+    """
+    return "(1)" in message or "powered on" in message.lower()
 
 
 def _is_rate_limit(message: str) -> bool:
@@ -227,7 +246,10 @@ class SaicProvider(VehicleProvider):
         super().__init__(settings)
         region = settings.get("region", "mg_eu")
         factory = _REGIONS.get(region, SaicApiConfiguration.mg_eu)
-        self._api = _LoggedApi(SaicApi(factory(settings["username"], settings["password"])))
+        configuration = factory(
+            settings["username"], settings["password"], read_timeout=READ_TIMEOUT
+        )
+        self._api = _LoggedApi(SaicApi(configuration))
         self._vehicles: dict[str, VinInfo] = {}
         # Seats for which the vehicle status reported a heating level: proof
         # that the car has seat heating, whatever its model configuration says
@@ -283,6 +305,8 @@ class SaicProvider(VehicleProvider):
             return VehicleUnreachableError(message)
         if exc.is_request_rejected and _is_rate_limit(message):
             return RateLimitedError(message)
+        if exc.is_request_rejected and _is_vehicle_on(message):
+            return VehicleOnError(message)
         if exc.is_request_rejected or exc.is_vehicle_not_locked:
             return RequestRejectedError(message)
         return ProviderError(message)
@@ -409,48 +433,69 @@ class SaicProvider(VehicleProvider):
         return status
 
     # ---- commands -------------------------------------------------------
-    async def lock(self, vehicle_id: str) -> None:
-        await self._call(lambda: self._api.lock_vehicle(vehicle_id))
+    # Every control command of the library replies with VehicleControlResp,
+    # which carries the vehicle status after the command. It is returned so
+    # that the backend does not have to read the status again.
+    def _status_from_reply(self, vehicle_id: str, resp: Any) -> VehicleStatus | None:
+        basic = getattr(resp, "basicVehicleStatus", None)
+        if not isinstance(basic, BasicVehicleStatus):
+            return None
+        status = status_from_basic(basic)
+        status.timestamp = int(time.time())
+        _gps(status, getattr(resp, "gpsPosition", None))
+        if status.seat_heating:
+            self._seats_seen.setdefault(vehicle_id, set()).update(status.seat_heating)
+        return status
 
-    async def unlock(self, vehicle_id: str) -> None:
-        await self._call(lambda: self._api.unlock_vehicle(vehicle_id))
+    async def _control(self, vehicle_id: str, func: Callable[[], Awaitable[Any]]) -> VehicleStatus | None:
+        return self._status_from_reply(vehicle_id, await self._call(func))
 
-    async def open_tailgate(self, vehicle_id: str) -> None:
-        await self._call(lambda: self._api.open_tailgate(vehicle_id))
+    async def lock(self, vehicle_id: str) -> VehicleStatus | None:
+        return await self._control(vehicle_id, lambda: self._api.lock_vehicle(vehicle_id))
 
-    async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> None:
+    async def unlock(self, vehicle_id: str) -> VehicleStatus | None:
+        return await self._control(vehicle_id, lambda: self._api.unlock_vehicle(vehicle_id))
+
+    async def open_tailgate(self, vehicle_id: str) -> VehicleStatus | None:
+        return await self._control(vehicle_id, lambda: self._api.open_tailgate(vehicle_id))
+
+    async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> VehicleStatus | None:
         await self._ensure_vehicles()
         if not request.on:
-            await self._call(lambda: self._api.stop_ac(vehicle_id))
-            return
+            return await self._control(vehicle_id, lambda: self._api.stop_ac(vehicle_id))
         limits = self.climate_limits(vehicle_id)
         celsius = request.temperature_c or limits.temp_default
         idx = temperature_to_idx(self._series(vehicle_id), celsius)
         if request.fan_level is None:
-            await self._call(lambda: self._api.start_ac(vehicle_id, temperature_idx=idx))
-        else:
-            fan = max(1, min(limits.fan_levels, request.fan_level))
-            await self._call(
-                lambda: self._api.control_climate(
-                    vehicle_id, fan_speed=fan, ac_on=True, temperature_idx=idx
-                )
+            return await self._control(
+                vehicle_id, lambda: self._api.start_ac(vehicle_id, temperature_idx=idx)
             )
+        fan = max(1, min(limits.fan_levels, request.fan_level))
+        return await self._control(
+            vehicle_id,
+            lambda: self._api.control_climate(
+                vehicle_id, fan_speed=fan, ac_on=True, temperature_idx=idx
+            ),
+        )
 
-    async def defrost(self, vehicle_id: str) -> None:
-        await self._call(lambda: self._api.start_front_defrost(vehicle_id))
+    async def defrost(self, vehicle_id: str) -> VehicleStatus | None:
+        return await self._control(vehicle_id, lambda: self._api.start_front_defrost(vehicle_id))
 
-    async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> None:
+    async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> VehicleStatus | None:
         if seat.is_rear and level > 0:
             level = REAR_HEATED_SEAT_ON_LEVEL
         level = max(0, min(3, level))
-        await self._call(
-            lambda: self._api.control_heated_seat(vehicle_id, seat=_SEATS[seat], level=level)
+        return await self._control(
+            vehicle_id,
+            lambda: self._api.control_heated_seat(vehicle_id, seat=_SEATS[seat], level=level),
         )
 
-    async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> None:
-        await self._call(
-            lambda: self._api.control_heated_steering_wheel(vehicle_id, enable=on)
+    async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        return await self._control(
+            vehicle_id, lambda: self._api.control_heated_steering_wheel(vehicle_id, enable=on)
         )
 
-    async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> None:
-        await self._call(lambda: self._api.control_rear_window_heat(vehicle_id, enable=on))
+    async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        return await self._control(
+            vehicle_id, lambda: self._api.control_rear_window_heat(vehicle_id, enable=on)
+        )

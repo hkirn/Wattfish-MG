@@ -46,6 +46,7 @@ class FakeProvider(VehicleProvider):
             climate_on=False,
             charging=False,
             plugged_in=False,
+            powered_on=False,
             odometer_km=12345.6,
             battery_voltage=12.6,
             seat_heating={s.value: 0 for s in Seat},
@@ -89,36 +90,49 @@ class FakeProvider(VehicleProvider):
         self.calls.append((name, arg))
         await self._wait()
 
-    async def lock(self, vehicle_id: str) -> None:
+    def _reply(self) -> VehicleStatus:
+        """Like SAIC, the reply of a command carries the vehicle status."""
+        self.status.timestamp = int(time.time())
+        return VehicleStatus(**self.status.to_dict())
+
+    async def lock(self, vehicle_id: str) -> VehicleStatus | None:
         if any(self.status.doors_open.values()):
             raise RequestRejectedError("door open")
         await self._command("lock")
         self.status.locked = True
+        return self._reply()
 
-    async def unlock(self, vehicle_id: str) -> None:
+    async def unlock(self, vehicle_id: str) -> VehicleStatus | None:
         await self._command("unlock")
         self.status.locked = False
+        return self._reply()
 
-    async def open_tailgate(self, vehicle_id: str) -> None:
+    async def open_tailgate(self, vehicle_id: str) -> VehicleStatus | None:
         await self._command("tailgate")
         self.status.tailgate_open = True
+        return self._reply()
 
-    async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> None:
+    async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> VehicleStatus | None:
         await self._command("climate", request)
         self.status.climate_on = request.on
+        return self._reply()
 
-    async def defrost(self, vehicle_id: str) -> None:
+    async def defrost(self, vehicle_id: str) -> VehicleStatus | None:
         await self._command("defrost")
         self.status.climate_on = True
+        return self._reply()
 
-    async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> None:
+    async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> VehicleStatus | None:
         await self._command("seat_heating", (seat, level))
         self.status.seat_heating[seat.value] = level
+        return self._reply()
 
-    async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> None:
+    async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
         await self._command("steering_wheel_heating", on)
         self.status.steering_wheel_heating = on
+        return self._reply()
 
-    async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> None:
+    async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
         await self._command("rear_window_heating", on)
         self.status.rear_window_heating = on
+        return self._reply()

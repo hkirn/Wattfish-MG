@@ -183,6 +183,10 @@ class Backend:
     async def _refresh(self, *, fresh: bool) -> None:
         provider = self._require_provider()
         status = await provider.get_status(self.config.vehicle_id, fresh=fresh)
+        self._apply_status(status, fresh=fresh)
+
+    def _apply_status(self, status: VehicleStatus, *, fresh: bool) -> None:
+        """Merge ``status`` into the last known one and send it to QML."""
         if self._status is not None:
             status = self._status.merged_with(status)
         self._status = status
@@ -237,7 +241,7 @@ class Backend:
                 self.pins.verify(pin)
             provider = self._require_provider()
             try:
-                await cmd.run(provider, self.config.vehicle_id)
+                reply_status = await cmd.run(provider, self.config.vehicle_id)
             except (AuthError, NotSupportedError):
                 raise  # not sent (login failed / function not offered)
             except ProviderError as exc:
@@ -258,8 +262,14 @@ class Backend:
                 else:
                     self.send("error", exc.code, cmd.type, str(exc))
                 return
+            if reply_status is not None and cmd.confirmed_by(reply_status):
+                # the reply already carries the new state: no further request
+                # (saves ~10-15 s and keeps the car awake shorter)
+                self.send("commandDone", cmd.type)
+                self._apply_status(reply_status, fresh=True)
+                return
             self.send("commandDone", cmd.type)
-            await self._refresh_after_command()
+            await self._refresh_after_command()  # reply unclear: read the status
 
         self._submit(cmd.type, run())
 

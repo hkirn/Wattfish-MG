@@ -106,9 +106,13 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   responses into it (`VehicleStatus.merged_with`), so partial responses do not
   clear known values. Fields that must disappear (e.g. charging power after
   charging ended) are set to an explicit value (`0.0`), not `None`.
-- After every **sent** command (successful *or* failed with
-  unreachable/rejected/timeout) the backend waits `post_command_delay` (2 s)
-  and reads the live status (`_refresh_after_command`); if that fails it
+- Provider command methods return the status from the command's reply
+  (`VehicleStatus | None`; SAIC: `basicVehicleStatus` of `VehicleControlResp`).
+  If the command succeeded and `confirmed_by(reply_status)` is True, the
+  backend takes it over (`_apply_status`, `commandDone` first, then `status`)
+  and does **not** read the status again. Otherwise (no/unclear reply status,
+  or a failed command) it waits `post_command_delay` (2 s) and reads the live
+  status (`_refresh_after_command`); if that fails it
   silently falls back to the cached status. For a sent command that reported
   an error, the error is only shown if `Command.confirmed_by(status)` (status
   read **after** the command) does not return True; otherwise it counts as
@@ -145,15 +149,31 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   logs every coroutine call, its result (dataclasses → dict) or exception via
   `wattfish.apilog`; redaction by field names and VIN/e-mail patterns. A new
   provider should wrap its library the same way.
+- Vehicle on: return code 8 with reason "(1)" / "Vehicle is powered on" →
+  `VehicleOnError` (`vehicle_on`); seen for lock and climate while the status
+  had `powerMode 2` (key seen). `powerMode` → `VehicleStatus.powered_on`
+  (0 off, >0 on; only 0 and 2 observed). QML warns with a remorse timer before
+  sending a command while `powered_on` is true (warn, never block).
 - Rate limit: return code 8 with reason "(71)" / "Too frequent operations"
   → `RateLimitedError` (`rate_limited`). Seen on the MG4 after three remote
   climate starts within ~30 min (12 V battery at 12.3 V). Cleared by starting
   the car once with the key, switching off and locking. Other rejections
   (code 8) stay `RequestRejectedError`; QML appends the server's message.
+- `stop_ac`: the SAIC backend answers with an HTML **502 Bad Gateway**
+  (library: `JSONDecodeError` → return code 502, earlier seen as "failed
+  unexpectedly" 500) although the car switches the climate off. Server-side,
+  handled by `confirmed_by`; issue #1 closed.
+- Read timeout: `READ_TIMEOUT = 15.0` passed to `SaicApiConfiguration`
+  (library default 5 s caused `ReadTimeout` on the charging data right after
+  waking the car).
 - Charging power: `ChrgMgmtData.decoded_power` (current × voltage, negative
   while charging) → `abs`, rounded, `0.0` when not charging, ≥ 400 kW dropped.
   **Verified on the real car:** 4.6 kW shown while the AC charger showed
   4.9 kW – battery side vs. AC side, ~94 % on-board charger efficiency.
+  Also plausible for DC fast charging (`ccuOffBdChrgrPlugOn 1`,
+  `chargingType 7`): ~29 kW at a shared 60 kW charger, confirmed by the user.
+  Invalid sensor values arrive as −128 (SoC, range, interior temperature,
+  mileage) and are already dropped by the conversion helpers.
 
 ## 4. Repository layout
 
@@ -190,8 +210,9 @@ Generated / ignored: `build-*/`, `dist/`, `python/.generated/`, `*.qm`.
 ```bash
 # host tests (needs pytest + pycryptodome; conftest generates python/.generated)
 cd python && python3 -m pytest -q tests
-#   without system packages: pip install --target <dir> pytest pycryptodome==3.24.1
-#   and run with PYTHONPATH=<dir>
+#   without system packages (python/.testdeps is git-ignored and survives):
+#   pip install --target python/.testdeps pytest pycryptodome==3.24.1
+#   cd python && PYTHONPATH=.testdeps python3 -m pytest -q tests
 
 # RPM build (only when the user asked for it!)
 cd build-aarch64 && ~/SailfishOS/bin/sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
@@ -311,6 +332,9 @@ Chronological; add new entries at the end.
 | 24 | API log writes the cause chain of failed library calls | the library's 500 hides the real error (research: no public reports on `stop_ac`); needed to analyse or report it upstream |
 | 25 | Own error `rate_limited` for SAIC's "too frequent operations" (71) with instructions; other rejections show the server's reason | the generic "rejected" message did not tell the user how to unblock the car |
 | 26 | Errors of commands/refreshes go to `ErrorBanner` on the page, not to a `Notice` (Notices only for short confirmations) | Silica Notices are one line and vanish before longer texts (e.g. the rate-limit hint) are readable |
+| 27 | Status from the command reply is taken over when it confirms the command; status read only if unclear or failed | user's observation: the reply already contains the full status; saves ~10-15 s and API calls |
+| 28 | `vehicle_on` error, *Power state* row and a cancellable warning before commands while the car is on (warn, not block) | the car refuses lock/climate while switched on; `powerMode` semantics only partly known |
+| 29 | SAIC read timeout 15 s; `stop_ac` 502 documented as server-side (issue #1 closed) | API log with cause chain showed HTTP 502 from SAIC's gateway and a 5 s read timeout |
 
 ## 9. Open items / ideas
 

@@ -81,6 +81,9 @@ class VehicleStatus:
     climate_on: bool | None = None
     charging: bool | None = None
     plugged_in: bool | None = None
+    # vehicle switched on (ready / ignition); remote lock and climate commands
+    # are refused while it is on
+    powered_on: bool | None = None
     # charging power in kW while charging; 0.0 when not charging (so that a
     # merged status does not keep the last power after charging ended)
     charging_power_kw: float | None = None

@@ -74,28 +74,31 @@ class VehicleProvider(abc.ABC):
         """``fresh=False``: cheap cached data; ``True``: wake the car."""
 
     # ---- commands (default: not supported) -------------------------------
-    async def lock(self, vehicle_id: str) -> None:
+    # A command may return the vehicle status reported in its reply (if the
+    # API sends one). The backend takes it over instead of reading the status
+    # again when it shows the requested state; None = read the status.
+    async def lock(self, vehicle_id: str) -> VehicleStatus | None:
         raise NotSupportedError("lock")
 
-    async def unlock(self, vehicle_id: str) -> None:
+    async def unlock(self, vehicle_id: str) -> VehicleStatus | None:
         raise NotSupportedError("unlock")
 
-    async def open_tailgate(self, vehicle_id: str) -> None:
+    async def open_tailgate(self, vehicle_id: str) -> VehicleStatus | None:
         raise NotSupportedError("open_tailgate")
 
-    async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> None:
+    async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> VehicleStatus | None:
         raise NotSupportedError("set_climate")
 
-    async def defrost(self, vehicle_id: str) -> None:
+    async def defrost(self, vehicle_id: str) -> VehicleStatus | None:
         raise NotSupportedError("defrost")
 
-    async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> None:
+    async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> VehicleStatus | None:
         raise NotSupportedError("set_seat_heating")
 
-    async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> None:
+    async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
         raise NotSupportedError("set_steering_wheel_heating")
 
-    async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> None:
+    async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
         raise NotSupportedError("set_rear_window_heating")
 
     # ---- vehicle-side timers (Feature.CLIMATE_SCHEDULE) -------------------

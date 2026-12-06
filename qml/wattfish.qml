@@ -55,7 +55,30 @@ ApplicationWindow {
     }
     function command(cmd, pin) {
         errorMessage = ""
+        if (status.powered_on === true) {
+            // the car refuses most remote commands while it is switched on:
+            // warn with a remorse timer (can be cancelled) instead of blocking,
+            // the last known status may be outdated
+            poweredOnWarning.cmd = cmd
+            poweredOnWarning.pin = pin || ""
+            poweredOnWarning.restart()
+            return
+        }
         py.call("wattfish.backend.run_command", [cmd, pin || ""])
+    }
+
+    // Deferred a little so that a closing security code dialog is gone and the
+    // remorse timer appears on the page below.
+    Timer {
+        id: poweredOnWarning
+        property var cmd
+        property string pin
+        interval: 400
+        onTriggered: Remorse.popupAction(pageStack.currentPage,
+                                         qsTr("Vehicle is switched on – sending anyway"),
+                                         function() {
+                                             py.call("wattfish.backend.run_command", [cmd, pin])
+                                         })
     }
 
     // Commands that open the vehicle: security code if set, otherwise remorse.
@@ -102,6 +125,8 @@ ApplicationWindow {
         case "pin_invalid":   return qsTr("The code must have 4 to 8 digits.")
         case "auth":          return qsTr("Login failed. Please check your credentials.")
         case "unreachable":   return qsTr("The vehicle could not be reached. Try again later.")
+        case "vehicle_on":    return qsTr("The vehicle is switched on and refuses the command. " +
+                                      "Switch it off and try again.")
         case "rate_limited":  return qsTr("Too many remote commands in a row. Start the vehicle once " +
                                       "with the key, switch it off and lock it – then remote " +
                                       "commands work again.")

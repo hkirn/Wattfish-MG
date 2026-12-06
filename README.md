@@ -73,9 +73,9 @@ Functions the vehicle does not support are hidden automatically.
 Commands go through the manufacturer's cloud and wake up the car, so they can
 take up to about 30 seconds. The app first shows the last values stored on the
 server (cheap, does not wake the car); pull down and choose *Refresh* to fetch
-live data. After every command the app reads the live status automatically –
-also when the command reported an error, because the car may have executed it
-anyway (the server sometimes answers with an error 500 although the car
+live data. After a command the app shows the new state right away if the
+car's reply contains it; otherwise it reads the live status – also when the
+command reported an error, because the car may have executed it anyway (the server sometimes answers with an error 500 although the car
 switched). If the status then shows the requested state, the command counts as
 successful and no error is shown.
 
@@ -178,7 +178,10 @@ the cover action refreshes the data.
 
 **Error messages** – e.g. *The vehicle could not be reached* (car asleep or no
 network) or *The vehicle rejected the command* followed by the server's reason
-(for instance a door is open). Errors appear in a box at the top of the
+(for instance a door is open). While the car is switched on (ready, key
+inside) it refuses remote commands such as locking or climate; the app shows
+the *Power state* on the vehicle page, warns before sending (cancellable) and
+explains the rejection. Errors appear in a box at the top of the
 vehicle and climate page; it stays until you close it, start the next action
 or a command succeeds. After several remote commands in a row (seen on
 the MG4 after three climate starts within about 30 minutes) the car blocks

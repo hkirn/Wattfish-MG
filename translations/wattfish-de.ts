@@ -537,6 +537,18 @@
         <source>Central locking</source>
         <translation>Zentralverriegelung</translation>
     </message>
+    <message>
+        <source>Power state</source>
+        <translation>Betriebszustand</translation>
+    </message>
+    <message>
+        <source>switched on</source>
+        <translation>eingeschaltet</translation>
+    </message>
+    <message>
+        <source>switched off</source>
+        <translation>ausgeschaltet</translation>
+    </message>
 </context>
 <context>
     <name>VehicleSelectPage</name>
@@ -658,6 +670,14 @@
     <message>
         <source>The vehicle rejected the command: %1</source>
         <translation>Das Fahrzeug hat den Befehl abgelehnt: %1</translation>
+    </message>
+    <message>
+        <source>Vehicle is switched on – sending anyway</source>
+        <translation>Fahrzeug ist eingeschaltet – wird trotzdem gesendet</translation>
+    </message>
+    <message>
+        <source>The vehicle is switched on and refuses the command. Switch it off and try again.</source>
+        <translation>Das Fahrzeug ist eingeschaltet und lehnt den Befehl ab. Bitte ausschalten und erneut versuchen.</translation>
     </message>
 </context>
 </TS>

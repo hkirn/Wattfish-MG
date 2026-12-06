@@ -32,7 +32,8 @@ class Command(abc.ABC):
         _REGISTRY[cls.type] = cls
 
     @abc.abstractmethod
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None: ...
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        """Execute; returns the status from the command's reply, if any."""
 
     def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
         """Does ``status`` show that this command took effect?
@@ -57,8 +58,8 @@ class LockCommand(Command):
     type: ClassVar[str] = "lock"
     feature: ClassVar[Feature] = Feature.LOCK
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.lock(vehicle_id)
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.lock(vehicle_id)
 
     def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
         return _same(status and status.locked, True)
@@ -70,8 +71,8 @@ class UnlockCommand(Command):
     feature: ClassVar[Feature] = Feature.UNLOCK
     security_relevant: ClassVar[bool] = True
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.unlock(vehicle_id)
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.unlock(vehicle_id)
 
     def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
         return _same(status and status.locked, False)
@@ -83,8 +84,8 @@ class TailgateCommand(Command):
     feature: ClassVar[Feature] = Feature.TAILGATE
     security_relevant: ClassVar[bool] = True
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.open_tailgate(vehicle_id)
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.open_tailgate(vehicle_id)
 
 
 @dataclass
@@ -95,8 +96,8 @@ class ClimateCommand(Command):
     type: ClassVar[str] = "climate"
     feature: ClassVar[Feature] = Feature.CLIMATE
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.set_climate(
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.set_climate(
             vehicle_id, ClimateRequest(self.on, self.temperature_c, self.fan_level)
         )
 
@@ -109,8 +110,8 @@ class DefrostCommand(Command):
     type: ClassVar[str] = "defrost"
     feature: ClassVar[Feature] = Feature.DEFROST
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.defrost(vehicle_id)
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.defrost(vehicle_id)
 
     def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
         return _same(status and status.climate_on, True)
@@ -126,8 +127,8 @@ class SeatHeatingCommand(Command):
     def __post_init__(self) -> None:
         self.seat = Seat(self.seat)
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.set_seat_heating(vehicle_id, self.seat, self.level)
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.set_seat_heating(vehicle_id, self.seat, self.level)
 
     def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
         reported = status.seat_heating.get(self.seat.value) if status else None
@@ -144,8 +145,8 @@ class SteeringWheelHeatingCommand(Command):
     type: ClassVar[str] = "steering_wheel_heating"
     feature: ClassVar[Feature] = Feature.STEERING_WHEEL_HEATING
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.set_steering_wheel_heating(vehicle_id, self.on)
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.set_steering_wheel_heating(vehicle_id, self.on)
 
     def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
         return _same(status and status.steering_wheel_heating, self.on)
@@ -157,8 +158,8 @@ class RearWindowHeatingCommand(Command):
     type: ClassVar[str] = "rear_window_heating"
     feature: ClassVar[Feature] = Feature.REAR_WINDOW_HEATING
 
-    async def run(self, provider: VehicleProvider, vehicle_id: str) -> None:
-        await provider.set_rear_window_heating(vehicle_id, self.on)
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        return await provider.set_rear_window_heating(vehicle_id, self.on)
 
     def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
         return _same(status and status.rear_window_heating, self.on)
@@ -180,8 +181,8 @@ def command_from_dict(data: dict[str, Any]) -> Command:
     return cls(**data)
 
 
-async def execute(provider: VehicleProvider, vehicle_id: str, command: Command) -> None:
-    await command.run(provider, vehicle_id)
+async def execute(provider: VehicleProvider, vehicle_id: str, command: Command) -> VehicleStatus | None:
+    return await command.run(provider, vehicle_id)
 
 
 def to_json_list(commands: list[Command]) -> list[dict[str, Any]]:

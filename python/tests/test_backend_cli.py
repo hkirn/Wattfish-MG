@@ -230,6 +230,13 @@ def test_failed_live_status_after_command_falls_back(backend):
         return await original(vehicle_id, fresh=False)
 
     provider.get_status = flaky
+    original_lock = provider.lock
+
+    async def lock_without_reply_status(vehicle_id):     # forces the status read
+        await original_lock(vehicle_id)
+        return None
+
+    provider.lock = lock_without_reply_status
     b.run_command({"type": "lock"})
     status, fresh = _status_events(events)[-1]   # fails the test on an error event
     assert fresh is False and status["locked"] is True
@@ -374,3 +381,52 @@ def test_vehicle_meta_resent_when_features_change(backend):
     b.refresh(False)                                     # unchanged -> not sent again
     seen = _collect(events, until_status=False, timeout=1)
     assert "vehicle" not in [e for e, _ in seen]
+
+
+def test_confirming_reply_status_skips_status_read(backend):
+    """The command's reply shows the new state: no further status request."""
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    provider = b.provider
+    calls = []
+    original = provider.get_status
+
+    async def counting(vehicle_id, *, fresh):
+        calls.append(fresh)
+        return await original(vehicle_id, fresh=fresh)
+
+    provider.get_status = counting
+    b.run_command({"type": "unlock"})
+    assert events.wait_for("commandDone") == ("unlock",)
+    status, fresh = events.wait_for("status")
+    assert status["locked"] is False and fresh is True
+    assert calls == []                                       # no extra request
+
+
+def test_unclear_reply_status_reads_status(backend):
+    """The reply does not show the requested state: read the status."""
+    from wattfish.core.models import VehicleStatus
+
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    provider = b.provider
+    calls = []
+    original = provider.get_status
+
+    async def lock_with_stale_reply(vehicle_id):
+        provider.status.locked = True
+        return VehicleStatus(locked=False)                   # reply not (yet) updated
+
+    async def counting(vehicle_id, *, fresh):
+        calls.append(fresh)
+        return await original(vehicle_id, fresh=fresh)
+
+    provider.status.locked = False
+    provider.lock = lock_with_stale_reply
+    provider.get_status = counting
+    b.run_command({"type": "lock"})
+    events.wait_for("commandDone")
+    status, fresh = events.wait_for("status")
+    assert calls == [True] and status["locked"] is True

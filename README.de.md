@@ -75,8 +75,9 @@ Funktionen, die das Fahrzeug nicht unterstützt, blendet die App automatisch aus
 Befehle laufen über die Cloud des Herstellers und wecken das Auto auf; das
 kann bis zu etwa 30 Sekunden dauern. Die App zeigt zuerst die letzten auf dem
 Server gespeicherten Werte (schnell, weckt das Auto nicht); zum Abrufen der
-aktuellen Werte nach unten ziehen und *Aktualisieren* wählen. Nach jedem Befehl
-fragt die App den aktuellen Status automatisch ab – auch wenn der Befehl einen
+aktuellen Werte nach unten ziehen und *Aktualisieren* wählen. Nach einem Befehl
+zeigt die App den neuen Zustand sofort an, wenn die Antwort des Autos ihn
+enthält; sonst fragt sie den aktuellen Status ab – auch wenn der Befehl einen
 Fehler gemeldet hat, denn das Auto kann ihn trotzdem ausgeführt haben (der
 Server antwortet manchmal mit Fehler 500, obwohl das Auto geschaltet hat). Zeigt
 der Status danach den gewünschten Zustand, gilt der Befehl als erfolgreich und
@@ -188,7 +189,10 @@ Leistung); die Cover-Aktion aktualisiert die Daten.
 
 **Fehlermeldungen** – z. B. *Das Fahrzeug ist nicht erreichbar* (Auto schläft
 oder kein Netz) oder *Das Fahrzeug hat den Befehl abgelehnt* mit dem Grund vom
-Server (etwa weil eine Tür offen ist). Fehler erscheinen in einem Kasten oben
+Server (etwa weil eine Tür offen ist). Ist das Auto eingeschaltet
+(fahrbereit, Schlüssel im Auto), lehnt es Fernbefehle wie Verriegeln oder Klima
+ab; die App zeigt den *Betriebszustand* auf der Fahrzeugseite, warnt vor dem
+Senden (abbrechbar) und erklärt die Ablehnung. Fehler erscheinen in einem Kasten oben
 auf der Fahrzeug- und der Klimaseite; er bleibt stehen, bis du ihn schließt,
 die nächste Aktion startest oder ein Befehl erfolgreich war. Nach mehreren Fernbefehlen hintereinander
 (beim MG4 nach drei Klimastarts innerhalb von etwa 30 Minuten) sperrt das Auto

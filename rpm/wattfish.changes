@@ -10,6 +10,15 @@
   vehicle and climate page that stays until it is closed, the next action
   starts or a command succeeds (instead of a one-line notice that vanished
   before longer texts were readable)
+- The vehicle status from a command's reply is taken over directly when it
+  shows the requested state; the status is only read again if the reply is
+  unclear or the command failed (saves ~10-15 s and keeps the car awake
+  shorter)
+- New status row "Power state"; "Vehicle is powered on" (SAIC code 8,
+  reason 1) gets its own message, and commands sent while the last status
+  says the car is on show a cancellable warning first
+- SAIC provider: read timeout raised from the library default of 5 s to 15 s
+  (the charging data timed out right after waking the car)
 
 * Sat Dec 05 2026 Wattfish 0.3.3-1
 - Optional API log (Settings -> Log, `wattfish-cli log on|off|clear|status`):

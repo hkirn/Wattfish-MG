@@ -185,6 +185,12 @@ Page {
             // ---- status ----------------------------------------------------------
             SectionHeader { text: qsTr("Status") }
 
+            DetailItem {
+                label: qsTr("Power state")
+                visible: F.known(page.s.powered_on)
+                value: page.boolText(page.s.powered_on, qsTr("switched on"), qsTr("switched off"))
+            }
+
             DetailItem { label: qsTr("Doors"); value: page.openText(page.s.doors_open) }
             DetailItem { label: qsTr("Windows"); value: page.openText(page.s.windows_open) }
             DetailItem {

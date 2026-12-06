@@ -25,6 +25,13 @@ class RequestRejectedError(ProviderError):
     code = "rejected"
 
 
+class VehicleOnError(RequestRejectedError):
+    """The vehicle is switched on (ready / key inside) and refuses remote
+    commands such as locking or climate until it is switched off."""
+
+    code = "vehicle_on"
+
+
 class RateLimitedError(RequestRejectedError):
     """Too many remote commands in a row; the vehicle has to be used once
     (start with the key, switch off, lock) before it accepts them again."""

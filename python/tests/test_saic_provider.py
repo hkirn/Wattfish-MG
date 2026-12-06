@@ -46,7 +46,8 @@ def provider():
     api.is_logged_in = True
     for name in ("login", "vehicle_list", "start_ac", "stop_ac", "control_climate",
                  "control_heated_seat", "lock_vehicle", "close"):
-        setattr(api, name, mock.AsyncMock())
+        # replies without a vehicle status unless a test sets one
+        setattr(api, name, mock.AsyncMock(return_value=SimpleNamespace(basicVehicleStatus=None)))
     api.vehicle_list.return_value = SimpleNamespace(vinList=[
         SimpleNamespace(vin="VIN1", name=None, modelName="MG4", brandName="MG", series="EH32 S",
                         vehicleModelConfiguration=[]),
@@ -163,3 +164,46 @@ def test_error_mapping_rate_limit(provider, return_code, message, expected):
         asyncio.run(provider.lock("VIN1"))
     assert exc.value.code == expected
     assert str(exc.value) == message                     # server text kept for the UI
+
+
+def test_command_returns_status_from_reply(provider):
+    from saic_ismart_client_ng.api.vehicle.schema import VehicleControlResp
+
+    provider._api.lock_vehicle.return_value = VehicleControlResp(
+        basicVehicleStatus=BasicVehicleStatus(lockStatus=1, powerMode=0, remoteClimateStatus=0),
+        failureType=0, rvcReqSts="Ag==",
+    )
+    status = asyncio.run(provider.lock("VIN1"))
+    assert status.locked is True and status.powered_on is False and status.climate_on is False
+    assert status.timestamp is not None
+
+
+def test_reply_without_status_returns_none(provider):
+    assert asyncio.run(provider.lock("VIN1")) is None
+
+
+@pytest.mark.parametrize(("power_mode", "expected"), [(0, False), (2, True), (None, None)])
+def test_power_mode(power_mode, expected):
+    assert saic.status_from_basic(BasicVehicleStatus(powerMode=power_mode)).powered_on is expected
+
+
+def test_error_mapping_vehicle_on(provider):
+    provider._api.lock_vehicle.side_effect = SaicApiException(
+        "Vehicle is powered on. Please turn it off and try again.(1)", return_code=8)
+    with pytest.raises(Exception) as exc:
+        asyncio.run(provider.lock("VIN1"))
+    assert exc.value.code == "vehicle_on"
+
+
+
+@pytest.mark.parametrize("region", ["mg_eu", "maxus_eu"])
+def test_read_timeout_is_raised(region, monkeypatch):
+    captured = {}
+
+    class FakeSaicApi:
+        def __init__(self, configuration):
+            captured["config"] = configuration
+
+    monkeypatch.setattr(saic, "SaicApi", FakeSaicApi)
+    saic.SaicProvider({"username": "a@b.c", "password": "x", "region": region})
+    assert captured["config"].read_timeout == saic.READ_TIMEOUT == 15.0
