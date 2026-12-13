@@ -14,6 +14,7 @@ Requires:   libsailfishapp-launcher
 Requires:   pyotherside-qml-plugin-python3-qt5
 Requires:   python3-base
 # map on the position page
+Requires:   qt5-qtgraphicaleffects
 Requires:   qt5-qtdeclarative-import-positioning
 Requires:   qt5-qtdeclarative-import-location
 Requires:   qt5-plugin-geoservices-osm

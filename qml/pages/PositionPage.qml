@@ -1,4 +1,5 @@
 import QtQuick 2.6
+import QtGraphicalEffects 1.0
 import Sailfish.Silica 1.0
 import "Format.js" as F
 
@@ -91,21 +92,51 @@ Page {
 
             ErrorBanner { }
 
-            Loader {
-                id: mapLoader
-                width: parent.width
-                height: active && status !== Loader.Error
-                        ? Math.round(Math.min(page.width * 0.85, page.height * 0.5)) : 0
-                active: app.showMap && page.hasPosition && page.opened
-                source: "VehicleMap.qml"
-                onLoaded: {
-                    item.latitude = Qt.binding(function() { return page.s.latitude || 0 })
-                    item.longitude = Qt.binding(function() { return page.s.longitude || 0 })
-                    item.centerOnVehicle()
+            // The space is reserved as soon as there is something to show, so
+            // the content below does not move when the map is loaded.
+            Item {
+                id: mapArea
+                readonly property real cornerRadius: Theme.paddingLarge
+                // own property: "visible" is false while the page is hidden
+                readonly property bool reserved: app.showMap && page.hasPosition
+                                                 && mapLoader.status !== Loader.Error
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                height: reserved ? Math.round(Math.min(width * 0.85, page.height * 0.5)) : 0
+                visible: reserved
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: mapArea.cornerRadius
+                    color: Theme.rgba(Theme.highlightBackgroundColor, 0.15)
                 }
-                Connections {
-                    target: mapLoader.item
-                    onClicked: pageStack.push(Qt.resolvedUrl("MapPage.qml"))
+
+                Rectangle {
+                    id: mapMask
+                    anchors.fill: parent
+                    radius: mapArea.cornerRadius
+                    visible: false
+                }
+
+                Loader {
+                    id: mapLoader
+                    anchors.fill: parent
+                    active: app.showMap && page.hasPosition && page.opened
+                    source: "VehicleMap.qml"
+                    // Round corners: "clip" only cuts rectangles, and painted
+                    // corners would hide the wallpaper behind the page.
+                    layer.enabled: true
+                    layer.effect: OpacityMask { maskSource: mapMask }
+                    onLoaded: {
+                        item.attributionMargin = Theme.paddingMedium
+                        item.latitude = Qt.binding(function() { return page.s.latitude || 0 })
+                        item.longitude = Qt.binding(function() { return page.s.longitude || 0 })
+                        item.centerOnVehicle()
+                    }
+                    Connections {
+                        target: mapLoader.item
+                        onClicked: pageStack.push(Qt.resolvedUrl("MapPage.qml"))
+                    }
                 }
             }
 

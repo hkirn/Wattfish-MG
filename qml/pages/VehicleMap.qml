@@ -18,6 +18,7 @@ Item {
     property real latitude
     property real longitude
     property bool interactive: false    // pan and pinch by the user
+    property real attributionMargin: 0  // keeps the text clear of rounded corners
 
     // Tiles have 256 px and tiny labels on high-density displays: draw the map
     // smaller and scale it up.
@@ -161,7 +162,12 @@ Item {
     // required by the OpenStreetMap license, must stay visible
     Rectangle {
         id: attribution
-        anchors { right: parent.right; bottom: parent.bottom }
+        anchors {
+            right: parent.right
+            bottom: parent.bottom
+            margins: root.attributionMargin
+        }
+        radius: root.attributionMargin > 0 ? Theme.paddingSmall : 0
         width: attributionLabel.width + 2 * Theme.paddingSmall
         height: attributionLabel.height
         color: "#d0ffffff"

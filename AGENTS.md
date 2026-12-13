@@ -314,6 +314,8 @@ Python 3.11 compatibility of app code: keep it parseable with
   host and cache directory are fixed. The map is only created while the
   position page is open and `app.showMap` is set (privacy, explained in the
   settings); attached pages are created early, hence `PositionPage.opened`.
+  Its space is reserved beforehand (`mapArea`), so the page does not jump;
+  round corners via `OpacityMask` (the wallpaper shines through the page).
   The attribution must stay visible; no prefetching or offline tiles.
   Starts at zoom 18 (user's choice), the maximum of the plugin.
   **Confirmed on the user's phone:** map, position, map switch and handing over the

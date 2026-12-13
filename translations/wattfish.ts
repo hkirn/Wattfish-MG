@@ -276,97 +276,97 @@
 <context>
     <name>PositionPage</name>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="43"/>
+        <location filename="../qml/pages/PositionPage.qml" line="44"/>
         <source>today</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="54"/>
+        <location filename="../qml/pages/PositionPage.qml" line="55"/>
         <source>none, last known position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="55"/>
+        <location filename="../qml/pages/PositionPage.qml" line="56"/>
         <source>available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="56"/>
+        <location filename="../qml/pages/PositionPage.qml" line="57"/>
         <source>good, %1 satellites</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="57"/>
+        <location filename="../qml/pages/PositionPage.qml" line="58"/>
         <source>weak, %1 satellites</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="76"/>
+        <location filename="../qml/pages/PositionPage.qml" line="77"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="87"/>
+        <location filename="../qml/pages/PositionPage.qml" line="88"/>
         <source>Position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="116"/>
+        <location filename="../qml/pages/PositionPage.qml" line="147"/>
         <source>Vehicle position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="119"/>
+        <location filename="../qml/pages/PositionPage.qml" line="150"/>
         <source>Coordinates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="123"/>
+        <location filename="../qml/pages/PositionPage.qml" line="154"/>
         <source>Recorded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="126"/>
+        <location filename="../qml/pages/PositionPage.qml" line="157"/>
         <source>GPS reception</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="133"/>
+        <location filename="../qml/pages/PositionPage.qml" line="164"/>
         <source>Open in map app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="136"/>
+        <location filename="../qml/pages/PositionPage.qml" line="167"/>
         <source>No map app found.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="142"/>
+        <location filename="../qml/pages/PositionPage.qml" line="173"/>
         <source>Copy coordinates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="145"/>
+        <location filename="../qml/pages/PositionPage.qml" line="176"/>
         <source>Coordinates copied.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="160"/>
+        <location filename="../qml/pages/PositionPage.qml" line="191"/>
         <source>The map is not available on this device.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="161"/>
+        <location filename="../qml/pages/PositionPage.qml" line="192"/>
         <source>The map is switched off in the settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="168"/>
+        <location filename="../qml/pages/PositionPage.qml" line="199"/>
         <source>No position known</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="169"/>
+        <location filename="../qml/pages/PositionPage.qml" line="200"/>
         <source>Pull down and choose Refresh. This wakes up the vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -598,7 +598,7 @@
 <context>
     <name>VehicleMap</name>
     <message>
-        <location filename="../qml/pages/VehicleMap.qml" line="122"/>
+        <location filename="../qml/pages/VehicleMap.qml" line="123"/>
         <source>No internet connection – the map cannot be loaded.</source>
         <translation type="unfinished"></translation>
     </message>
