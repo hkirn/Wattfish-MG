@@ -22,7 +22,7 @@ import sys
 import time
 
 from wattfish import apilog, providers
-from wattfish.config import AppConfig, ConfigStore, migrate_legacy_config
+from wattfish.config import AppConfig, ConfigStore
 from wattfish.core.commands import command_from_dict
 from wattfish.core.errors import ConfigurationError, ProviderError
 from wattfish.core.schedule import ScheduleStore
@@ -237,7 +237,6 @@ def main(argv: list[str] | None = None) -> int:
     p_pin = sub.add_parser("pin", help="manage the security code for unlock/tailgate")
     p_pin.add_argument("action", choices=["set", "change", "clear"])
     sub.add_parser("schedules", help="list stored timers")
-    sub.add_parser("migrate", help="take over the configuration of MG4App (<= 0.2.0)")
     p_run = sub.add_parser("run-schedule", help="execute a stored timer")
     p_run.add_argument("schedule_id")
     args = parser.parse_args(argv)
@@ -265,10 +264,6 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "pin":
             return _pin_command(_pins(store), args.action)
-        if args.cmd == "migrate":
-            copied = migrate_legacy_config(store.directory)
-            print("migrated: " + (", ".join(copied) if copied else "nothing to do"))
-            return 0
         if args.cmd == "schedules":
             items = ScheduleStore(store.schedules_path).load()
             print(json.dumps([s.to_dict() for s in items], indent=2))

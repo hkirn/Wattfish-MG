@@ -50,7 +50,6 @@ pixelated).*
 - [Testing](#testing)
 - [Translations and icon](#translations-and-icon)
 - [Third-party library and Python 3.11](#third-party-library-and-python-311)
-- [Upgrading from MG4App](#upgrading-from-mg4app)
 - [Roadmap](#roadmap)
 - [Licenses](#licenses)
 - [Author](#author)
@@ -121,8 +120,7 @@ The script asks for the IP address, then
 
 1. copies the RPM to the phone via `scp`,
 2. installs it with `devel-su pkcon install-local`,
-3. runs `wattfish-cli migrate` (takes over data of the former MG4App, see below),
-4. removes the RPM from the phone again – also if the installation failed.
+3. removes the RPM from the phone again – also if the installation failed.
 
 You enter the developer mode password twice: once for SSH (one shared
 connection is used for all steps) and once for `devel-su`.
@@ -242,7 +240,6 @@ It is meant for testing, scripting and (later) timers.
 | `wattfish-cli log on\|off\|clear\|status` | switch the [API log](#api-log) on/off, delete it, show path and size |
 | `wattfish-cli schedules` | list stored timers |
 | `wattfish-cli run-schedule <id>` | execute a stored timer |
-| `wattfish-cli migrate` | copy data from the former MG4App configuration |
 
 Regions: `mg_eu`, `mg_au`, `mg_tr`, `mg_br`, `maxus_eu`.
 
@@ -512,15 +509,6 @@ Then compare the dependencies in `tools/vendor.sh` with the library's
 
 The other dependencies are pure-Python wheels unpacked into `python/vendor/`
 by `tools/vendor.sh` (pinned versions, licenses kept).
-
-## Upgrading from MG4App
-
-Up to version 0.2.0 the app was called *MG4App*. The `wattfish` package
-replaces the old `mg4app` package automatically (`Obsoletes`). Login data,
-security code and timers moved from `~/.config/org.mg4app/mg4app/` to
-`~/.config/org.wattfish/wattfish/`; `wattfish-cli migrate` copies them once
-(`deploy.sh` does this automatically). Existing files are never overwritten
-and the old directory is left untouched, so it can be deleted afterwards.
 
 ## Roadmap
 

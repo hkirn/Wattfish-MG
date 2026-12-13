@@ -111,22 +111,6 @@ def test_cli_exec_and_schedule(tmp_path, monkeypatch, capsys):
     assert done.last_result == "ok" and done.enabled is False  # one-shot
 
 
-def test_migrate_legacy_config(tmp_path, monkeypatch):
-    """Files of MG4App are copied once and never overwrite newer ones."""
-    from wattfish.config import migrate_legacy_config
-
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    legacy = tmp_path / "org.mg4app" / "mg4app"
-    legacy.mkdir(parents=True)
-    (legacy / "config.json").write_text('{"provider": "demo"}')
-    (legacy / "security.json").write_text("{}")
-    target = tmp_path / "org.wattfish" / "wattfish"
-    assert migrate_legacy_config(target) == ["config.json", "security.json"]
-    assert (target / "config.json").read_text() == '{"provider": "demo"}'
-    assert migrate_legacy_config(target) == []          # never overwrites
-    assert (legacy / "config.json").exists()            # old data untouched
-
-
 def test_cli_unconfigured(tmp_path, monkeypatch):
     """Without login data the CLI ends with an error."""
     monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))

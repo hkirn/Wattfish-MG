@@ -52,7 +52,6 @@ damit später weitere Marken oder APIs ergänzt werden können.
 - [Testen](#testen)
 - [Übersetzungen und Icon](#übersetzungen-und-icon)
 - [Drittanbieter-Library und Python 3.11](#drittanbieter-library-und-python-311)
-- [Umstieg von MG4App](#umstieg-von-mg4app)
 - [Ausblick](#ausblick)
 - [Lizenzen](#lizenzen)
 - [Autor](#autor)
@@ -127,9 +126,7 @@ Das Skript fragt nach der IP-Adresse und
 
 1. kopiert das RPM per `scp` auf das Telefon,
 2. installiert es mit `devel-su pkcon install-local`,
-3. ruft `wattfish-cli migrate` auf (übernimmt die Daten der früheren MG4App,
-   siehe unten),
-4. löscht das RPM danach wieder vom Telefon – auch wenn die Installation
+3. löscht das RPM danach wieder vom Telefon – auch wenn die Installation
    fehlgeschlagen ist.
 
 Das Entwicklermodus-Passwort gibst du zweimal ein: einmal für SSH (alle
@@ -257,7 +254,6 @@ die App. Es ist zum Testen, für Skripte und (später) für Timer gedacht.
 | `wattfish-cli log on\|off\|clear\|status` | [API-Protokoll](#api-protokoll) ein-/ausschalten, löschen, Pfad und Größe anzeigen |
 | `wattfish-cli schedules` | gespeicherte Timer auflisten |
 | `wattfish-cli run-schedule <id>` | einen gespeicherten Timer ausführen |
-| `wattfish-cli migrate` | Daten aus der Konfiguration der früheren MG4App übernehmen |
 
 Regionen: `mg_eu`, `mg_au`, `mg_tr`, `mg_br`, `maxus_eu`.
 
@@ -539,16 +535,6 @@ Library abgleichen, `./tools/vendor.sh` ausführen und die Tests laufen lassen.
 
 Die übrigen Abhängigkeiten sind reine Python-Wheels, die `tools/vendor.sh`
 nach `python/vendor/` entpackt (feste Versionen, Lizenzen werden übernommen).
-
-## Umstieg von MG4App
-
-Bis Version 0.2.0 hieß die App *MG4App*. Das Paket `wattfish` ersetzt das alte
-Paket `mg4app` automatisch (`Obsoletes`). Zugangsdaten, Sicherheitscode und
-Timer liegen jetzt nicht mehr in `~/.config/org.mg4app/mg4app/`, sondern in
-`~/.config/org.wattfish/wattfish/`; `wattfish-cli migrate` kopiert sie einmalig
-(`deploy.sh` erledigt das automatisch). Vorhandene Dateien werden nie
-überschrieben, und der alte Ordner bleibt unverändert, sodass er danach
-gelöscht werden kann.
 
 ## Ausblick
 

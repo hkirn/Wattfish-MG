@@ -66,8 +66,4 @@ echo "Installing (devel-su password) ..."
 # shellcheck disable=SC2086
 ssh -t $SSH_OPTS "$TARGET" "devel-su pkcon -y install-local '$REMOTE_RPM'"
 
-# take over login data / security code of the former MG4App (no-op otherwise)
-# shellcheck disable=SC2086
-ssh $SSH_OPTS "$TARGET" "wattfish-cli migrate" || true
-
 echo "Wattfish installed."
