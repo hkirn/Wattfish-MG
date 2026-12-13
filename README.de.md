@@ -226,7 +226,7 @@ an; klappt das nicht (geändertes Passwort), kehrt sie zur Anmeldeseite zurück.
 Ein optionaler Zahlencode (4–8 Ziffern) schützt die Befehle, die das Fahrzeug
 öffnen: **Entriegeln** und **Heckklappe öffnen**.
 
-- Festlegen, ändern oder entfernen unter *Einstellungen → Sicherheit*. Ändern
+- Festlegen, ändern oder entfernen unter *Einstellungen → Sicherheitscode*. Ändern
   und Entfernen erfordern den aktuellen Code.
 - Ist er gesetzt, fragen diese Befehle den Code über ein Ziffernfeld ab statt
   der Rückgängig-Leiste.

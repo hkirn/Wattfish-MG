@@ -1,6 +1,6 @@
 # Wattfish – Kurzanleitung
 
-*Version 0.4.0 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
+*Version 0.5.0 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
 
 > Wattfish ist eine inoffizielle App und steht in keiner Verbindung zu SAIC
 > Motor, MG oder Jolla. Sie nutzt eine inoffizielle Schnittstelle, die sich
@@ -22,13 +22,13 @@ Passende Datei aus dem Release herunterladen – für aktuelle Telefone
 per USB meist `192.168.2.15`):
 
 ```
-scp wattfish-0.4.0-1.aarch64.rpm defaultuser@192.168.2.15:
+scp wattfish-0.5.0-1.aarch64.rpm defaultuser@192.168.2.15:
 ssh defaultuser@192.168.2.15
-devel-su pkcon -y install-local wattfish-0.4.0-1.aarch64.rpm
+devel-su pkcon -y install-local wattfish-0.5.0-1.aarch64.rpm
 ```
 
-Das Telefon braucht dabei Internet: Die Pakete für die Karte werden von Jolla
-nachgeladen.
+Das Telefon braucht dabei Internet: Die Pakete für Karte und Darstellung
+werden von Jolla nachgeladen.
 
 Wer den Quellcode hat, kann stattdessen `./deploy.sh` verwenden.
 Ein Update wird genauso installiert; Anmeldung und Sicherheitscode bleiben
@@ -49,18 +49,23 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert.
 
 - Oben Ladestand und Reichweite, beim Laden auch die Ladeleistung.
 - *Zugang*: Verriegeln, Entriegeln, Heckklappe öffnen.
-- Darunter der Status: Betriebszustand (ein/aus), Türen, Fenster,
-  Temperaturen, Kilometerstand u. a.
+- *Alles geschlossen* steht da, wenn Türen, Fenster, Heckklappe und Motorhaube
+  zu sind; Offenes erscheint farbig. Antippen zeigt die Einzelheiten.
+- Die Kacheln zeigen Temperaturen, Klimaanlage, Betriebszustand (ein/aus),
+  Kilometerstand und 12-V-Batterie. Was das Auto nicht gemeldet hat, fehlt;
+  nach dem Aktualisieren sind es meist mehr Werte.
 - **Nach unten ziehen → *Aktualisieren*** holt die aktuellen Werte vom Auto.
   Ohne Aktualisieren zeigt die App die letzten Werte vom Server. Kommt die App
   aus dem Hintergrund zurück, übernimmt sie neuere Werte vom Server von selbst.
 
 **Klima & Heizung** – auf der Fahrzeugseite **nach links wischen**
 
-- Temperatur und Gebläsestufe wählen, dann *Starten*; *Stoppen* schaltet aus.
+- Temperatur und Gebläsestufe wählen, dann *Starten*. Läuft die Klimaanlage,
+  stehen dort *Übernehmen* (für neue Werte) und *Stoppen*.
 - *Enteisen* startet die Frontscheiben-Enteisung.
 - Sitzheizung (Stufen), Lenkrad- und Heckscheibenheizung (aus/an) über die
-  Auswahllisten. Die Sitzheizung erscheint nach dem ersten Aktualisieren.
+  Auswahllisten; was läuft, erscheint orange. Die Sitzheizung erscheint nach
+  dem ersten Aktualisieren.
 
 **Position** – auf der Klimaseite nochmals **nach links wischen** oder über das
 Menü der Fahrzeugseite
@@ -77,8 +82,8 @@ Menü der Fahrzeugseite
   Autos. Abschalten unter **Einstellungen → Karte und Datenschutz**; dann zeigt
   die App nur Koordinaten und Alter.
 
-**Cover** (App im Hintergrund): Ladestand, Reichweite und Zustand; die
-Cover-Aktion aktualisiert.
+**Cover** (App im Hintergrund): Ladestand mit Balken, Reichweite und Zustand;
+die Cover-Aktion aktualisiert.
 
 **Gut zu wissen**
 
@@ -100,7 +105,7 @@ Cover-Aktion aktualisiert.
 
 ## 5. Sicherheitscode (optional)
 
-Unter **Einstellungen → Sicherheit** lässt sich ein Zahlencode (4–8 Ziffern)
+Unter **Einstellungen → Sicherheitscode** lässt sich ein Zahlencode (4–8 Ziffern)
 festlegen. Dann fragen *Entriegeln* und *Heckklappe öffnen* diesen Code ab.
 Nach drei Fehlversuchen wird die Eingabe kurz gesperrt (30 Sekunden,
 danach länger). Ändern und Entfernen erfordern den aktuellen Code.

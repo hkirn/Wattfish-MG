@@ -1,3 +1,18 @@
+* Sun Dec 13 2026 Wattfish 0.5.0-1
+- Refreshed look: the content of the main pages is grouped on rounded cards
+- Vehicle page: charge and range side by side, "Lock" and "Unlock" in one row,
+  one line tells whether everything is closed (open parts in colour, tap for
+  the details), tiles for the other values; values the car has not reported
+  are left out
+- Climate page: large temperature, only the suitable buttons are shown (Start
+  while off, Apply and Stop while on), running heaters in a warm colour
+- Position page: the map has margins and round corners, its space is reserved
+  so that the page no longer jumps while the map is loading
+- Cover: bar for the state of charge
+- The map identifies the app to OpenStreetMap with the project address
+- "wattfish-cli migrate" (data of MG4App 0.2.0 and older) removed
+- New dependency from the Jolla repositories: qt5-qtgraphicaleffects
+
 * Sun Dec 13 2026 Wattfish 0.4.0-1
 - New page "Position" (swipe left on the climate page, or pull-down menu):
   last known GPS position with its age, time and GPS reception on an

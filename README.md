@@ -214,7 +214,7 @@ If the login expires, the app logs in again automatically; if that fails
 An optional numeric code (4–8 digits) protects the commands that open the
 vehicle: **unlock** and **open tailgate**.
 
-- Set, change or remove it under *Settings → Security*. Changing and removing
+- Set, change or remove it under *Settings → Security code*. Changing and removing
   require the current code.
 - When set, those commands ask for the code on a keypad instead of the remorse
   timer.
