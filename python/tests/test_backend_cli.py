@@ -12,12 +12,28 @@ from wattfish.core.schedule import Schedule, ScheduleStore
 
 class Events:
     def __init__(self):
+        """Start with an empty event queue."""
         self.q = queue.Queue()
 
     def __call__(self, event, *args):
+        """Record an event; used as ``sender`` of the backend.
+
+        Args:
+            event: Event name.
+            args: Payload of the event.
+        """
         self.q.put((event, args))
 
     def wait_for(self, name, timeout=5):
+        """Skip events until ``name`` arrives; an error event fails the test.
+
+        Args:
+            name: Name of the expected event.
+            timeout: Seconds to wait for each event.
+
+        Returns:
+            Payload of the event.
+        """
         seen = []
         while True:
             event, args = self.q.get(timeout=timeout)
@@ -30,6 +46,7 @@ class Events:
 
 @pytest.fixture
 def backend(tmp_path):
+    """Backend with empty configuration and its events, without delays."""
     events = Events()
     b = Backend(store=ConfigStore(tmp_path), sender=events)
     b.post_command_delay = 0
@@ -38,6 +55,7 @@ def backend(tmp_path):
 
 
 def test_login_status_and_command(backend):
+    """Login reports vehicle and status, a command changes the status."""
     b, events = backend
     assert b.startup()["configured"] is False
     b.login("demo", {"username": "me", "password": "pw"})
@@ -55,6 +73,7 @@ def test_login_status_and_command(backend):
 
 
 def test_login_failure_reports_auth_error(backend):
+    """A wrong password reports ``auth`` and stores nothing."""
     b, events = backend
     b.login("demo", {"username": "me", "password": "wrong"})
     while True:
@@ -66,6 +85,7 @@ def test_login_failure_reports_auth_error(backend):
 
 
 def test_logout_clears_config(backend):
+    """Logout deletes the login data."""
     b, events = backend
     b.login("demo", {"username": "me"})
     events.wait_for("status")
@@ -75,6 +95,7 @@ def test_logout_clears_config(backend):
 
 
 def test_cli_exec_and_schedule(tmp_path, monkeypatch, capsys):
+    """The CLI runs commands and timers; a one-shot timer is disabled after it."""
     monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     store = ConfigStore(tmp_path)
     store.save(AppConfig(provider="demo", settings={"username": "me"}, vehicle_id="V"))
@@ -91,6 +112,7 @@ def test_cli_exec_and_schedule(tmp_path, monkeypatch, capsys):
 
 
 def test_migrate_legacy_config(tmp_path, monkeypatch):
+    """Files of MG4App are copied once and never overwrite newer ones."""
     from wattfish.config import migrate_legacy_config
 
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -106,11 +128,13 @@ def test_migrate_legacy_config(tmp_path, monkeypatch):
 
 
 def test_cli_unconfigured(tmp_path, monkeypatch):
+    """Without login data the CLI ends with an error."""
     monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     assert cli.main(["status"]) == 1
 
 
 def test_cli_login_saves_config(tmp_path, monkeypatch, capsys):
+    """The CLI login stores login data and the only vehicle."""
     monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     monkeypatch.setattr("getpass.getpass", lambda prompt="": "pw")
     assert cli.main(["login", "--provider", "demo", "--username", "me"]) == 0
@@ -120,6 +144,15 @@ def test_cli_login_saves_config(tmp_path, monkeypatch, capsys):
 
 
 def _error(events, timeout=5):
+    """Skip events until an error arrives; a successful command fails the test.
+
+    Args:
+        events: Recorded events of the backend.
+        timeout: Seconds to wait for each event.
+
+    Returns:
+        Payload of the error event.
+    """
     while True:
         event, args = events.q.get(timeout=timeout)
         if event == "error":
@@ -129,6 +162,7 @@ def _error(events, timeout=5):
 
 
 def test_security_code_protects_unlock(backend):
+    """Unlock and tailgate need the code, locking does not."""
     b, events = backend
     b.login("demo", {"username": "me"})
     events.wait_for("status")
@@ -150,6 +184,7 @@ def test_security_code_protects_unlock(backend):
 
 
 def test_schedule_rejects_unlock():
+    """Commands that open the vehicle are not allowed in timers."""
     from wattfish.core.commands import UnlockCommand
 
     with pytest.raises(ValueError):
@@ -157,6 +192,7 @@ def test_schedule_rejects_unlock():
 
 
 def test_cli_exec_needs_pin(tmp_path, monkeypatch):
+    """The CLI checks the security code as well."""
     from wattfish.security import PinStore
 
     monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
@@ -168,7 +204,17 @@ def test_cli_exec_needs_pin(tmp_path, monkeypatch):
 
 
 def _status_events(events, until="commandDone", extra=1, timeout=5):
-    """Collect status events up to `until` plus `extra` further status events."""
+    """Collect status events up to `until` plus `extra` further status events.
+
+    Args:
+        events: Recorded events of the backend.
+        until: Event after which further status events are counted.
+        extra: Number of status events to wait for after it.
+        timeout: Seconds to wait for each event.
+
+    Returns:
+        Payloads of all status events.
+    """
     seen, after = [], 0
     reached = False
     while True:
@@ -186,6 +232,7 @@ def _status_events(events, until="commandDone", extra=1, timeout=5):
 
 
 def test_command_triggers_live_status(backend):
+    """After a command the UI gets a live status with the new state."""
     b, events = backend
     b.login("demo", {"username": "me"})
     events.wait_for("status")
@@ -195,6 +242,7 @@ def test_command_triggers_live_status(backend):
 
 
 def test_partial_status_keeps_known_values(backend):
+    """Values missing in the cached status are not cleared."""
     from wattfish.core.models import VehicleStatus
 
     b, events = backend
@@ -205,6 +253,7 @@ def test_partial_status_keeps_known_values(backend):
     provider = b.provider
 
     async def cached_only(vehicle_id, *, fresh):  # server cache lacks some values
+        """Stand-in for a reduced cached status."""
         return VehicleStatus(soc=50.0, locked=False, timestamp=1)
 
     provider.get_status = cached_only
@@ -216,6 +265,7 @@ def test_partial_status_keeps_known_values(backend):
 
 
 def test_failed_live_status_after_command_falls_back(backend):
+    """If the live read fails, the cached status is used without an error."""
     from wattfish.core.errors import VehicleUnreachableError
 
     b, events = backend
@@ -225,6 +275,7 @@ def test_failed_live_status_after_command_falls_back(backend):
     original = provider.get_status
 
     async def flaky(vehicle_id, *, fresh):
+        """Stand-in whose live read always fails."""
         if fresh:
             raise VehicleUnreachableError("asleep")
         return await original(vehicle_id, fresh=False)
@@ -233,6 +284,7 @@ def test_failed_live_status_after_command_falls_back(backend):
     original_lock = provider.lock
 
     async def lock_without_reply_status(vehicle_id):     # forces the status read
+        """Lock without returning a status."""
         await original_lock(vehicle_id)
         return None
 
@@ -243,7 +295,16 @@ def test_failed_live_status_after_command_falls_back(backend):
 
 
 def _collect(events, *, until_status=True, timeout=5):
-    """Events until the next status event (or until the queue stays empty)."""
+    """Events until the next status event (or until the queue stays empty).
+
+    Args:
+        events: Recorded events of the backend.
+        until_status: False = only stop when no more events arrive.
+        timeout: Seconds without event after which the queue counts as empty.
+
+    Returns:
+        List of (event, payload).
+    """
     seen = []
     while True:
         try:
@@ -256,7 +317,15 @@ def _collect(events, *, until_status=True, timeout=5):
 
 
 def _until_result(events, timeout=5):
-    """Events until the command's outcome (commandDone or error)."""
+    """Events until the command's outcome (commandDone or error).
+
+    Args:
+        events: Recorded events of the backend.
+        timeout: Seconds to wait for each event.
+
+    Returns:
+        List of (event, payload) incl. the outcome.
+    """
     seen = []
     while True:
         event, args = events.q.get(timeout=timeout)
@@ -266,9 +335,16 @@ def _until_result(events, timeout=5):
 
 
 def _failing_lock(provider, *, executed):
+    """Make the lock command of the demo vehicle fail.
+
+    Args:
+        provider: Demo provider, changed in place.
+        executed: Whether the car locks in spite of the error.
+    """
     from wattfish.core.errors import ProviderError
 
     async def lock(vehicle_id):
+        """Stand-in that reports an error, with or without locking."""
         if executed:
             provider.status.locked = True               # the car did lock ...
         raise ProviderError("API call POST /vehicle/control failed unexpectedly")
@@ -292,6 +368,7 @@ def test_failed_command_confirmed_by_status_counts_as_success(backend):
 
 
 def test_failed_command_not_executed_reports_error(backend):
+    """The error is reported after the status did not confirm the command."""
     b, events = backend
     b.login("demo", {"username": "me"})
     events.wait_for("status")
@@ -314,9 +391,11 @@ def test_failed_command_without_new_status_reports_error(backend):
     provider.status.locked = True                         # already locked before
 
     async def lock(vehicle_id):
+        """Stand-in that times out."""
         raise VehicleUnreachableError("timeout")
 
     async def no_status(vehicle_id, *, fresh):
+        """Stand-in for a car that cannot be read."""
         raise VehicleUnreachableError("asleep")
 
     provider.lock = lock
@@ -328,6 +407,12 @@ def test_failed_command_without_new_status_reports_error(backend):
 
 @pytest.mark.parametrize("case", ["wrong_pin", "not_supported", "auth"])
 def test_unsent_command_does_not_read_status(backend, case):
+    """Commands that were never sent only report their error.
+
+    Args:
+        backend: Fixture.
+        case: Reason why the command is not sent.
+    """
     from wattfish.core.errors import AuthError, NotSupportedError
 
     b, events = backend
@@ -341,6 +426,7 @@ def test_unsent_command_does_not_read_status(backend, case):
         exc = NotSupportedError("defrost") if case == "not_supported" else AuthError("expired")
 
         async def fail(vehicle_id):
+            """Stand-in that raises the error of the case."""
             raise exc
 
         provider.defrost = fail
@@ -353,6 +439,7 @@ def test_unsent_command_does_not_read_status(backend, case):
 
 
 def test_vehicle_meta_resent_when_features_change(backend):
+    """The vehicle event is repeated only if a status changed the features."""
     b, events = backend
     b.login("demo", {"username": "me"})
     meta = events.wait_for("vehicle")[0]
@@ -362,10 +449,12 @@ def test_vehicle_meta_resent_when_features_change(backend):
     learned = {"value": False}
 
     async def get_status(vehicle_id, *, fresh):    # status reveals a new feature
+        """Stand-in whose status reveals a new feature."""
         learned["value"] = True
         return provider.status
 
     def capabilities(vehicle_id):
+        """Stand-in that offers seat heating only after the status was read."""
         features = set(original(vehicle_id))
         return features if learned["value"] else features - {
             next(f for f in features if f.value == "seat_heating_front")}
@@ -393,6 +482,7 @@ def test_confirming_reply_status_skips_status_read(backend):
     original = provider.get_status
 
     async def counting(vehicle_id, *, fresh):
+        """Record the request and pass it on."""
         calls.append(fresh)
         return await original(vehicle_id, fresh=fresh)
 
@@ -416,10 +506,12 @@ def test_unclear_reply_status_reads_status(backend):
     original = provider.get_status
 
     async def lock_with_stale_reply(vehicle_id):
+        """Lock, but reply with the old state."""
         provider.status.locked = True
         return VehicleStatus(locked=False)                   # reply not (yet) updated
 
     async def counting(vehicle_id, *, fresh):
+        """Record the request and pass it on."""
         calls.append(fresh)
         return await original(vehicle_id, fresh=fresh)
 
@@ -430,3 +522,174 @@ def test_unclear_reply_status_reads_status(backend):
     events.wait_for("commandDone")
     status, fresh = events.wait_for("status")
     assert calls == [True] and status["locked"] is True
+
+
+# ---- sync(): app back in the foreground --------------------------------------
+def _sync(b):
+    """Run a sync on the background loop and wait for it.
+
+    Args:
+        b: Backend to sync.
+    """
+    import asyncio
+
+    asyncio.run_coroutine_threadsafe(b._sync(), b.loop).result(timeout=5)
+
+
+def _drain(events):
+    """Take all events recorded so far.
+
+    Args:
+        events: Recorded events of the backend.
+
+    Returns:
+        List of (event, payload).
+    """
+    seen = []
+    while not events.q.empty():
+        seen.append(events.q.get())
+    return seen
+
+
+@pytest.fixture
+def synced(backend):
+    """Logged in, live status with data time 1000, scripted cached status."""
+    from wattfish.core.models import VehicleStatus
+
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    _collect(events)
+    while b._active:
+        pass
+    live = VehicleStatus(soc=60.0, locked=True, climate_on=True, charging=True,
+                         charging_power_kw=4.6, interior_temp=20.0, odometer_km=100.0,
+                         seat_heating={"front_left": 2}, timestamp=1000)
+    b._status = None
+    b._apply_status(live, fresh=True)
+    b.sync_min_interval = 0
+    _drain(events)
+    calls = []
+
+    def script(result):
+        """Define the outcome of the next status reads.
+
+        Args:
+            result: Status to return or exception to raise.
+        """
+        async def get_status(vehicle_id, *, fresh):
+            """Record the request and return or raise the scripted result."""
+            calls.append(fresh)
+            if isinstance(result, Exception):
+                raise result
+            return result
+        b.provider.get_status = get_status
+
+    return b, events, script, calls
+
+
+def test_sync_takes_newer_cached_status_and_drops_outdated_values(synced):
+    """Much newer cached data replaces everything except the odometer."""
+    from wattfish.core.models import VehicleStatus
+
+    b, events, script, calls = synced
+    script(VehicleStatus(soc=80.0, locked=False, climate_on=False, timestamp=9000))
+    _sync(b)
+    sent = _drain(events)
+    assert calls == [False]                                  # never wakes the car
+    assert "busy" not in [e for e, _ in sent]
+    status, fresh = next(a for e, a in sent if e == "status")
+    assert fresh is False and status["timestamp"] == 9000
+    assert status["soc"] == 80.0 and status["locked"] is False
+    assert status["charging"] is None and status["charging_power_kw"] is None
+    assert status["interior_temp"] is None and status["seat_heating"] == {}
+    assert status["odometer_km"] == 100.0
+
+
+def test_sync_keeps_live_values_while_they_are_recent(synced):
+    """Live values survive up to 10 minutes, counted from the live status."""
+    from wattfish.core.models import VehicleStatus
+
+    b, _, script, _ = synced
+    script(VehicleStatus(soc=61.0, timestamp=1600))
+    _sync(b)
+    assert b._status.soc == 61.0 and b._status.interior_temp == 20.0
+    script(VehicleStatus(soc=62.0, timestamp=1601))          # measured from the live status
+    _sync(b)
+    assert b._status.soc == 62.0 and b._status.interior_temp is None
+
+
+@pytest.mark.parametrize("timestamp", [900, 1000, None])
+def test_sync_ignores_lagging_cached_status(synced, timestamp):
+    """Cached data that is not newer changes nothing.
+
+    Args:
+        synced: Fixture.
+        timestamp: Data time of the cached status (the known one has 1000).
+    """
+    from wattfish.core.models import VehicleStatus
+
+    b, events, script, calls = synced
+    script(VehicleStatus(climate_on=False, timestamp=timestamp))
+    _sync(b)
+    assert calls == [False] and _drain(events) == []
+    assert b._status.climate_on is True
+
+
+@pytest.mark.parametrize("code", ["unreachable", "auth", "internal"])
+def test_sync_errors_are_silent(synced, code):
+    """A failed sync sends no event and does not block the next one.
+
+    Args:
+        synced: Fixture.
+        code: Kind of error the status read raises.
+    """
+    from wattfish.core.errors import AuthError, VehicleUnreachableError
+
+    b, events, script, calls = synced
+    script({"unreachable": VehicleUnreachableError("offline"), "auth": AuthError("x"),
+            "internal": ValueError("x")}[code])
+    _sync(b)
+    assert calls == [False] and _drain(events) == []
+    _sync(b)                                                 # not blocked afterwards
+    assert len(calls) == 2
+
+
+def test_sync_skipped_when_recent_busy_or_logged_out(synced):
+    """No request shortly after a read, during an operation or when logged out."""
+    from wattfish.core.models import VehicleStatus
+
+    b, _, script, calls = synced
+    script(VehicleStatus(timestamp=9000))
+    b.sync_min_interval = 60
+    _sync(b)
+    b.sync_min_interval = 0
+    b._active = 1
+    _sync(b)
+    b._active = 0
+    b.config = AppConfig()
+    _sync(b)
+    assert calls == []
+
+
+def test_sync_result_after_logout_is_dropped(synced):
+    """A result that arrives after the logout is ignored."""
+    from wattfish.core.models import VehicleStatus
+
+    b, events, _, _ = synced
+
+    async def logged_out_meanwhile(vehicle_id, *, fresh):
+        """Stand-in during which the user logs out."""
+        b.provider = None
+        return VehicleStatus(timestamp=9000)
+
+    b.provider.get_status = logged_out_meanwhile
+    _sync(b)
+    assert _drain(events) == []
+
+
+def test_sync_repeats_failed_app_start(synced):
+    """If the app start failed, sync announces the vehicle."""
+    b, events, _, _ = synced
+    b._meta = None
+    _sync(b)
+    assert [e for e, _ in _drain(events)][:2] == ["vehicle", "status"]

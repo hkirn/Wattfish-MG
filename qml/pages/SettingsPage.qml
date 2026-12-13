@@ -8,8 +8,17 @@ Page {
     // API log (see python/wattfish/apilog.py)
     property var apiLog: ({ enabled: false, path: "", size: 0 })
 
+    /**
+     * Show the state of the API log; callback of the backend calls.
+     * @param {Object} result  {enabled, path, size} from Backend.api_log_status()
+     */
     function updateApiLog(result) { apiLog = result }
 
+    /**
+     * Format a file size.
+     * @param {int} bytes  size in bytes
+     * @returns {string} translated text in bytes or KB
+     */
     function sizeText(bytes) {
         return bytes < 1024 ? qsTr("%1 bytes").arg(bytes)
                             : qsTr("%1 KB").arg(Math.round(bytes / 1024))

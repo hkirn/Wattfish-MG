@@ -73,7 +73,10 @@ Functions the vehicle does not support are hidden automatically.
 Commands go through the manufacturer's cloud and wake up the car, so they can
 take up to about 30 seconds. The app first shows the last values stored on the
 server (cheap, does not wake the car); pull down and choose *Refresh* to fetch
-live data. After a command the app shows the new state right away if the
+live data. When you bring the app back to the foreground, it takes over newer
+values from the server (at most once a minute, does not wake the car either);
+outdated values the server does not store, such as charging power and interior
+temperature, then disappear until the next *Refresh*. After a command the app shows the new state right away if the
 car's reply contains it; otherwise it reads the live status – also when the
 command reported an error, because the car may have executed it anyway (the server sometimes answers with an error 500 although the car
 switched). If the status then shows the requested state, the command counts as

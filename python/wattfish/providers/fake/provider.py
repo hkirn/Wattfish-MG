@@ -23,10 +23,19 @@ from wattfish.core.provider import SettingField, VehicleProvider
 
 
 class FakeProvider(VehicleProvider):
+    """Demo vehicle that keeps its state in memory and executes every command."""
+
     id = "demo"
     name = "Demo vehicle"
 
     def __init__(self, settings: dict[str, Any]) -> None:
+        """Create the demo vehicle in a locked, parked state.
+
+        ``WATTFISH_DEMO_DELAY`` sets the simulated response time in seconds (1.0).
+
+        Args:
+            settings: Values of the login form (``username``, ``password``).
+        """
         super().__init__(settings)
         self.delay = float(os.environ.get("WATTFISH_DEMO_DELAY", "1.0"))
         self.logged_in = False
@@ -56,46 +65,100 @@ class FakeProvider(VehicleProvider):
 
     @classmethod
     def settings_schema(cls) -> list[SettingField]:
+        """Return the login fields: user name and optional password."""
         return [
             SettingField("username", "User name"),
             SettingField("password", "Password", kind="password", required=False),
         ]
 
     async def _wait(self) -> None:
+        """Simulate the response time of a real car."""
         if self.delay:
             await asyncio.sleep(self.delay)
 
     async def login(self) -> None:
+        """Accept any login except the password "wrong".
+
+        Raises:
+            AuthError: The password is "wrong".
+        """
         await self._wait()
         if self.settings.get("password") == "wrong":
             raise AuthError("invalid credentials")
         self.logged_in = True
 
     def capabilities(self, vehicle_id: str) -> set[Feature]:
+        """Offer everything except timers stored in the vehicle.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+
+        Returns:
+            The supported features.
+        """
         return set(Feature) - {Feature.CLIMATE_SCHEDULE}
 
     def climate_limits(self, vehicle_id: str) -> ClimateLimits:
+        """Return the limits of an MG4.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+
+        Returns:
+            The value ranges for the climate controls.
+        """
         return ClimateLimits(temp_min=17, temp_max=31, temp_default=22)
 
     async def list_vehicles(self) -> list[VehicleInfo]:
+        """Return the single demo vehicle."""
         return [VehicleInfo(id="DEMO0000000000001", name="MG4 Electric", model="MG4", brand="MG")]
 
     async def get_status(self, vehicle_id: str, *, fresh: bool) -> VehicleStatus:
+        """Return the simulated state with the current time.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+            fresh: True simulates the delay of waking up the car.
+
+        Returns:
+            Copy of the simulated status.
+        """
         if fresh:
             await self._wait()
         self.status.timestamp = int(time.time())
         return VehicleStatus(**self.status.to_dict())
 
     async def _command(self, name: str, arg: Any = None) -> None:
+        """Record a command for the tests and simulate its duration.
+
+        Args:
+            name: Command name, stored in ``calls``.
+            arg: Value of the command, stored with the name.
+        """
         self.calls.append((name, arg))
         await self._wait()
 
     def _reply(self) -> VehicleStatus:
-        """Like SAIC, the reply of a command carries the vehicle status."""
+        """Like SAIC, the reply of a command carries the vehicle status.
+
+        Returns:
+            Copy of the simulated status with the current time.
+        """
         self.status.timestamp = int(time.time())
         return VehicleStatus(**self.status.to_dict())
 
     async def lock(self, vehicle_id: str) -> VehicleStatus | None:
+        """Lock the demo vehicle.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+
+        Returns:
+            Status after the command.
+
+        Raises:
+            RequestRejectedError: A door is open.
+        """
         if any(self.status.doors_open.values()):
             raise RequestRejectedError("door open")
         await self._command("lock")
@@ -103,36 +166,97 @@ class FakeProvider(VehicleProvider):
         return self._reply()
 
     async def unlock(self, vehicle_id: str) -> VehicleStatus | None:
+        """Unlock the demo vehicle.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+
+        Returns:
+            Status after the command.
+        """
         await self._command("unlock")
         self.status.locked = False
         return self._reply()
 
     async def open_tailgate(self, vehicle_id: str) -> VehicleStatus | None:
+        """Open the tailgate of the demo vehicle.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+
+        Returns:
+            Status after the command.
+        """
         await self._command("tailgate")
         self.status.tailgate_open = True
         return self._reply()
 
     async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> VehicleStatus | None:
+        """Switch the simulated climate control.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+            request: Only ``on`` changes the state; all values are recorded.
+
+        Returns:
+            Status after the command.
+        """
         await self._command("climate", request)
         self.status.climate_on = request.on
         return self._reply()
 
     async def defrost(self, vehicle_id: str) -> VehicleStatus | None:
+        """Start the simulated defrost (reported as climate on).
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+
+        Returns:
+            Status after the command.
+        """
         await self._command("defrost")
         self.status.climate_on = True
         return self._reply()
 
     async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> VehicleStatus | None:
+        """Set a simulated seat heating level.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+            seat: Seat to heat.
+            level: New level, 0 = off; not limited here.
+
+        Returns:
+            Status after the command.
+        """
         await self._command("seat_heating", (seat, level))
         self.status.seat_heating[seat.value] = level
         return self._reply()
 
     async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        """Switch the simulated steering wheel heating.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+            on: True = on, False = off.
+
+        Returns:
+            Status after the command.
+        """
         await self._command("steering_wheel_heating", on)
         self.status.steering_wheel_heating = on
         return self._reply()
 
     async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        """Switch the simulated rear window heating.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+            on: True = on, False = off.
+
+        Returns:
+            Status after the command.
+        """
         await self._command("rear_window_heating", on)
         self.status.rear_window_heating = on
         return self._reply()

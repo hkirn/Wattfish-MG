@@ -80,6 +80,12 @@ wattfish-cli ───────────────▶  (same core)      
 6. **Features drive the UI:** providers report `capabilities()` (set of
    `Feature`) and `climate_limits()`; QML hides what is not offered
    (`app.has("…")`).
+7. **Every function is documented in the code**, incl. its input data (user's
+   rule). Python: docstring with `Args:` (every parameter: meaning, unit,
+   allowed values), `Returns:` and `Raises:` where they apply; dataclasses
+   list their fields under `Attributes:`. QML/JS: `/** … @param {type} name …
+   @returns … */` directly above the function. In tests a description is
+   enough. `tests/test_docs.py` enforces it.
 
 **Backend → QML events** (`wattfish/backend.py`)
 
@@ -94,7 +100,7 @@ wattfish-cli ───────────────▶  (same core)      
 | `error` | `(code, operation, detail)` |
 
 QML calls the module functions at the bottom of `backend.py` (`startup`,
-`login`, `resume`, `select_vehicle`, `refresh`, `run_command(cmd, pin)`,
+`login`, `resume` (app start), `sync` (app back in the foreground), `select_vehicle`, `refresh`, `run_command(cmd, pin)`,
 `logout`, `licenses`, `security_status`, `set_pin`, `clear_pin`, `shutdown`).
 
 **Status handling (backend)**
@@ -125,6 +131,14 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   return None → the error is shown. Commands that were **not sent**
   (security code wrong/locked, `NotSupportedError`, `AuthError`, not
   configured) do not trigger a status read.
+- `sync()` runs when the app returns to the foreground
+  (`onApplicationActiveChanged`): it reads the **cached** status only, silently
+  (no `busy`, no `error`), not within `sync_min_interval` (60 s) of the last
+  read and not while an operation runs. The result is applied only if its
+  data time is newer than the known status (the cache may lag behind a
+  command). If it is more than `live_values_max_age` (10 min, user's choice) newer than the
+  last live status, all known values except the odometer are dropped first,
+  because the cache lacks e.g. charging data and interior temperature.
 - `_update_vehicle_meta()` re-sends the `vehicle` event when a status changed
   the provider's capabilities (e.g. seat heating detected).
 
@@ -342,6 +356,8 @@ Chronological; add new entries at the end.
 | 27 | Status from the command reply is taken over when it confirms the command; status read only if unclear or failed | user's observation: the reply already contains the full status; saves ~10-15 s and API calls |
 | 28 | `vehicle_on` error, *Power state* row and a cancellable warning before commands while the car is on (warn, not block) | the car refuses lock/climate while switched on; `powerMode` semantics only partly known |
 | 29 | SAIC read timeout 15 s; `stop_ac` 502 documented as server-side (issue #1 closed) | API log with cause chain showed HTTP 502 from SAIC's gateway and a 5 s read timeout |
+| 30 | Cached status read when the app returns to the foreground, newer data only, never a live read | user saw newer data only after restarting the app; a live read each time would wake the car and drain the 12 V battery |
+| 31 | All functions documented incl. input data, checked by a test | user's rule |
 
 ## 9. Open items / ideas
 

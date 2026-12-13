@@ -33,6 +33,10 @@ Dialog {
     canAccept: lastStep && entryValid && lockedSeconds === 0
                && (step !== "repeat" || entry === newPin)
 
+    /**
+     * Dialog title for the current mode.
+     * @returns {string} translated text
+     */
     function title() {
         switch (mode) {
         case "set":    return qsTr("Set security code")
@@ -42,6 +46,10 @@ Dialog {
         return qsTr("Security code")
     }
 
+    /**
+     * Instruction for the current step.
+     * @returns {string} translated text
+     */
     function prompt() {
         switch (step) {
         case "new":    return qsTr("Enter a new code with %1 to %2 digits").arg(minLength).arg(maxLength)
@@ -51,17 +59,23 @@ Dialog {
                                  : qsTr("Enter the current code")
     }
 
+    /**
+     * Add a digit to the entry; ignored while locked or if the entry is full.
+     * @param {string} digit  one key of the keypad; anything but 0-9 is ignored
+     */
     function append(digit) {
         if (lockedSeconds > 0 || entry.length >= maxLength || "0123456789".indexOf(digit) < 0) return
         message = ""
         entry += digit
     }
 
+    /** Keep the entry as currentPin or newPin, depending on the step. */
     function storeStep() {
         if (step === "current") currentPin = entry
         else if (step === "new") newPin = entry
     }
 
+    /** Store a valid entry and go on to the next step. */
     function next() {
         if (!entryValid) return
         storeStep()
@@ -72,6 +86,11 @@ Dialog {
     // store the last entry before the accepted() handlers of the caller run
     onAcceptPendingChanged: if (acceptPending) storeStep()
 
+    /**
+     * Placeholder text that hides the entered digits.
+     * @param {int} n  number of digits
+     * @returns {string} one bullet per digit
+     */
     function bullets(n) { return n > 0 ? new Array(n + 1).join("● ") : "" }
 
     Component.onCompleted: {

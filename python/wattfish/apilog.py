@@ -47,17 +47,41 @@ _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 
 
 def _mask_vin(match: re.Match[str]) -> str:
+    """Shorten a VIN to its first and last three characters.
+
+    Args:
+        match: Match of ``_VIN_RE``.
+
+    Returns:
+        Replacement text, e.g. "ABC…123".
+    """
     vin = match.group(0)
     return f"{vin[:3]}…{vin[-3:]}"
 
 
 def _redact_text(text: str) -> str:
+    """Remove e-mail addresses and VINs from a text.
+
+    Args:
+        text: Any text, e.g. an error message.
+
+    Returns:
+        The text with placeholders.
+    """
     text = _EMAIL_RE.sub("<e-mail>", text)
     return _VIN_RE.sub(_mask_vin, text)
 
 
 def redact(value: Any) -> Any:
-    """Copy of ``value`` (JSON-like data) with personal data removed."""
+    """Copy of ``value`` (JSON-like data) with personal data removed.
+
+    Args:
+        value: Data as returned by :func:`to_data`; not modified.
+
+    Returns:
+        Same structure; secrets, account names and positions are recognised by
+        their key, VINs and e-mail addresses in any text.
+    """
     if isinstance(value, dict):
         out = {}
         for key, item in value.items():
@@ -81,7 +105,14 @@ def redact(value: Any) -> Any:
 
 
 def to_data(value: Any) -> Any:
-    """Turn library objects (dataclasses, enums, bytes …) into JSON-like data."""
+    """Turn library objects (dataclasses, enums, bytes …) into JSON-like data.
+
+    Args:
+        value: Parameter or result of a library call.
+
+    Returns:
+        Nested dicts, lists and simple values. Nothing is redacted yet.
+    """
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: to_data(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if isinstance(value, enum.Enum):
@@ -98,11 +129,23 @@ def to_data(value: Any) -> Any:
 
 
 def _dump(value: Any) -> str:
+    """Format a value for the log, without personal data.
+
+    Args:
+        value: Parameter or result of a library call.
+
+    Returns:
+        Compact JSON in one line.
+    """
     return json.dumps(redact(to_data(value)), ensure_ascii=False, separators=(",", ":"))
 
 
 # ---- file handling ----------------------------------------------------------
 def log_dir() -> Path:
+    """Return the folder of the log.
+
+    ``WATTFISH_DATA_DIR`` (tests) or ``XDG_DATA_HOME`` change the default.
+    """
     override = os.environ.get("WATTFISH_DATA_DIR")
     if override:
         return Path(override)
@@ -111,15 +154,21 @@ def log_dir() -> Path:
 
 
 def log_path() -> Path:
+    """Return the path of the current log file."""
     return log_dir() / FILE_NAME
 
 
 def is_enabled() -> bool:
+    """Tell whether the log is being written."""
     return _handler is not None
 
 
 def configure(enabled: bool) -> None:
-    """Switch the file log on or off (idempotent)."""
+    """Switch the file log on or off (idempotent).
+
+    Args:
+        enabled: True = write the log, False = stop and close the file.
+    """
     global _handler  # noqa: PLW0603
     if enabled and _handler is None:
         path = log_path()
@@ -151,6 +200,11 @@ def clear() -> None:
 
 
 def status() -> dict[str, Any]:
+    """Describe the log for the settings page and the CLI.
+
+    Returns:
+        Dict with ``enabled``, ``path`` and ``size`` (bytes, all files).
+    """
     path = log_path()
     size = sum(
         p.stat().st_size
@@ -162,12 +216,27 @@ def status() -> dict[str, Any]:
 
 # ---- entries ----------------------------------------------------------------
 def call(provider: str, name: str, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None:
+    """Log a call into the library; does nothing if the log is off.
+
+    Args:
+        provider: Provider id, e.g. "saic".
+        name: Name of the library method.
+        args: Positional arguments of the call.
+        kwargs: Keyword arguments of the call.
+    """
     if _handler is not None:
         params = [_dump(a) for a in args] + [f"{k}={_dump(v)}" for k, v in kwargs.items()]
         _log.info("%s → %s(%s)", provider, name, ", ".join(params))
 
 
 def result(provider: str, name: str, value: Any) -> None:
+    """Log the result of a library call; does nothing if the log is off.
+
+    Args:
+        provider: Provider id, e.g. "saic".
+        name: Name of the library method.
+        value: What the method returned.
+    """
     if _handler is not None:
         _log.info("%s ← %s: %s", provider, name, _dump(value))
 
@@ -177,7 +246,14 @@ MAX_TEXT = 500
 
 
 def _location(exc: BaseException) -> str:
-    """Where ``exc`` was raised: innermost frame as ``file:line in function``."""
+    """Where ``exc`` was raised: innermost frame as ``file:line in function``.
+
+    Args:
+        exc: Exception that was raised.
+
+    Returns:
+        Text starting with " at ", or "" without traceback.
+    """
     frames = traceback.extract_tb(exc.__traceback__) if exc.__traceback__ else []
     if not frames:
         return ""
@@ -186,6 +262,14 @@ def _location(exc: BaseException) -> str:
 
 
 def _describe(exc: BaseException) -> str:
+    """Format type and message of an exception, redacted and shortened.
+
+    Args:
+        exc: Exception to describe.
+
+    Returns:
+        "Type: message" with at most ``MAX_TEXT`` characters of message.
+    """
     text = _redact_text(str(exc))
     if len(text) > MAX_TEXT:
         text = text[:MAX_TEXT] + "…"
@@ -199,6 +283,11 @@ def error(provider: str, name: str, exc: BaseException) -> None:
     any unexpected exception into "failed unexpectedly", return code 500), so
     every chained cause is written with type, message and the place where it
     was raised.
+
+    Args:
+        provider: Provider id, e.g. "saic".
+        name: Name of the library method.
+        exc: Exception the method raised.
     """
     if _handler is None:
         return

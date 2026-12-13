@@ -9,8 +9,14 @@ Page {
     readonly property var s: app.status
     readonly property var seats: s.seat_heating || ({})
 
+    /**
+     * Heating level reported for a seat.
+     * @param {string} seat  seat id, e.g. "front_left"
+     * @returns {int} the level, 0 (off) if unknown
+     */
     function seatLevel(seat) { return seats[seat] !== undefined ? seats[seat] : 0 }
 
+    /** Start the climate control with the values selected on this page. */
     function startClimate() {
         app.command({ type: "climate", on: true,
                       temperature_c: app.climateTemperature, fan_level: app.climateFan })

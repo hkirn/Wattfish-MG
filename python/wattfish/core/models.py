@@ -29,6 +29,8 @@ class Feature(str, enum.Enum):
 
 
 class Seat(str, enum.Enum):
+    """Seats with heating; the values are used in JSON and by the QML pages."""
+
     FRONT_LEFT = "front_left"
     FRONT_RIGHT = "front_right"
     REAR_LEFT = "rear_left"
@@ -36,17 +38,28 @@ class Seat(str, enum.Enum):
 
     @property
     def is_rear(self) -> bool:
+        """True for the rear seats, which only know on/off heating."""
         return self in (Seat.REAR_LEFT, Seat.REAR_RIGHT)
 
 
 @dataclass
 class VehicleInfo:
+    """A vehicle of the account.
+
+    Attributes:
+        id: Provider-specific id used in all calls (SAIC: the VIN).
+        name: Name shown to the user.
+        model: Model name, None if unknown.
+        brand: Brand name, None if unknown.
+    """
+
     id: str
     name: str
     model: str | None = None
     brand: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
+        """Return all fields as a JSON-compatible dict (for QML)."""
         return asdict(self)
 
 
@@ -62,6 +75,7 @@ class ClimateLimits:
     seat_heat_levels_rear: int = 1    # 0..n (1 = on/off only)
 
     def to_dict(self) -> dict[str, Any]:
+        """Return all fields as a JSON-compatible dict (for QML)."""
         return asdict(self)
 
 
@@ -97,10 +111,19 @@ class VehicleStatus:
     timestamp: int | None = None          # epoch seconds of the data
 
     def to_dict(self) -> dict[str, Any]:
+        """Return all fields as a JSON-compatible dict (for QML and the CLI)."""
         return asdict(self)
 
     def merged_with(self, other: VehicleStatus) -> VehicleStatus:
-        """Return a copy where known values of ``other`` override this one."""
+        """Return a copy where known values of ``other`` override this one.
+
+        Args:
+            other: Newer, possibly partial status. Its None and empty values are
+                ignored; door, window and seat maps are merged per entry.
+
+        Returns:
+            New status; neither input is changed.
+        """
         data = self.to_dict()
         for key, value in other.to_dict().items():
             if value is None or value == {}:
@@ -114,6 +137,14 @@ class VehicleStatus:
 
 @dataclass
 class ClimateRequest:
+    """Climate settings passed to a provider.
+
+    Attributes:
+        on: True = start, False = stop (the other values are ignored then).
+        temperature_c: Target temperature in °C; None = default of the vehicle.
+        fan_level: Fan level 1..``ClimateLimits.fan_levels``; None = provider default.
+    """
+
     on: bool
     temperature_c: int | None = None
     fan_level: int | None = None

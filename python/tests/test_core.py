@@ -22,6 +22,7 @@ PKG = pathlib.Path(__file__).resolve().parents[1] / "wattfish"
 
 
 def test_saic_library_only_imported_by_saic_provider():
+    """Only the SAIC provider may depend on the SAIC library."""
     offenders = [
         p.relative_to(PKG)
         for p in PKG.rglob("*.py")
@@ -40,15 +41,22 @@ def test_saic_library_only_imported_by_saic_provider():
     ],
 )
 def test_command_roundtrip(command):
+    """Commands survive serialisation.
+
+    Args:
+        command: Command to serialise and restore.
+    """
     assert command_from_dict(command.to_dict()) == command
 
 
 def test_unknown_command():
+    """An unknown command type is refused."""
     with pytest.raises(ValueError):
         command_from_dict({"type": "self_destruct"})
 
 
 def test_commands_run_on_provider():
+    """Commands change the state of the demo vehicle."""
     provider = FakeProvider({"username": "x"})
     provider.delay = 0
     asyncio.run(command_from_dict({"type": "unlock"}).run(provider, "V"))
@@ -58,6 +66,7 @@ def test_commands_run_on_provider():
 
 
 def test_status_merge_keeps_known_values():
+    """Merging overrides only known values, maps per entry."""
     a = VehicleStatus(soc=50, locked=True, doors_open={"front_left": False})
     b = VehicleStatus(soc=60, doors_open={"rear_left": True})
     merged = a.merged_with(b)
@@ -66,6 +75,7 @@ def test_status_merge_keeps_known_values():
 
 
 def test_schedule_roundtrip_and_next_run(tmp_path):
+    """Timers survive storage (mode 0600) and find the next weekday."""
     s = Schedule(vehicle_id="V", time="07:15", weekdays=(0, 1, 2, 3, 4),
                  commands=[ClimateCommand(on=True, temperature_c=22)])
     store = ScheduleStore(tmp_path / "s.json")
@@ -78,6 +88,7 @@ def test_schedule_roundtrip_and_next_run(tmp_path):
 
 
 def test_config_is_private(tmp_path):
+    """The configuration has mode 0600 and can be deleted."""
     store = ConfigStore(tmp_path / "cfg")
     store.save(AppConfig(provider="demo", settings={"password": "secret"}, vehicle_id="V"))
     assert stat.S_IMODE(store.path.stat().st_mode) == 0o600
@@ -87,6 +98,7 @@ def test_config_is_private(tmp_path):
 
 
 def test_registry_lists_login_fields():
+    """The registry describes all providers and creates them."""
     ids = {p["id"]: p for p in describe_all()}
     assert {"saic", "demo"} <= ids.keys()
     assert [f["key"] for f in ids["saic"]["fields"]] == ["username", "password", "region"]
@@ -94,6 +106,7 @@ def test_registry_lists_login_fields():
 
 
 def test_licenses_cover_all_bundled_packages():
+    """Every bundled package has a license id and text."""
     from wattfish.licenses import all_licenses
 
     items = {i["name"].lower(): i for i in all_licenses()}
@@ -129,4 +142,11 @@ def test_licenses_cover_all_bundled_packages():
     ],
 )
 def test_command_confirmed_by_status(command, status, expected):
+    """A status confirms, refutes or does not tell the effect of a command.
+
+    Args:
+        command: Command that was sent.
+        status: Status after the command.
+        expected: Expected result of ``confirmed_by``.
+    """
     assert command.confirmed_by(status) is expected

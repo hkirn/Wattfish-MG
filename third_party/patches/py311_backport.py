@@ -19,6 +19,14 @@ TYPEVAR_LINE = 'T = TypeVar("T")  # mg4app: Python 3.11 backport of PEP 695 gene
 
 
 def patch_file(path: pathlib.Path) -> bool:
+    """Replace the PEP 695 generics of one file, if it has any.
+
+    Args:
+        path: Python file, changed in place.
+
+    Returns:
+        True if the file was changed.
+    """
     src = path.read_text(encoding="utf-8")
     if not PEP695_DEF.search(src):
         return False
@@ -34,6 +42,11 @@ def patch_file(path: pathlib.Path) -> bool:
 
 
 def main() -> int:
+    """Patch the library in the directory given as first argument.
+
+    Returns:
+        Exit code: 1 = a file still is not valid Python 3.11.
+    """
     root = pathlib.Path(sys.argv[1]) / "saic_ismart_client_ng"
     patched = [p for p in sorted(root.rglob("*.py")) if patch_file(p)]
     for p in patched:

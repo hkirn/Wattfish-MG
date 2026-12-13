@@ -12,12 +12,14 @@ FAKE_VIN = "LSJTEST0000000001"
 
 @pytest.fixture
 def logdir(tmp_path, monkeypatch):
+    """Directory of the log for one test; logging is switched off afterwards."""
     monkeypatch.setenv("WATTFISH_DATA_DIR", str(tmp_path / "data"))
     yield tmp_path / "data"
     apilog.configure(False)
 
 
 def test_redact_removes_personal_data():
+    """Secrets, account, VIN, e-mail and position are removed, the rest stays."""
     data = {
         "access_token": "abc", "refresh_token": "def", "account": "me@example.com",
         "user_name": "me", "vin": FAKE_VIN, "note": f"car {FAKE_VIN} of me@example.com",
@@ -36,6 +38,7 @@ def test_redact_removes_personal_data():
 
 
 def test_logged_api_writes_calls_results_and_errors(logdir):
+    """Calls, results and exceptions of the library end up redacted in the log."""
     pytest.importorskip("Crypto")
     from saic_ismart_client_ng.api.vehicle.schema import VehicleControlResp
     from saic_ismart_client_ng.exceptions import SaicApiException
@@ -46,9 +49,11 @@ def test_logged_api_writes_calls_results_and_errors(logdir):
         is_logged_in = True
 
         async def unlock_vehicle(self, vin):
+            """Stand-in that succeeds."""
             return VehicleControlResp(failureType=0, rvcReqSts="AQ==")
 
         async def lock_vehicle(self, vin):
+            """Stand-in that fails with the VIN in the message."""
             raise SaicApiException(f"vehicle {vin} not reachable", return_code=4)
 
     apilog.configure(True)
@@ -68,11 +73,13 @@ def test_logged_api_writes_calls_results_and_errors(logdir):
 
 
 def test_disabled_log_writes_nothing(logdir):
+    """No file is created while the log is off."""
     apilog.call("saic", "x", (), {})
     assert not (logdir / "wattfish.log").exists()
 
 
 def test_backend_toggle_is_persisted(tmp_path, logdir):
+    """The backend switches the log and stores the setting."""
     store = ConfigStore(tmp_path / "cfg")
     b = Backend(store=store, sender=lambda *a: None)
     try:
@@ -91,6 +98,7 @@ def test_backend_toggle_is_persisted(tmp_path, logdir):
 
 
 def test_cli_log_command(tmp_path, logdir, monkeypatch, capsys):
+    """``wattfish-cli log`` switches the log and prints its state."""
     from wattfish import cli
 
     monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path / "cfg"))
@@ -108,9 +116,11 @@ def test_error_logs_cause_chain(logdir):
     from saic_ismart_client_ng.exceptions import SaicApiException
 
     def parse_response():
+        """Raise the original error."""
         raise KeyError(f"rvcReqSts missing for {FAKE_VIN}")
 
     def deserialize():
+        """Wrap the original error like the library does."""
         try:
             parse_response()
         except KeyError as exc:

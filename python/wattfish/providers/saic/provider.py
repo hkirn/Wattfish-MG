@@ -70,7 +70,15 @@ _SEATS = {
 
 # ---- value conversion helpers (pure functions, unit tested) -----------------
 def climate_limits_for_series(series: str | None) -> ClimateLimits:
-    """Temperature range per model series (same table as saic-python-mqtt-gateway)."""
+    """Temperature range per model series (same table as saic-python-mqtt-gateway).
+
+    Args:
+        series: Series from the vehicle list, e.g. "EH32MCE L" (MG4); upper or
+            lower case, None = unknown.
+
+    Returns:
+        The known range of the series, otherwise 16-28 °C.
+    """
     series = (series or "").upper()
     if series.startswith("EH32"):       # MG4 – verified on a real car: 21 °C -> idx 7 shows 21 °C
         return ClimateLimits(temp_min=17, temp_max=31, temp_default=22)
@@ -80,6 +88,15 @@ def climate_limits_for_series(series: str | None) -> ClimateLimits:
 
 
 def temperature_to_idx(series: str | None, celsius: int) -> int:
+    """Convert a temperature into the index the SAIC API expects.
+
+    Args:
+        series: Series of the vehicle, see :func:`climate_limits_for_series`.
+        celsius: Target temperature in °C; limited to the range of the series.
+
+    Returns:
+        Value for ``temperature_idx`` (MG4: °C - 14).
+    """
     limits = climate_limits_for_series(series)
     celsius = max(limits.temp_min, min(limits.temp_max, int(celsius)))
     offset = 3 if (series or "").upper().startswith("EH32") else 2
@@ -87,28 +104,71 @@ def temperature_to_idx(series: str | None, celsius: int) -> int:
 
 
 def _valid_temp(value: int | None) -> float | None:
+    """Drop temperatures that stand for "no value".
+
+    Args:
+        value: Raw temperature in °C; 87 and values outside -127..126 are
+            placeholders of the car.
+
+    Returns:
+        The temperature, or None if it is missing or invalid.
+    """
     if value is None or not -127 <= value < 127 or value == 87:
         return None
     return float(value)
 
 
 def _flag(value: int | None) -> bool | None:
+    """Convert an integer flag of the API to a boolean.
+
+    Args:
+        value: 0 = off/closed, any other number = on/open, None = unknown.
+
+    Returns:
+        The boolean, or None if unknown.
+    """
     return None if value is None else value != 0
 
 
 def _range_km(raw: int | None) -> float | None:
+    """Convert the raw electric range.
+
+    Args:
+        raw: Range in 0.1 km; values outside 1..20459 are placeholders.
+
+    Returns:
+        Range in km, or None if it is missing or invalid.
+    """
     if raw is None or not 1 <= raw < 20460:
         return None
     return raw / 10.0
 
 
 def _soc(raw: float | None) -> float | None:
+    """Check a state of charge.
+
+    Args:
+        raw: State of charge in %.
+
+    Returns:
+        The value, or None if it is missing or outside 0..100.
+    """
     if raw is None or not 0 <= raw <= 100:
         return None
     return float(raw)
 
 
 def status_from_basic(basic: BasicVehicleStatus | None) -> VehicleStatus:
+    """Convert the status block of the SAIC API into the neutral model.
+
+    Args:
+        basic: ``basicVehicleStatus`` of a live, cached or command reply; the
+            cached one is only partly filled. None = no data.
+
+    Returns:
+        Status without time, position and charging data; missing or invalid
+        values are None.
+    """
     if basic is None:
         return VehicleStatus()
     status = VehicleStatus(
@@ -157,6 +217,15 @@ def status_from_basic(basic: BasicVehicleStatus | None) -> VehicleStatus:
 
 
 def status_from_charging(resp: ChrgMgmtDataResp | None) -> VehicleStatus:
+    """Convert the charging data of the SAIC API into the neutral model.
+
+    Args:
+        resp: Reply of ``get_vehicle_charging_management_data``, or None.
+
+    Returns:
+        Status with only state of charge, range, charging state, charging power
+        and plug state set, to be merged into the full status.
+    """
     status = VehicleStatus()
     if resp is None:
         return status
@@ -177,6 +246,12 @@ def _is_vehicle_on(message: str) -> bool:
     """SAIC's "Vehicle is powered on" rejection (return code 8, reason 1).
 
     Seen on an MG4 for lock and climate while the status reported powerMode 2.
+
+    Args:
+        message: Message of a rejected request.
+
+    Returns:
+        True if the car refused because it is switched on.
     """
     return "(1)" in message or "powered on" in message.lower()
 
@@ -187,6 +262,12 @@ def _is_rate_limit(message: str) -> bool:
     Seen on an MG4 after three remote climate starts within ~30 minutes:
     "Too frequent operations. Please use the physical key to restart the
     vehicle, lock the car and turn off the engine, and then try again.(71)"
+
+    Args:
+        message: Message of a rejected request.
+
+    Returns:
+        True if the car refused because of too many remote commands.
     """
     return "(71)" in message or "too frequent" in message.lower()
 
@@ -196,6 +277,12 @@ def _charging_power(mgmt: Any) -> float | None:
 
     The battery current is negative while charging, so the magnitude is used.
     Implausible values (e.g. sensor defaults) are dropped.
+
+    Args:
+        mgmt: ``chrgMgmtData`` of the charging reply.
+
+    Returns:
+        Power in kW with one decimal, or None if missing or >= 400 kW.
     """
     power = mgmt.decoded_power
     if power is None:
@@ -205,6 +292,12 @@ def _charging_power(mgmt: Any) -> float | None:
 
 
 def _gps(status: VehicleStatus, gps: Any) -> None:
+    """Copy the position into ``status``; left unchanged if there is none.
+
+    Args:
+        status: Status to complete, changed in place.
+        gps: ``gpsPosition`` of a reply (coordinates in 1e-6 degrees), or None.
+    """
     pos = getattr(getattr(gps, "wayPoint", None), "position", None)
     if pos is not None and pos.latitude and pos.longitude:
         status.latitude = pos.latitude / 1_000_000
@@ -217,14 +310,36 @@ class _LoggedApi:
     (``wattfish.apilog``; filtered for personal data, off by default)."""
 
     def __init__(self, api: SaicApi) -> None:
+        """Wrap the library object.
+
+        Args:
+            api: Library client all calls are passed on to.
+        """
         self._wrapped = api
 
     def __getattr__(self, name: str) -> Any:
+        """Look up an attribute of the library; API calls come back with logging.
+
+        Args:
+            name: Attribute or method name of ``SaicApi``.
+
+        Returns:
+            A logging wrapper for coroutine functions, anything else unchanged.
+        """
         attr = getattr(self._wrapped, name)
         if not inspect.iscoroutinefunction(attr):
             return attr  # properties and plain methods (is_logged_in, logout …)
 
         async def logged(*args: Any, **kwargs: Any) -> Any:
+            """Call the library method and log the call and its outcome.
+
+            Args:
+                args: Positional arguments of the library method.
+                kwargs: Keyword arguments of the library method.
+
+            Returns:
+                The unchanged result; exceptions are logged and raised again.
+            """
             apilog.call("saic", name, args, kwargs)
             try:
                 value = await attr(*args, **kwargs)
@@ -239,10 +354,21 @@ class _LoggedApi:
 
 # ---- provider ---------------------------------------------------------------
 class SaicProvider(VehicleProvider):
+    """Vehicles of the SAIC iSmart cloud; ``vehicle_id`` is the VIN."""
+
     id = "saic"
     name = "MG / SAIC iSmart"
 
     def __init__(self, settings: dict[str, Any]) -> None:
+        """Create the library client; does not connect yet.
+
+        Args:
+            settings: ``username`` and ``password`` (required) and ``region`` (key
+                of ``_REGIONS``; missing or unknown = "mg_eu").
+
+        Raises:
+            KeyError: User name or password is missing.
+        """
         super().__init__(settings)
         region = settings.get("region", "mg_eu")
         factory = _REGIONS.get(region, SaicApiConfiguration.mg_eu)
@@ -258,6 +384,7 @@ class SaicProvider(VehicleProvider):
 
     @classmethod
     def settings_schema(cls) -> list[SettingField]:
+        """Return the login fields: e-mail address, password and region."""
         return [
             SettingField("username", "E-mail address", kind="email"),
             SettingField("password", "Password", kind="password"),
@@ -278,7 +405,20 @@ class SaicProvider(VehicleProvider):
 
     # ---- error handling ------------------------------------------------
     async def _call(self, func: Callable[[], Awaitable[R]]) -> R:
-        """Run a library call, re-login once on session expiry, map errors."""
+        """Run a library call, re-login once on session expiry, map errors.
+
+        Args:
+            func: Function without parameters that starts the library call. It is
+                called again after a new login, so it must create a new coroutine
+                each time (e.g. a lambda).
+
+        Returns:
+            The result of the library call.
+
+        Raises:
+            AuthError: The login failed or the session expired again.
+            ProviderError: Any other failure, as specific as possible.
+        """
         for attempt in (1, 2):
             try:
                 if not self._api.is_logged_in:
@@ -298,6 +438,14 @@ class SaicProvider(VehicleProvider):
 
     @staticmethod
     def _map_error(exc: SaicApiException) -> ProviderError:
+        """Translate an exception of the library into a brand-neutral error.
+
+        Args:
+            exc: Exception with return code and message of the server.
+
+        Returns:
+            The matching error; the caller raises it.
+        """
         message = getattr(exc, "saic_message", None) or str(exc)
         if exc.is_logged_out:
             return AuthError(message)
@@ -313,6 +461,12 @@ class SaicProvider(VehicleProvider):
 
     # ---- session ------------------------------------------------------------
     async def login(self) -> None:
+        """Log in unless there is a valid session; safe to call concurrently.
+
+        Raises:
+            AuthError: The credentials were refused.
+            ProviderError: The server could not be reached.
+        """
         async with self._login_lock:
             if self._api.is_logged_in:
                 return
@@ -328,16 +482,26 @@ class SaicProvider(VehicleProvider):
                 raise ProviderError(f"{type(exc).__name__}: {exc}") from exc
 
     async def logout(self) -> None:
+        """End the session; errors are only logged."""
         try:
             self._api.logout()
         except Exception:  # noqa: BLE001 - best effort
             LOG.debug("logout failed", exc_info=True)
 
     async def close(self) -> None:
+        """Close the HTTP connections of the library."""
         await self._api.close()
 
     # ---- description ----------------------------------------------------
     def _series(self, vehicle_id: str) -> str | None:
+        """Look up the model series of a vehicle.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+
+        Returns:
+            The series, or None if the vehicle list was not read yet.
+        """
         info = self._vehicles.get(vehicle_id)
         return info.series if info else None
 
@@ -345,6 +509,10 @@ class SaicProvider(VehicleProvider):
         """Value of an item of the vehicle's model configuration.
 
         None if the item is missing or has no value (= unknown).
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            code: Item code, e.g. "HeatedSeat"; upper/lower case does not matter.
         """
         info = self._vehicles.get(vehicle_id)
         for item in info.vehicleModelConfiguration if info else []:
@@ -354,6 +522,15 @@ class SaicProvider(VehicleProvider):
         return None
 
     def capabilities(self, vehicle_id: str) -> set[Feature]:
+        """Tell which functions the vehicle offers.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+
+        Returns:
+            Supported features; seat heating can be added after the first live
+            status (see the comment below).
+        """
         features = {
             Feature.STATUS,
             Feature.LOCK,
@@ -378,6 +555,14 @@ class SaicProvider(VehicleProvider):
         return features
 
     def climate_limits(self, vehicle_id: str) -> ClimateLimits:
+        """Tell which climate and seat heating values the vehicle accepts.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+
+        Returns:
+            Limits by model series and model configuration.
+        """
         limits = climate_limits_for_series(self._series(vehicle_id))
         if self._model_property(vehicle_id, "HeatedSeat") == "2":
             limits.seat_heat_levels_front = 1  # on/off seats
@@ -385,6 +570,11 @@ class SaicProvider(VehicleProvider):
 
     # ---- data ---------------------------------------------------------------
     async def list_vehicles(self) -> list[VehicleInfo]:
+        """Read the vehicles of the account and remember their details.
+
+        Returns:
+            All vehicles with a VIN.
+        """
         resp = await self._call(self._api.vehicle_list)
         self._vehicles = {v.vin: v for v in resp.vinList if v.vin}
         return [
@@ -398,16 +588,38 @@ class SaicProvider(VehicleProvider):
         ]
 
     async def _ensure_vehicles(self) -> None:
+        """Read the vehicle list once; series and configuration come from it."""
         if not self._vehicles:
             await self.list_vehicles()
 
     async def get_status(self, vehicle_id: str, *, fresh: bool) -> VehicleStatus:
+        """Read the status and remember which seats report a heating level.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            fresh: True = wake the car and read live data incl. charging data,
+                False = reduced status stored by the server.
+
+        Returns:
+            Status with the time of the data.
+        """
         status = await self._read_status(vehicle_id, fresh=fresh)
         if status.seat_heating:
             self._seats_seen.setdefault(vehicle_id, set()).update(status.seat_heating)
         return status
 
     async def _read_status(self, vehicle_id: str, *, fresh: bool) -> VehicleStatus:
+        """Read and convert the status; see :meth:`get_status`.
+
+        Missing charging data does not fail the live status, it is only logged.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            fresh: True = live data, False = status stored by the server.
+
+        Returns:
+            Status with the time of the data.
+        """
         await self._ensure_vehicles()
         if not fresh:
             cached = await self._call(lambda: self._api.get_vehicle_status_cached(vehicle_id))
@@ -437,6 +649,17 @@ class SaicProvider(VehicleProvider):
     # which carries the vehicle status after the command. It is returned so
     # that the backend does not have to read the status again.
     def _status_from_reply(self, vehicle_id: str, resp: Any) -> VehicleStatus | None:
+        """Extract the vehicle status from the reply of a command.
+
+        The reply has no time of its own, so the current time is used.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            resp: ``VehicleControlResp`` of the library, or None.
+
+        Returns:
+            The status, or None if the reply does not contain one.
+        """
         basic = getattr(resp, "basicVehicleStatus", None)
         if not isinstance(basic, BasicVehicleStatus):
             return None
@@ -448,18 +671,62 @@ class SaicProvider(VehicleProvider):
         return status
 
     async def _control(self, vehicle_id: str, func: Callable[[], Awaitable[Any]]) -> VehicleStatus | None:
+        """Run a control command and return the status from its reply.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            func: Starts the library call, see :meth:`_call`.
+
+        Returns:
+            The status, or None if the reply does not contain one.
+        """
         return self._status_from_reply(vehicle_id, await self._call(func))
 
     async def lock(self, vehicle_id: str) -> VehicleStatus | None:
+        """Lock the vehicle.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         return await self._control(vehicle_id, lambda: self._api.lock_vehicle(vehicle_id))
 
     async def unlock(self, vehicle_id: str) -> VehicleStatus | None:
+        """Unlock the vehicle.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         return await self._control(vehicle_id, lambda: self._api.unlock_vehicle(vehicle_id))
 
     async def open_tailgate(self, vehicle_id: str) -> VehicleStatus | None:
+        """Open the tailgate.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         return await self._control(vehicle_id, lambda: self._api.open_tailgate(vehicle_id))
 
     async def set_climate(self, vehicle_id: str, request: ClimateRequest) -> VehicleStatus | None:
+        """Start or stop the climate control.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            request: On/off, temperature in °C (None = default of the series) and
+                fan level (None = library default). Both are limited to the
+                allowed range.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         await self._ensure_vehicles()
         if not request.on:
             return await self._control(vehicle_id, lambda: self._api.stop_ac(vehicle_id))
@@ -479,9 +746,28 @@ class SaicProvider(VehicleProvider):
         )
 
     async def defrost(self, vehicle_id: str) -> VehicleStatus | None:
+        """Start defrosting the windscreen.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         return await self._control(vehicle_id, lambda: self._api.start_front_defrost(vehicle_id))
 
     async def set_seat_heating(self, vehicle_id: str, seat: Seat, level: int) -> VehicleStatus | None:
+        """Set the heating level of one seat.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            seat: Seat to heat.
+            level: 0 = off, 1-3 = level, limited to this range; for rear seats any
+                value above 0 means on.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         if seat.is_rear and level > 0:
             level = REAR_HEATED_SEAT_ON_LEVEL
         level = max(0, min(3, level))
@@ -491,11 +777,29 @@ class SaicProvider(VehicleProvider):
         )
 
     async def set_steering_wheel_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        """Switch the steering wheel heating.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            on: True = on, False = off.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         return await self._control(
             vehicle_id, lambda: self._api.control_heated_steering_wheel(vehicle_id, enable=on)
         )
 
     async def set_rear_window_heating(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        """Switch the rear window heating.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            on: True = on, False = off.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
         return await self._control(
             vehicle_id, lambda: self._api.control_rear_window_heat(vehicle_id, enable=on)
         )

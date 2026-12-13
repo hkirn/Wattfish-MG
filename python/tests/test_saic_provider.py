@@ -22,10 +22,18 @@ from wattfish.providers.saic import provider as saic  # noqa: E402
     [("EH32 S", 22, 8), ("EH32", 17, 3), ("EH32", 40, 17), ("ZS11", 16, 2), ("ZS11", 22, 8)],
 )
 def test_temperature_idx(series, celsius, idx):
+    """Temperatures are limited and converted per model series.
+
+    Args:
+        series: Model series.
+        celsius: Requested temperature in °C.
+        idx: Expected API index.
+    """
     assert saic.temperature_to_idx(series, celsius) == idx
 
 
 def test_basic_status_mapping():
+    """The SAIC status is converted, invalid values are dropped."""
     basic = BasicVehicleStatus(
         lockStatus=1, driverDoor=0, passengerDoor=1, bootStatus=0, interiorTemperature=87,
         exteriorTemperature=5, mileage=123456, fuelRangeElec=3125, extendedData1=81,
@@ -41,6 +49,7 @@ def test_basic_status_mapping():
 
 @pytest.fixture
 def provider():
+    """SAIC provider with one MG4 ("VIN1") and a mocked library client."""
     p = saic.SaicProvider({"username": "a@b.c", "password": "x", "region": "mg_eu"})
     api = mock.MagicMock()
     api.is_logged_in = True
@@ -57,6 +66,7 @@ def provider():
 
 
 def test_climate_uses_series_temperature(provider):
+    """Starting the climate sends the index of the series, stopping stops it."""
     asyncio.run(provider.set_climate("VIN1", ClimateRequest(on=True, temperature_c=21)))
     provider._api.start_ac.assert_awaited_once_with("VIN1", temperature_idx=7)
     asyncio.run(provider.set_climate("VIN1", ClimateRequest(on=False)))
@@ -64,6 +74,7 @@ def test_climate_uses_series_temperature(provider):
 
 
 def test_rear_seat_is_on_off(provider):
+    """Any level of a rear seat is sent as "on"."""
     asyncio.run(provider.set_seat_heating("VIN1", Seat.REAR_RIGHT, 1))
     provider._api.control_heated_seat.assert_awaited_once_with(
         "VIN1", seat=HeatedSeat.REAR_RIGHT, level=saic.REAR_HEATED_SEAT_ON_LEVEL
@@ -71,12 +82,14 @@ def test_rear_seat_is_on_off(provider):
 
 
 def test_relogin_once_on_logout(provider):
+    """An expired session leads to one new login and a second try."""
     provider._api.lock_vehicle.side_effect = [SaicLogoutException("expired", 401), None]
     asyncio.run(provider.lock("VIN1"))
     assert provider._api.lock_vehicle.await_count == 2
 
 
 def test_error_mapping(provider):
+    """Library exceptions become brand-neutral errors."""
     provider._api.lock_vehicle.side_effect = SaicApiException("asleep", return_code=4)
     with pytest.raises(VehicleUnreachableError):
         asyncio.run(provider.lock("VIN1"))
@@ -86,6 +99,12 @@ def test_error_mapping(provider):
 
 
 def _set_heated_seat_config(provider, value):
+    """Give the test car a seat heating entry in its model configuration.
+
+    Args:
+        provider: Provider of the fixture, changed in place.
+        value: Value of the item "HeatedSeat", None = no value.
+    """
     item = SimpleNamespace(itemCode="HeatedSeat", itemValue=value)
     info = provider._api.vehicle_list.return_value.vinList[0]
     info.vehicleModelConfiguration = [item]
@@ -93,6 +112,15 @@ def _set_heated_seat_config(provider, value):
 
 
 def _cached_status(provider, **levels):
+    """Read a cached status with the given seat levels.
+
+    Args:
+        provider: Provider of the fixture.
+        levels: Further fields of ``BasicVehicleStatus`` by name.
+
+    Returns:
+        The converted status.
+    """
     provider._api.get_vehicle_status_cached = mock.AsyncMock(return_value=SimpleNamespace(
         basicVehicleStatus=BasicVehicleStatus(lockStatus=1, **levels),
         statusTime=1, gpsPosition=None,
@@ -102,6 +130,13 @@ def _cached_status(provider, **levels):
 
 @pytest.mark.parametrize(("value", "offered"), [("1", True), ("2", True), (None, True), ("", True), ("0", False)])
 def test_seat_heating_from_model_configuration(provider, value, offered):
+    """Seat heating is hidden only if the configuration says "0".
+
+    Args:
+        provider: Fixture.
+        value: Configuration value.
+        offered: Whether front seat heating is expected.
+    """
     from wattfish.core.models import Feature
 
     _set_heated_seat_config(provider, value)
@@ -124,18 +159,28 @@ def test_seat_heating_proven_by_status(provider):
 
 
 def _charging(**mgmt):
+    """Convert charging data.
+
+    Args:
+        mgmt: Raw fields of ``ChrgMgmtData`` by name.
+
+    Returns:
+        The converted status.
+    """
     from saic_ismart_client_ng.api.vehicle_charging.schema import ChrgMgmtData, ChrgMgmtDataResp
 
     return saic.status_from_charging(ChrgMgmtDataResp(chrgMgmtData=ChrgMgmtData(**mgmt)))
 
 
 def test_charging_power_while_charging():
+    """Power is battery current x voltage, shown as positive value."""
     # current = raw * 0.05 - 1000 -> -20 A (charging), voltage = raw * 0.25 -> 370 V
     s = _charging(bmsChrgSts=1, bmsPackCrnt=19600, bmsPackVol=1480)
     assert s.charging is True and s.charging_power_kw == 7.4
 
 
 def test_charging_power_cleared_when_not_charging():
+    """Without charging the power is 0.0, also in a merged status."""
     s = _charging(bmsChrgSts=0, bmsPackCrnt=19600, bmsPackVol=1480)
     assert s.charging is False and s.charging_power_kw == 0.0
     # merged onto an older status the old power must not survive
@@ -145,6 +190,7 @@ def test_charging_power_cleared_when_not_charging():
 
 
 def test_charging_power_unknown_or_implausible():
+    """Missing or impossible values give no power."""
     assert _charging(bmsChrgSts=1).charging_power_kw is None
     assert _charging(bmsChrgSts=1, bmsPackCrnt=0, bmsPackVol=4000).charging_power_kw is None
 
@@ -159,6 +205,14 @@ def test_charging_power_unknown_or_implausible():
     ],
 )
 def test_error_mapping_rate_limit(provider, return_code, message, expected):
+    """Rejections are told apart by code and message, the text is kept.
+
+    Args:
+        provider: Fixture.
+        return_code: Return code of the server.
+        message: Message of the server.
+        expected: Expected neutral error code.
+    """
     provider._api.lock_vehicle.side_effect = SaicApiException(message, return_code=return_code)
     with pytest.raises(Exception) as exc:
         asyncio.run(provider.lock("VIN1"))
@@ -167,6 +221,7 @@ def test_error_mapping_rate_limit(provider, return_code, message, expected):
 
 
 def test_command_returns_status_from_reply(provider):
+    """The status in a command's reply is returned with the current time."""
     from saic_ismart_client_ng.api.vehicle.schema import VehicleControlResp
 
     provider._api.lock_vehicle.return_value = VehicleControlResp(
@@ -179,15 +234,23 @@ def test_command_returns_status_from_reply(provider):
 
 
 def test_reply_without_status_returns_none(provider):
+    """A reply without status gives None."""
     assert asyncio.run(provider.lock("VIN1")) is None
 
 
 @pytest.mark.parametrize(("power_mode", "expected"), [(0, False), (2, True), (None, None)])
 def test_power_mode(power_mode, expected):
+    """``powerMode`` tells whether the car is switched on.
+
+    Args:
+        power_mode: Raw value.
+        expected: Expected ``powered_on``.
+    """
     assert saic.status_from_basic(BasicVehicleStatus(powerMode=power_mode)).powered_on is expected
 
 
 def test_error_mapping_vehicle_on(provider):
+    """"Vehicle is powered on" becomes ``vehicle_on``."""
     provider._api.lock_vehicle.side_effect = SaicApiException(
         "Vehicle is powered on. Please turn it off and try again.(1)", return_code=8)
     with pytest.raises(Exception) as exc:
@@ -198,10 +261,17 @@ def test_error_mapping_vehicle_on(provider):
 
 @pytest.mark.parametrize("region", ["mg_eu", "maxus_eu"])
 def test_read_timeout_is_raised(region, monkeypatch):
+    """The library gets the longer read timeout in every region.
+
+    Args:
+        region: Region of the login form.
+        monkeypatch: Fixture.
+    """
     captured = {}
 
     class FakeSaicApi:
         def __init__(self, configuration):
+            """Keep the configuration for the check."""
             captured["config"] = configuration
 
     monkeypatch.setattr(saic, "SaicApi", FakeSaicApi)

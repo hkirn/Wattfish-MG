@@ -13,9 +13,12 @@ Page {
                                              || app.has("steering_wheel_heating")
                                              || app.has("rear_window_heating")
 
-    // Climate & heating is attached to the right of this page: swipe left to
-    // open it (Sailfish attached page). Features arrive asynchronously, so
-    // this runs when the page becomes active and when the features change.
+    /**
+     * Attach or detach the climate page.
+     * Climate & heating is attached to the right of this page: swipe left to
+     * open it (Sailfish attached page). Features arrive asynchronously, so
+     * this runs when the page becomes active and when the features change.
+     */
     function updateAttachedPage() {
         if (status !== PageStatus.Active) return
         var attached = pageStack.nextPage(page)
@@ -28,6 +31,11 @@ Page {
     onStatusChanged: updateAttachedPage()
     onClimateAvailableChanged: updateAttachedPage()
 
+    /**
+     * Translate a door or window position.
+     * @param {string} key  position, e.g. "front_left"
+     * @returns {string} translated text, the key itself if it is unknown
+     */
     function sideName(key) {
         switch (key) {
         case "front_left":  return qsTr("front left")
@@ -38,6 +46,11 @@ Page {
         return key
     }
 
+    /**
+     * Describe the state of the doors or windows.
+     * @param {Object} map  position -> is open; empty or undefined = unknown
+     * @returns {string} "all closed", the open ones, or "–"
+     */
     function openText(map) {
         if (!map || Object.keys(map).length === 0) return "–"
         var open = F.openParts(map)
@@ -45,19 +58,31 @@ Page {
         return qsTr("open: %1").arg(open.map(sideName).join(", "))
     }
 
+    /**
+     * Choose a text for a yes/no value.
+     * @param {bool} v  value from the vehicle status, may be undefined or null
+     * @param {string} yes  text for true
+     * @param {string} no  text for false
+     * @returns {string} the matching text, "–" if the value is unknown
+     */
     function boolText(v, yes, no) { return F.known(v) ? (v ? yes : no) : "–" }
 
+    /**
+     * Age of the shown data for the page header.
+     * @returns {string} e.g. "Updated 5 minutes ago", empty without data
+     */
     function updatedText() {
         if (!hasStatus) return ""
         var d = new Date(s.timestamp * 1000)
         return qsTr("Updated %1").arg(Format.formatDate(d, Formatter.DurationElapsed))
     }
 
-    // refresh the relative time label once a minute
+    // refresh the relative time label once a minute and immediately when the
+    // page or the app becomes active again
     Timer {
         id: clock
         property int tick: 0
-        interval: 60000; repeat: true
+        interval: 60000; repeat: true; triggeredOnStart: true
         running: page.status === PageStatus.Active && Qt.application.active
         onTriggered: tick++
     }

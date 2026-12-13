@@ -27,6 +27,12 @@ _DEMO_PROVIDERS: dict[str, str] = {
 
 
 def _available() -> dict[str, str]:
+    """List the providers offered to the user.
+
+    Returns:
+        Map of provider id to "module:Class"; includes the demo vehicle only if
+        the environment variable ``WATTFISH_DEMO`` is "1".
+    """
     providers = dict(_PROVIDERS)
     if os.environ.get("WATTFISH_DEMO") == "1":
         providers.update(_DEMO_PROVIDERS)
@@ -34,6 +40,17 @@ def _available() -> dict[str, str]:
 
 
 def provider_class(provider_id: str) -> type[VehicleProvider]:
+    """Import the class of a provider.
+
+    Args:
+        provider_id: Registry id, e.g. "saic" or "demo".
+
+    Returns:
+        The provider class (not an instance).
+
+    Raises:
+        ConfigurationError: There is no provider with this id.
+    """
     target = _available().get(provider_id) or _DEMO_PROVIDERS.get(provider_id)
     if target is None:
         raise ConfigurationError(f"unknown provider: {provider_id}")
@@ -42,11 +59,28 @@ def provider_class(provider_id: str) -> type[VehicleProvider]:
 
 
 def create(provider_id: str, settings: dict[str, Any]) -> VehicleProvider:
+    """Create a provider; it does not log in yet.
+
+    Args:
+        provider_id: Registry id, e.g. "saic".
+        settings: Login data, keys as in the provider's ``settings_schema()``.
+
+    Returns:
+        The provider instance.
+
+    Raises:
+        ConfigurationError: There is no provider with this id.
+    """
     return provider_class(provider_id)(settings)
 
 
 def describe_all() -> list[dict[str, Any]]:
-    """Provider list incl. login form schema, for the QML LoginPage."""
+    """Provider list incl. login form schema, for the QML LoginPage.
+
+    Returns:
+        One dict per provider: ``id``, ``name`` and ``fields`` (the dicts of
+        its ``SettingField`` objects).
+    """
     result = []
     for provider_id in _available():
         cls = provider_class(provider_id)

@@ -26,12 +26,21 @@ Page {
         QT_TRANSLATE_NOOP("Provider", "Demo vehicle")
     ]
 
+    /**
+     * Store the value of a form field (reassigned so that bindings update).
+     * @param {string} key  key of the field, see the provider's settings_schema()
+     * @param {string} value  new value
+     */
     function setValue(key, value) {
         var v = values
         v[key] = value
         values = v
     }
 
+    /**
+     * Check whether a login can be started.
+     * @returns {bool} true if all required fields are filled and no login is running
+     */
     function canLogin() {
         if (!provider || working) return false
         for (var i = 0; i < provider.fields.length; ++i) {
@@ -41,6 +50,7 @@ Page {
         return true
     }
 
+    /** Start the login with the entered values if the form is complete. */
     function doLogin() {
         if (!canLogin()) return
         errorMessage = ""

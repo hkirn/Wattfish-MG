@@ -36,9 +36,25 @@ ApplicationWindow {
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: Orientation.All
 
+    // Back in the foreground: take over newer data from the server's cache
+    // (does not wake the car; the backend limits how often it asks).
+    onApplicationActiveChanged: {
+        if (applicationActive && ready)
+            py.call("wattfish.backend.sync", [])
+    }
+
+    /**
+     * Tell whether the vehicle offers a function.
+     * @param {string} feature  value of core.models.Feature, e.g. "climate"
+     * @returns {bool} true if it is offered
+     */
     function has(feature) { return features.indexOf(feature) >= 0 }
 
-    // "Charging" plus the charging power when the car reported it
+    /**
+     * "Charging" plus the charging power when the car reported it.
+     * @param {Object} s  vehicle status, see core.models.VehicleStatus
+     * @returns {string} translated text
+     */
     function chargingText(s) {
         if (s.charging_power_kw > 0)
             return qsTr("Charging · %1 kW")
@@ -47,12 +63,34 @@ ApplicationWindow {
     }
 
     // ---- actions ------------------------------------------------------------
+    /**
+     * Log in; result via loggedIn or the loginFailed signal.
+     * @param {string} providerId  id of the provider, e.g. "saic"
+     * @param {Object} settings  values of the login form by field key
+     */
     function login(providerId, settings) { py.call("wattfish.backend.login", [providerId, settings]) }
+
+    /**
+     * Select the vehicle to show and control.
+     * @param {string} id  id from the list of vehicles
+     */
     function selectVehicle(id) { py.call("wattfish.backend.select_vehicle", [id]) }
+
+    /**
+     * Read the vehicle status.
+     * @param {bool} fresh  true (default) = wake the car for live data,
+     *                      false = values stored by the server
+     */
     function refresh(fresh) {
         errorMessage = ""
         py.call("wattfish.backend.refresh", [fresh === undefined ? true : fresh])
     }
+
+    /**
+     * Send a command; warns first if the car is switched on.
+     * @param {Object} cmd  serialised command, e.g. {type: "lock"}, see core/commands.py
+     * @param {string} pin  security code, only needed for commands that open the car
+     */
     function command(cmd, pin) {
         errorMessage = ""
         if (status.powered_on === true) {
@@ -81,7 +119,13 @@ ApplicationWindow {
                                          })
     }
 
-    // Commands that open the vehicle: security code if set, otherwise remorse.
+    /**
+     * Send a command that opens the vehicle: asks for the security code if
+     * one is set, otherwise shows a remorse timer.
+     * @param {Object} cmd  serialised command, e.g. {type: "unlock"}
+     * @param {string} remorseText  text of the remorse timer
+     * @param {Page} page  page that shows the remorse timer
+     */
     function secureCommand(cmd, remorseText, page) {
         if (pinSet) {
             var dialog = pageStack.push(Qt.resolvedUrl("pages/PinDialog.qml"), { mode: "verify" })
@@ -91,7 +135,10 @@ ApplicationWindow {
         }
     }
 
-    // mode: "set" | "change" | "clear"
+    /**
+     * Open the dialog to set, change or remove the security code.
+     * @param {string} mode  "set", "change" or "clear"
+     */
     function editSecurityCode(mode) {
         var dialog = pageStack.push(Qt.resolvedUrl("pages/PinDialog.qml"), { mode: mode })
         dialog.accepted.connect(function() {
@@ -108,15 +155,27 @@ ApplicationWindow {
                 py.call("wattfish.backend.set_pin", [dialog.newPin, dialog.currentPin], done)
         })
     }
+
+    /** Log out and delete the login data. */
     function logout() { py.call("wattfish.backend.logout", []) }
 
+    /** Replace all pages by the vehicle page. */
     function showVehiclePage() {
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehiclePage.qml"))
     }
+
+    /** Replace all pages by the login page. */
     function showLoginPage() {
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
     }
 
+    /**
+     * Translate an error of the backend.
+     * @param {string} code  error code, see core/errors.py and security.py
+     * @param {string} operation  operation that failed (currently not used)
+     * @param {string|int} detail  server message, or remaining seconds for "pin_locked"
+     * @returns {string} translated text
+     */
     function errorText(code, operation, detail) {
         switch (code) {
         case "pin_required":  return qsTr("Please enter the security code.")
@@ -138,6 +197,11 @@ ApplicationWindow {
         }
     }
 
+    /**
+     * Describe a running operation.
+     * @param {string} op  operation of the busy event, e.g. "refresh"
+     * @returns {string} translated text
+     */
     function operationText(op) {
         switch (op) {
         case "login":   return qsTr("Logging in…")
@@ -166,10 +230,12 @@ ApplicationWindow {
             addImportPath(Qt.resolvedUrl("../python"))
             addImportPath(Qt.resolvedUrl("../python/vendor"))
 
+            // running: bool, operation: name of the operation
             setHandler("busy", function(running, operation) {
                 busyCount = Math.max(0, busyCount + (running ? 1 : -1))
                 if (running) busyOperation = operation
             })
+            // list: vehicles of the account [{id, name, model, brand}]
             setHandler("loggedIn", function(list) {
                 vehicles = list
                 if (list.length === 1) {
@@ -181,11 +247,13 @@ ApplicationWindow {
                     pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehicleSelectPage.qml"))
                 }
             })
+            // no values
             setHandler("loggedOut", function() {
                 errorMessage = ""
                 vehicle = ({}); status = ({}); features = []; vehicles = []
                 showLoginPage()
             })
+            // meta: {id, name, model, brand, features[], limits{}}
             setHandler("vehicle", function(meta) {
                 // sent again when the feature list changes: keep the user's
                 // climate settings unless it is another vehicle
@@ -195,14 +263,17 @@ ApplicationWindow {
                 limits = meta.limits
                 if (otherVehicle) climateTemperature = meta.limits.temp_default
             })
+            // s: VehicleStatus as dict, fresh: true = directly from the car
             setHandler("status", function(s, fresh) {
                 status = s
                 statusFresh = fresh
             })
+            // cmd: type of the command, e.g. "lock"
             setHandler("commandDone", function(cmd) {
                 errorMessage = ""
                 commandFinished(cmd)
             })
+            // code: see errorText(), operation: what failed, detail: server message
             setHandler("error", function(code, operation, detail) {
                 console.warn("wattfish error", code, operation, detail)
                 if (operation === "login") {

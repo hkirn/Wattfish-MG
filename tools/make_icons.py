@@ -35,7 +35,15 @@ BOLT = (255, 205, 64)
 
 
 def base_shape(size: int, box: tuple[float, float, float, float]) -> Image.Image:
-    """Sailfish base shape mask inside ``box``."""
+    """Sailfish base shape mask inside ``box``.
+
+    Args:
+        size: Width and height of the mask in pixels.
+        box: Left, top, right and bottom edge of the shape in pixels.
+
+    Returns:
+        Greyscale mask, 255 inside the shape.
+    """
     x0, y0, x1, y1 = box
     w = x1 - x0
     round_mask = Image.new("L", (size, size), 0)
@@ -52,6 +60,14 @@ def base_shape(size: int, box: tuple[float, float, float, float]) -> Image.Image
 
 
 def gradient(size: int) -> Image.Image:
+    """Draw the background from ``TOP_RIGHT`` to ``BOTTOM_LEFT``.
+
+    Args:
+        size: Width and height in pixels.
+
+    Returns:
+        RGB image.
+    """
     img = Image.new("RGB", (size, size))
     px = img.load()
     for y in range(size):
@@ -62,12 +78,27 @@ def gradient(size: int) -> Image.Image:
 
 
 def metaphor(size: int) -> Image.Image:
-    """Flat side view of a compact electric hatchback plus charging bolt."""
+    """Flat side view of a compact electric hatchback plus charging bolt.
+
+    Args:
+        size: Width and height in pixels.
+
+    Returns:
+        RGBA image with transparent background.
+    """
     layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     s = size / 1024  # drawing coordinates are given for a 1024 canvas
 
     def pts(points):
+        """Scale points from the 1024 drawing canvas to the image.
+
+        Args:
+            points: (x, y) pairs on the 1024 canvas.
+
+        Returns:
+            The scaled (x, y) pairs.
+        """
         return [(x * s, y * s) for x, y in points]
 
     # body (silhouette) ------------------------------------------------------
@@ -103,6 +134,7 @@ def metaphor(size: int) -> Image.Image:
 
 
 def master() -> Image.Image:
+    """Compose background and car to the icon in master size ``N``."""
     mask = base_shape(N, (GAP, GAP, N - GAP, N - GAP))
     icon = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     icon.paste(gradient(N), (0, 0), mask)
@@ -117,6 +149,7 @@ def master() -> Image.Image:
 
 
 def main() -> None:
+    """Write the icon in all ``SIZES`` plus a 256 px preview."""
     img = master()
     for size in SIZES:
         out = ROOT / "icons" / f"{size}x{size}" / "wattfish.png"

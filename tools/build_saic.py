@@ -24,6 +24,11 @@ PATCH = ROOT / "third_party" / "patches" / "py311_backport.py"
 
 
 def main() -> int:
+    """Copy, patch and license the library; output directory = first argument.
+
+    Returns:
+        Exit code: 1 = failed, 2 = wrong usage.
+    """
     if len(sys.argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2

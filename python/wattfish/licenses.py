@@ -22,6 +22,14 @@ _OWN_LICENSE_CANDIDATES = (
 
 
 def _read_text(files: list[Path]) -> str:
+    """Join license files to one text; unreadable files are skipped.
+
+    Args:
+        files: Files in the order they are shown.
+
+    Returns:
+        The text; with several files each part starts with its file name.
+    """
     parts = []
     for f in files:
         try:
@@ -33,6 +41,15 @@ def _read_text(files: list[Path]) -> str:
 
 
 def third_party(search_path: list[str] | None = None) -> list[dict[str, Any]]:
+    """Collect the licenses of the bundled libraries.
+
+    Args:
+        search_path: Directories whose ``LICENSES`` folder is read; None =
+            ``sys.path``. If a package appears twice, the first one counts.
+
+    Returns:
+        Content of each ``info.json`` plus ``text``, sorted by name.
+    """
     seen: dict[str, dict[str, Any]] = {}
     for entry in search_path if search_path is not None else sys.path:
         base = Path(entry or ".") / "LICENSES"
@@ -50,6 +67,7 @@ def third_party(search_path: list[str] | None = None) -> list[dict[str, Any]]:
 
 
 def own() -> dict[str, Any]:
+    """Return the license entry of Wattfish itself, same form as the others."""
     path = next((p for p in _OWN_LICENSE_CANDIDATES if p.is_file()), None)
     return {
         "name": "Wattfish",
@@ -61,4 +79,5 @@ def own() -> dict[str, Any]:
 
 
 def all_licenses() -> list[dict[str, Any]]:
+    """Return all entries for the Licenses page, Wattfish first."""
     return [own(), *third_party()]

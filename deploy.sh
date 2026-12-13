@@ -36,6 +36,9 @@ TMP=$(mktemp -d)
 # one SSH connection for all steps -> the SSH password is asked only once
 SSH_OPTS="-o ControlMaster=auto -o ControlPath=$TMP/cm -o ControlPersist=300 -o ConnectTimeout=10"
 
+# Remove the RPM from the device and close the shared connection; runs on every
+# exit. No parameters, uses COPIED (1 = RPM was uploaded), SSH_OPTS, TARGET,
+# REMOTE_RPM, RPM_NAME and TMP.
 cleanup() {
     if [ "${COPIED:-0}" = 1 ]; then
         # shellcheck disable=SC2086

@@ -20,6 +20,13 @@ LICENSE_HINTS = ("LICEN", "COPYING", "NOTICE", "AUTHORS")
 
 
 def write(target: pathlib.Path, info: dict, files: list[pathlib.Path]) -> None:
+    """Write the license folder of one package, replacing an old one.
+
+    Args:
+        target: Folder to create, ``LICENSES/<name>``.
+        info: ``name``, ``version``, ``license`` and ``url``; ``files`` is added.
+        files: License files to copy.
+    """
     if target.exists():
         shutil.rmtree(target)
     target.mkdir(parents=True)
@@ -31,6 +38,14 @@ def write(target: pathlib.Path, info: dict, files: list[pathlib.Path]) -> None:
 
 
 def from_dist_info(vendor: pathlib.Path) -> int:
+    """Collect the licenses of all unpacked wheels.
+
+    Args:
+        vendor: Directory with the packages and their ``*.dist-info``.
+
+    Returns:
+        Exit code: 1 = a package has no license file.
+    """
     out = vendor / "LICENSES"
     for dist in sorted(vendor.glob("*.dist-info")):
         meta = email.parser.Parser().parsestr((dist / "METADATA").read_text(encoding="utf-8"))
@@ -58,6 +73,15 @@ def from_dist_info(vendor: pathlib.Path) -> int:
 
 
 def add(args: list[str]) -> int:
+    """Add the license of a package that is no wheel.
+
+    Args:
+        args: Output directory, name, version, license id, URL and one or
+            more license files, in this order.
+
+    Returns:
+        Exit code: 1 = a license file is missing.
+    """
     out, name, version, license_id, url, *files = args
     paths = [pathlib.Path(f) for f in files]
     missing = [str(p) for p in paths if not p.is_file()]
@@ -70,6 +94,11 @@ def add(args: list[str]) -> int:
 
 
 def main() -> int:
+    """Run the mode given on the command line, see the module description.
+
+    Returns:
+        Exit code: 1 = failed, 2 = wrong usage.
+    """
     if len(sys.argv) >= 3 and sys.argv[1] == "dist-info":
         return from_dist_info(pathlib.Path(sys.argv[2]))
     if len(sys.argv) >= 8 and sys.argv[1] == "add":

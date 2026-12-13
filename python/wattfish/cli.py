@@ -30,6 +30,19 @@ from wattfish.security import PinLockedError, PinStore
 
 
 async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
+    """Log in with the stored configuration and run ``func``.
+
+    Args:
+        store: Configuration storage of the app.
+        func: Coroutine function called as ``func(provider, vehicle_id)``.
+
+    Returns:
+        The result of ``func``.
+
+    Raises:
+        ConfigurationError: Not logged in or no vehicle selected.
+        ProviderError: The login or ``func`` failed.
+    """
     config = store.load()
     if not config.is_complete or not config.vehicle_id:
         raise ConfigurationError("App is not configured - log in via the app first")
@@ -42,7 +55,25 @@ async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
 
 
 async def _status(store: ConfigStore, fresh: bool) -> int:
+    """Print the vehicle status as JSON.
+
+    Args:
+        store: Configuration storage of the app.
+        fresh: True = wake the car for live data, False = server's cache.
+
+    Returns:
+        Exit code.
+    """
     async def run(provider, vid):  # noqa: ANN001, ANN202
+        """Read the status.
+
+        Args:
+            provider: Logged-in provider.
+            vid: Id of the selected vehicle.
+
+        Returns:
+            The vehicle status.
+        """
         return await provider.get_status(vid, fresh=fresh)
 
     status = await _with_provider(store, run)
@@ -51,10 +82,28 @@ async def _status(store: ConfigStore, fresh: bool) -> int:
 
 
 def _pins(store: ConfigStore) -> PinStore:
+    """Open the security code store.
+
+    Args:
+        store: Configuration storage of the app; the code is in its directory.
+
+    Returns:
+        The store.
+    """
     return PinStore(store.directory / "security.json")
 
 
 async def _exec(store: ConfigStore, raw: str, pin: str | None) -> int:
+    """Run one command; asks for the security code if needed.
+
+    Args:
+        store: Configuration storage of the app.
+        raw: Command as JSON, e.g. ``{"type": "lock"}``.
+        pin: Security code from the command line, None = ask if needed.
+
+    Returns:
+        Exit code.
+    """
     command = command_from_dict(json.loads(raw))
     pins = _pins(store)
     if command.security_relevant and pins.is_set():
@@ -65,6 +114,16 @@ async def _exec(store: ConfigStore, raw: str, pin: str | None) -> int:
 
 
 async def _login(store: ConfigStore, provider_id: str, settings: dict) -> int:
+    """Log in, print the vehicles and store the configuration.
+
+    Args:
+        store: Configuration storage of the app.
+        provider_id: Registry id of the provider, e.g. "saic".
+        settings: Login data, keys as in the provider's login form.
+
+    Returns:
+        Exit code.
+    """
     provider = providers.create(provider_id, settings)
     try:
         await provider.login()
@@ -81,6 +140,15 @@ async def _login(store: ConfigStore, provider_id: str, settings: dict) -> int:
 
 
 async def _run_schedule(store: ConfigStore, schedule_id: str) -> int:
+    """Run a stored timer and note time and result in it.
+
+    Args:
+        store: Configuration storage of the app.
+        schedule_id: Id of the timer.
+
+    Returns:
+        Exit code: 0 = done or timer disabled, 2 = unknown timer.
+    """
     schedules = ScheduleStore(store.schedules_path)
     schedule = schedules.get(schedule_id)
     if schedule is None:
@@ -90,6 +158,12 @@ async def _run_schedule(store: ConfigStore, schedule_id: str) -> int:
         return 0
 
     async def run(provider, vid):  # noqa: ANN001, ANN202
+        """Run the commands of the timer one after the other.
+
+        Args:
+            provider: Logged-in provider.
+            vid: Selected vehicle, used if the timer names none.
+        """
         for command in schedule.commands:
             await command.run(provider, schedule.vehicle_id or vid)
 
@@ -109,6 +183,15 @@ async def _run_schedule(store: ConfigStore, schedule_id: str) -> int:
 
 
 def _pin_command(pins: PinStore, action: str) -> int:
+    """Set, change or remove the security code; asks for the codes.
+
+    Args:
+        pins: Security code store.
+        action: "set", "change" or "clear".
+
+    Returns:
+        Exit code: 1 = no code to change or repetition differs.
+    """
     old = None
     if pins.is_set():
         old = getpass.getpass("Current security code: ")
@@ -129,6 +212,14 @@ def _pin_command(pins: PinStore, action: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse the command line and run the chosen command.
+
+    Args:
+        argv: Arguments without the program name; None = ``sys.argv[1:]``.
+
+    Returns:
+        Exit code: 0 = success, 1 = error (printed to stderr), 2 = unknown timer.
+    """
     parser = argparse.ArgumentParser(prog="wattfish-cli")
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="cmd", required=True)

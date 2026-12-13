@@ -75,7 +75,11 @@ Funktionen, die das Fahrzeug nicht unterstützt, blendet die App automatisch aus
 Befehle laufen über die Cloud des Herstellers und wecken das Auto auf; das
 kann bis zu etwa 30 Sekunden dauern. Die App zeigt zuerst die letzten auf dem
 Server gespeicherten Werte (schnell, weckt das Auto nicht); zum Abrufen der
-aktuellen Werte nach unten ziehen und *Aktualisieren* wählen. Nach einem Befehl
+aktuellen Werte nach unten ziehen und *Aktualisieren* wählen. Holst du die App wieder in den Vordergrund, übernimmt
+sie neuere Werte vom Server (höchstens einmal pro Minute, weckt das Auto
+ebenfalls nicht); veraltete Werte, die der Server nicht speichert, etwa
+Ladeleistung und Innentemperatur, verschwinden dann bis zum nächsten
+*Aktualisieren*. Nach einem Befehl
 zeigt die App den neuen Zustand sofort an, wenn die Antwort des Autos ihn
 enthält; sonst fragt sie den aktuellen Status ab – auch wenn der Befehl einen
 Fehler gemeldet hat, denn das Auto kann ihn trotzdem ausgeführt haben (der
