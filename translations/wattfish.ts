@@ -598,7 +598,7 @@
 <context>
     <name>VehicleMap</name>
     <message>
-        <location filename="../qml/pages/VehicleMap.qml" line="118"/>
+        <location filename="../qml/pages/VehicleMap.qml" line="122"/>
         <source>No internet connection – the map cannot be loaded.</source>
         <translation type="unfinished"></translation>
     </message>

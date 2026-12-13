@@ -157,4 +157,4 @@ def test_command_confirmed_by_status(command, status, expected):
 def test_map_user_agent_is_a_literal():
     """A bound value reaches the map plugin empty and OpenStreetMap blocks it."""
     qml = pathlib.Path(__file__).resolve().parents[2] / "qml" / "pages" / "VehicleMap.qml"
-    assert re.search(r'name: "useragent"; value: "Wattfish[^"]*" }', qml.read_text(encoding="utf-8"))
+    assert re.search(r'name: "useragent"\s+value: "Wattfish[^"]*"\s+}', qml.read_text(encoding="utf-8"))

@@ -57,10 +57,14 @@ Item {
 
         plugin: Plugin {
             name: "osm"
-            // The tile usage policy demands a User-Agent that names the app.
+            // The tile usage policy demands a User-Agent that names the app and
+            // recommends a contact: the public project page, no personal data.
             // Must be a plain string: the plugin reads it before bindings are
             // evaluated, an empty User-Agent gets "Access blocked" tiles.
-            PluginParameter { name: "useragent"; value: "Wattfish (Sailfish OS)" }
+            PluginParameter {
+                name: "useragent"
+                value: "Wattfish (Sailfish OS; +https://github.com/hkirn/Wattfish-MG)"
+            }
         }
 
         MapQuickItem {

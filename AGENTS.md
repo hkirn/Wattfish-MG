@@ -307,7 +307,8 @@ Python 3.11 compatibility of app code: keep it parseable with
   `DialogHeader` logs `pageStack._pageStackIndicator` warnings when the app is
   started via SSH (environment issue, not ours).
 - **Map:** QtLocation 5.4 fork with the system plugin `osm`; its only
-  parameter is `useragent` (must name the app, OSM tile usage policy; must be
+  parameter is `useragent` (must name the app, OSM tile usage policy; contains the
+  project URL as contact, keep it stable; must be
   a **literal string**: a binding is still empty when the plugin reads it, and
   the server answers an empty User-Agent with "Access blocked" tiles), tile
   host and cache directory are fixed. The map is only created while the
