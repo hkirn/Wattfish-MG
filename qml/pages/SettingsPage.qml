@@ -45,128 +45,148 @@ Page {
         Column {
             id: column
             width: parent.width
+            spacing: Theme.paddingMedium
 
             PageHeader { title: qsTr("Settings") }
 
-            SectionHeader { text: qsTr("Vehicle") }
-            DetailItem { label: qsTr("Name"); value: app.vehicle.name || "–" }
-            DetailItem { label: qsTr("Model"); value: [app.vehicle.brand, app.vehicle.model]
-                                                       .filter(function(x) { return !!x }).join(" ") || "–" }
-            DetailItem { label: qsTr("VIN"); value: app.vehicle.id || "–" }
+            Card {
+                title: qsTr("Vehicle")
 
-            SectionHeader { text: qsTr("Security") }
+                Label {
+                    width: parent.width
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeLarge
+                    color: Theme.highlightColor
+                    text: app.vehicle.name || "–"
+                }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    text: [app.vehicle.brand, app.vehicle.model]
+                          .filter(function(x) { return !!x }).join(" ") || "–"
+                }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("VIN") + " " + (app.vehicle.id || "–")
+                }
+            }
 
-            DetailItem {
-                label: qsTr("Security code")
+            Card {
+                title: qsTr("Security code")
                 value: app.pinSet ? qsTr("active") : qsTr("not set")
-            }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryHighlightColor
-                text: qsTr("Optional. If set, the code is asked for before unlocking " +
-                           "the vehicle or opening the tailgate.")
-            }
-
-            Item { width: 1; height: Theme.paddingMedium }
-
-            ButtonLayout {
-                width: parent.width
+                Label {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("Optional. If set, the code is asked for before unlocking " +
+                               "the vehicle or opening the tailgate.")
+                }
                 Button {
                     visible: !app.pinSet
+                    width: parent.width
                     text: qsTr("Set code")
                     onClicked: app.editSecurityCode("set")
                 }
-                Button {
+                Row {
+                    id: codeRow
                     visible: app.pinSet
-                    text: qsTr("Change code")
-                    onClicked: app.editSecurityCode("change")
+                    width: parent.width
+                    spacing: Theme.paddingMedium
+                    Button {
+                        width: (codeRow.width - codeRow.spacing) / 2
+                        text: qsTr("Change")
+                        onClicked: app.editSecurityCode("change")
+                    }
+                    Button {
+                        width: (codeRow.width - codeRow.spacing) / 2
+                        text: qsTr("Remove")
+                        onClicked: app.editSecurityCode("clear")
+                    }
+                }
+            }
+
+            Card {
+                title: qsTr("Map and privacy")
+
+                TextSwitch {
+                    leftMargin: Theme.paddingLarge
+                    rightMargin: 0
+                    text: qsTr("Show map")
+                    description: qsTr("The map on the position page is loaded from the OpenStreetMap " +
+                                      "servers. They receive your IP address and the map section " +
+                                      "shown, and so learn roughly where your vehicle is. This only " +
+                                      "happens while the map is open. If switched off, the app shows " +
+                                      "only the coordinates and their age and does not contact " +
+                                      "OpenStreetMap.")
+                    automaticCheck: false
+                    checked: app.showMap
+                    onClicked: py.call("wattfish.backend.set_show_map", [!checked],
+                                       function(enabled) { app.showMap = enabled })
+                }
+            }
+
+            Card {
+                title: qsTr("Log")
+
+                TextSwitch {
+                    leftMargin: Theme.paddingLarge
+                    rightMargin: 0
+                    text: qsTr("Record API log")
+                    description: qsTr("Writes the communication with the vehicle library to a file in " +
+                                      "the app's private folder. Password, tokens, account, VIN and " +
+                                      "position are removed. Only for troubleshooting.")
+                    automaticCheck: false
+                    checked: page.apiLog.enabled
+                    onClicked: py.call("wattfish.backend.set_api_log", [!checked], page.updateApiLog)
+                }
+                Label {
+                    visible: page.apiLog.enabled || page.apiLog.size > 0
+                    width: parent.width
+                    wrapMode: Text.WrapAnywhere
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.highlightColor
+                    text: page.apiLog.path + " (" + page.sizeText(page.apiLog.size) + ")"
                 }
                 Button {
-                    visible: app.pinSet
-                    text: qsTr("Remove code")
-                    onClicked: app.editSecurityCode("clear")
+                    width: parent.width
+                    text: qsTr("Delete log")
+                    visible: page.apiLog.size > 0
+                    onClicked: Remorse.popupAction(page, qsTr("Deleting log"), function() {
+                        py.call("wattfish.backend.clear_api_log", [], page.updateApiLog)
+                    })
                 }
             }
 
-            SectionHeader { text: qsTr("Map and privacy") }
+            Card {
+                title: qsTr("About")
 
-            TextSwitch {
-                text: qsTr("Show map")
-                description: qsTr("The map on the position page is loaded from the OpenStreetMap " +
-                                  "servers. They receive your IP address and the map section " +
-                                  "shown, and so learn roughly where your vehicle is. This only " +
-                                  "happens while the map is open. If switched off, the app shows " +
-                                  "only the coordinates and their age and does not contact " +
-                                  "OpenStreetMap.")
-                automaticCheck: false
-                checked: app.showMap
-                onClicked: py.call("wattfish.backend.set_show_map", [!checked],
-                                   function(enabled) { app.showMap = enabled })
-            }
-
-            SectionHeader { text: qsTr("Log") }
-
-            TextSwitch {
-                text: qsTr("Record API log")
-                description: qsTr("Writes the communication with the vehicle library to a file in " +
-                                  "the app's private folder. Password, tokens, account, VIN and " +
-                                  "position are removed. Only for troubleshooting.")
-                automaticCheck: false
-                checked: page.apiLog.enabled
-                onClicked: py.call("wattfish.backend.set_api_log", [!checked], page.updateApiLog)
-            }
-
-            DetailItem {
-                label: qsTr("File")
-                value: page.apiLog.path
-                visible: page.apiLog.enabled || page.apiLog.size > 0
-            }
-            DetailItem {
-                label: qsTr("Size")
-                value: page.sizeText(page.apiLog.size)
-                visible: page.apiLog.enabled || page.apiLog.size > 0
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Delete log")
-                visible: page.apiLog.size > 0
-                onClicked: Remorse.popupAction(page, qsTr("Deleting log"), function() {
-                    py.call("wattfish.backend.clear_api_log", [], page.updateApiLog)
-                })
-            }
-
-            Item { width: 1; height: Theme.paddingMedium }
-
-            SectionHeader { text: qsTr("About") }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.highlightColor
-                textFormat: Text.StyledText
-                linkColor: Theme.primaryColor
-                onLinkActivated: Qt.openUrlExternally(link)
-                text: qsTr("Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). " +
-                           "Not affiliated with SAIC Motor or MG.").arg(app.version) +
-                      "<br><br>" +
-                      qsTr("Wattfish is free software under the MIT license. It uses %1 and further " +
-                           "open source libraries.")
-                        .arg("<a href=\"https://github.com/SAIC-iSmart-API/saic-python-client-ng\">saic-python-client-ng</a>")
-            }
-
-            Item { width: 1; height: Theme.paddingMedium }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Licenses")
-                onClicked: pageStack.push(Qt.resolvedUrl("LicensesPage.qml"))
+                Label {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    textFormat: Text.StyledText
+                    linkColor: Theme.primaryColor
+                    onLinkActivated: Qt.openUrlExternally(link)
+                    text: qsTr("Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). " +
+                               "Not affiliated with SAIC Motor or MG.").arg(app.version) +
+                          "<br><br>" +
+                          qsTr("Wattfish is free software under the MIT license. It uses %1 and further " +
+                               "open source libraries.")
+                            .arg("<a href=\"https://github.com/SAIC-iSmart-API/saic-python-client-ng\">saic-python-client-ng</a>")
+                }
+                Button {
+                    width: parent.width
+                    text: qsTr("Licenses")
+                    onClicked: pageStack.push(Qt.resolvedUrl("LicensesPage.qml"))
+                }
             }
         }
 

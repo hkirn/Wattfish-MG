@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "../pages"
 
 CoverBackground {
     readonly property var s: app.status
@@ -30,6 +31,12 @@ CoverBackground {
             font.pixelSize: Theme.fontSizeHuge
             font.family: Theme.fontFamilyHeading
             color: Theme.highlightColor
+        }
+        BatteryBar {
+            visible: hasSoc
+            width: parent.width
+            height: Theme.paddingSmall
+            soc: s.soc
         }
         Label {
             text: (s.range_km !== undefined && s.range_km !== null) ? Math.round(s.range_km) + " km" : ""

@@ -164,9 +164,12 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert (siehe
 
 ## Bedienung
 
-**Fahrzeugseite** – große Anzeige von Ladestand und Reichweite, darunter der
-Bereich *Zugang* (Verriegeln / Entriegeln / Heckklappe öffnen) und die
-vollständige Statusliste. Beim Laden steht die Ladeleistung unter dem
+**Fahrzeugseite** – Ladestand, Reichweite und Akkubalken, darunter der Bereich
+*Zugang* (Verriegeln / Entriegeln / Heckklappe öffnen). Eine Zeile darunter
+sagt, ob alles geschlossen ist; offene Türen, Fenster, Heckklappe oder
+Motorhaube stehen dort farbig, Antippen zeigt die Einzelheiten. Kacheln zeigen
+Temperaturen, Klimaanlage, Betriebszustand, Kilometerstand und 12-V-Batterie;
+nicht gemeldete Werte fehlen. Beim Laden steht die Ladeleistung unter dem
 Akkubalken (Wert der letzten Live-Aktualisierung). Nach links wischen öffnet
 *Klima & Heizung*, nochmaliges Wischen nach links *Position*.
 Herunterziehen-Menü: *Einstellungen*, *Position*, *Klima & Heizung*,
@@ -177,10 +180,12 @@ Sailfish-Rückgängig-Leiste, sodass ein versehentliches Antippen noch
 abgebrochen werden kann.
 
 **Klima & Heizung** – Temperatur (MG4: 17–31 °C) und Gebläsestufe wählen, dann
-*Starten* / *Übernehmen* / *Stoppen*; *Enteisen* startet die
-Frontscheiben-Enteisung. Die Heizungen nutzen Auswahllisten: Sitzheizung mit
-Stufen (aus, 1–3), Lenkrad- und Heckscheibenheizung mit aus/an. Alle
-Bedienelemente zeigen den Zustand, den das Auto meldet.
+*Starten*; läuft die Klimaanlage, stehen dort stattdessen *Stoppen* und
+*Übernehmen* (für neue Werte). *Enteisen* startet die Frontscheiben-Enteisung.
+Die Heizungen nutzen Auswahllisten: Sitzheizung mit Stufen (aus, 1–3),
+Lenkrad- und Heckscheibenheizung mit aus/an; laufende Heizungen erscheinen in
+einer warmen Farbe. Alle Bedienelemente zeigen den Zustand, den das Auto
+meldet.
 
 **Position** – Karte mit dem Auto, die Koordinaten, wann sie aufgezeichnet
 wurden und wie gut der GPS-Empfang war. Antippen öffnet die Karte im Vollbild,
@@ -194,7 +199,7 @@ mehreren Autos), der [Sicherheitscode](#sicherheitscode), *Karte anzeigen*
 [API-Protokoll](#api-protokoll), *Abmelden* und *Über* mit der Liste der
 [Lizenzen](#lizenzen).
 
-**Cover** – Ladestand, Reichweite und verriegelt/entriegelt/lädt (mit
+**Cover** – Ladestand mit Balken, Reichweite und verriegelt/entriegelt/lädt (mit
 Leistung); die Cover-Aktion aktualisiert die Daten.
 
 **Fehlermeldungen** – z. B. *Das Fahrzeug ist nicht erreichbar* (Auto schläft

@@ -207,7 +207,7 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 | Path | Content |
 |---|---|
 | `qml/wattfish.qml` | ApplicationWindow, shared state, Python bridge, event handlers |
-| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage` (position page attached), `PositionPage`, `MapPage` (full-screen map), `VehicleMap` (QtLocation map, only via `Loader`), `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
+| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage` (position page attached), `PositionPage`, `MapPage` (full-screen map), `VehicleMap` (QtLocation map, only via `Loader`), `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `Card` (rounded surface that groups content) and `ValueTile` (label + value), `BatteryBar` (also on the cover), `HeaterComboBox` (selection list in a card, warm colour while on; base of `OnOffComboBox`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
 | `qml/cover/CoverPage.qml` | cover (SoC, range, charging/lock state, refresh action) |
 | `python/wattfish/core/` | `models.py`, `provider.py` (interface), `errors.py`, `commands.py`, `schedule.py` |
 | `python/wattfish/providers/` | registry `__init__.py`, `saic/`, `fake/` |
@@ -386,6 +386,8 @@ Chronological; add new entries at the end.
 | 32 | Position page right of the climate page: fixed map preview with zoom buttons, full-screen map on tap (swipe back off there) | user's choice; a movable map collides with swiping back |
 | 33 | Map can be switched off, on by default, privacy explained in the settings; no own location, no address lookup | user's choice; the tile server learns the IP address and the rough position |
 | 34 | `wattfish-cli migrate` removed without replacement (`Obsoletes: mg4app` stays) | user's decision; MG4App (<= 0.2.0) data no longer needs to be taken over |
+| 35 | Vehicle page in the style of the map: `Card` surfaces, lock/unlock side by side, one line for doors/windows/tailgate/bonnet ("Everything closed" only if all were reported), tiles without unknown values | user's choice from a draft; confirmed on the phone |
+| 36 | Same card style on the climate, settings and position pages, battery bar on the cover; climate page with large temperature and an accent on the likely action (start while off, stop while on) | user's choice from the draft; forms, lists and license pages keep the plain Silica look |
 
 ## 9. Open items / ideas
 

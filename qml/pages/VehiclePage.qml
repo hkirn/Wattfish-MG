@@ -57,6 +57,50 @@ Page {
      */
     function boolText(v, yes, no) { return F.known(v) ? (v ? yes : no) : "–" }
 
+    property bool openingsExpanded: false   // details of doors, windows ... shown
+
+    /**
+     * List everything that is reported open.
+     * @returns {string[]} translated names, e.g. ["door front left", "tailgate"]
+     */
+    function openItems() {
+        var items = F.openParts(s.doors_open).map(function(k) { return qsTr("door %1").arg(sideName(k)) })
+        items = items.concat(F.openParts(s.windows_open).map(function(k) {
+            return qsTr("window %1").arg(sideName(k))
+        }))
+        if (s.tailgate_open) items.push(qsTr("tailgate"))
+        if (s.bonnet_open) items.push(qsTr("bonnet"))
+        return items
+    }
+
+    /**
+     * Summarise doors, windows, tailgate and bonnet in one line. Only claims
+     * that everything is closed if the vehicle reported all of them.
+     * @returns {string} translated text
+     */
+    function openingsText() {
+        var open = openItems()
+        if (open.length > 0) return qsTr("Open: %1").arg(open.join(", "))
+        var complete = openText(s.doors_open) !== "–" && openText(s.windows_open) !== "–"
+                       && F.known(s.tailgate_open) && F.known(s.bonnet_open)
+        return complete ? qsTr("Everything closed") : qsTr("Nothing reported open")
+    }
+
+    /**
+     * Values for the tiles; unknown ones are left out.
+     * @returns {Object[]} list of {label, value}
+     */
+    function tiles() {
+        return [
+            { known: F.known(s.interior_temp), label: qsTr("Interior"), value: F.number(s.interior_temp, 0, "°C") },
+            { known: F.known(s.exterior_temp), label: qsTr("Outside"), value: F.number(s.exterior_temp, 0, "°C") },
+            { known: F.known(s.climate_on), label: qsTr("Climate"), value: boolText(s.climate_on, qsTr("on"), qsTr("off")) },
+            { known: F.known(s.powered_on), label: qsTr("Power state"), value: boolText(s.powered_on, qsTr("on"), qsTr("off")) },
+            { known: F.known(s.odometer_km), label: qsTr("Odometer"), value: F.number(s.odometer_km, 0, "km") },
+            { known: F.known(s.battery_voltage), label: qsTr("12 V battery"), value: F.number(s.battery_voltage, 1, "V") }
+        ].filter(function(t) { return t.known })
+    }
+
     /**
      * Age of the shown data for the page header.
      * @returns {string} e.g. "Updated 5 minutes ago", empty without data
@@ -108,93 +152,96 @@ Page {
         Column {
             id: column
             width: parent.width
+            spacing: Theme.paddingMedium
 
             PageHeader {
                 title: app.vehicle.name || qsTr("Vehicle")
-                description: clock.tick >= 0 ? page.updatedText() : ""
+                description: app.busy ? app.operationText(app.busyOperation)
+                                      : (clock.tick >= 0 ? page.updatedText() : "")
             }
 
             ErrorBanner { }
 
             // ---- battery -------------------------------------------------------
-            Item {
-                width: parent.width
-                height: socLabel.height + rangeLabel.height + Theme.paddingLarge
+            Card {
+                Item {
+                    width: parent.width
+                    height: socLabel.height
 
-                Label {
-                    id: socLabel
-                    x: Theme.horizontalPageMargin
-                    text: F.known(page.s.soc) ? Math.round(page.s.soc) + " %" : "–"
-                    font.pixelSize: Theme.fontSizeHuge * 1.5
-                    font.family: Theme.fontFamilyHeading
-                    color: Theme.highlightColor
-                }
-                Label {
-                    id: rangeLabel
-                    anchors {
-                        top: socLabel.bottom
-                        left: socLabel.left
-                    }
-                    text: qsTr("Range %1").arg(F.number(page.s.range_km, 0, "km"))
-                    color: Theme.secondaryHighlightColor
-                    font.pixelSize: Theme.fontSizeMedium
-                }
-            }
-
-            ProgressBar {
-                width: parent.width
-                minimumValue: 0
-                maximumValue: 100
-                value: F.known(page.s.soc) ? page.s.soc : 0
-                label: page.s.charging ? app.chargingText(page.s) : (page.s.plugged_in ? qsTr("Plugged in") : "")
-            }
-
-            Item {
-                width: parent.width
-                height: busyRow.visible ? busyRow.height + Theme.paddingMedium : 0
-                Behavior on height { NumberAnimation { duration: 150 } }
-
-                Row {
-                    id: busyRow
-                    visible: app.busy
-                    x: Theme.horizontalPageMargin
-                    spacing: Theme.paddingMedium
-                    BusyIndicator {
-                        size: BusyIndicatorSize.ExtraSmall
-                        running: app.busy
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
                     Label {
-                        text: app.operationText(app.busyOperation)
+                        id: socLabel
+                        text: F.known(page.s.soc) ? Math.round(page.s.soc) + " %" : "–"
+                        font.pixelSize: Theme.fontSizeHuge * 1.5
+                        font.family: Theme.fontFamilyHeading
                         color: Theme.highlightColor
-                        font.pixelSize: Theme.fontSizeSmall
                     }
+                    Column {
+                        anchors {
+                            right: parent.right
+                            verticalCenter: socLabel.verticalCenter
+                        }
+                        Label {
+                            anchors.right: parent.right
+                            text: F.number(page.s.range_km, 0, "km")
+                            font.pixelSize: Theme.fontSizeExtraLarge
+                            color: Theme.highlightColor
+                        }
+                        Label {
+                            anchors.right: parent.right
+                            text: qsTr("Range")
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            color: Theme.secondaryHighlightColor
+                        }
+                    }
+                }
+
+                BatteryBar {
+                    width: parent.width
+                    soc: page.s.soc
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    text: page.s.charging ? app.chargingText(page.s)
+                                          : (page.s.plugged_in ? qsTr("Plugged in") : "")
                 }
             }
 
             // ---- access ----------------------------------------------------------
-            SectionHeader { text: qsTr("Access") }
-
-            DetailItem {
-                label: qsTr("Central locking")
+            Card {
+                id: access
+                title: qsTr("Access")
                 value: page.boolText(page.s.locked, qsTr("locked"), qsTr("unlocked"))
-            }
 
-            ButtonLayout {
-                width: parent.width
-                Button {
-                    text: qsTr("Lock")
-                    visible: app.has("lock")
-                    enabled: !app.busy
-                    onClicked: app.command({ type: "lock" })
+                Row {
+                    id: lockRow
+                    readonly property bool both: app.has("lock") && app.has("unlock")
+                    readonly property real buttonWidth: both ? (width - spacing) / 2 : width
+                    visible: app.has("lock") || app.has("unlock")
+                    width: parent.width
+                    spacing: Theme.paddingMedium
+
+                    Button {
+                        width: lockRow.buttonWidth
+                        text: qsTr("Lock")
+                        visible: app.has("lock")
+                        enabled: !app.busy
+                        onClicked: app.command({ type: "lock" })
+                    }
+                    Button {
+                        width: lockRow.buttonWidth
+                        text: qsTr("Unlock")
+                        visible: app.has("unlock")
+                        enabled: !app.busy
+                        onClicked: app.secureCommand({ type: "unlock" }, qsTr("Unlocking vehicle"), page)
+                    }
                 }
                 Button {
-                    text: qsTr("Unlock")
-                    visible: app.has("unlock")
-                    enabled: !app.busy
-                    onClicked: app.secureCommand({ type: "unlock" }, qsTr("Unlocking vehicle"), page)
-                }
-                Button {
+                    width: parent.width
                     text: qsTr("Open tailgate")
                     visible: app.has("tailgate")
                     enabled: !app.busy
@@ -202,57 +249,83 @@ Page {
                 }
             }
 
-            // ---- status ----------------------------------------------------------
-            SectionHeader { text: qsTr("Status") }
+            // ---- doors, windows, tailgate, bonnet ----------------------------------
+            Card {
+                visible: page.hasStatus
 
-            DetailItem {
-                label: qsTr("Power state")
-                visible: F.known(page.s.powered_on)
-                value: page.boolText(page.s.powered_on, qsTr("switched on"), qsTr("switched off"))
+                MouseArea {
+                    width: parent.width
+                    height: Math.max(summary.height, arrow.height)
+                    onClicked: page.openingsExpanded = !page.openingsExpanded
+
+                    Label {
+                        id: summary
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - arrow.width - Theme.paddingMedium
+                        wrapMode: Text.Wrap
+                        color: page.openItems().length > 0 ? Theme.errorColor : Theme.highlightColor
+                        text: page.openingsText()
+                    }
+                    Icon {
+                        id: arrow
+                        anchors {
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                        }
+                        source: "image://theme/icon-m-down"
+                        color: Theme.secondaryHighlightColor
+                        rotation: page.openingsExpanded ? 180 : 0
+                        Behavior on rotation { NumberAnimation { duration: 150 } }
+                    }
+                }
+
+                Column {
+                    visible: page.openingsExpanded
+                    width: parent.width
+                    DetailItem { label: qsTr("Doors"); value: page.openText(page.s.doors_open) }
+                    DetailItem { label: qsTr("Windows"); value: page.openText(page.s.windows_open) }
+                    DetailItem {
+                        label: qsTr("Tailgate")
+                        value: page.boolText(page.s.tailgate_open, qsTr("open"), qsTr("closed"))
+                    }
+                    DetailItem {
+                        label: qsTr("Bonnet")
+                        value: page.boolText(page.s.bonnet_open, qsTr("open"), qsTr("closed"))
+                    }
+                }
             }
 
-            DetailItem { label: qsTr("Doors"); value: page.openText(page.s.doors_open) }
-            DetailItem { label: qsTr("Windows"); value: page.openText(page.s.windows_open) }
-            DetailItem {
-                label: qsTr("Tailgate")
-                value: page.boolText(page.s.tailgate_open, qsTr("open"), qsTr("closed"))
-            }
-            DetailItem {
-                label: qsTr("Bonnet")
-                visible: F.known(page.s.bonnet_open)
-                value: page.boolText(page.s.bonnet_open, qsTr("open"), qsTr("closed"))
-            }
-            DetailItem {
-                label: qsTr("Climate")
-                value: page.boolText(page.s.climate_on, qsTr("on"), qsTr("off"))
-            }
-            DetailItem { label: qsTr("Interior"); value: F.number(page.s.interior_temp, 0, "°C") }
-            DetailItem { label: qsTr("Outside"); value: F.number(page.s.exterior_temp, 0, "°C") }
-            DetailItem { label: qsTr("Odometer"); value: F.number(page.s.odometer_km, 0, "km") }
-            DetailItem {
-                label: qsTr("12 V battery")
-                visible: F.known(page.s.battery_voltage)
-                value: F.number(page.s.battery_voltage, 1, "V")
-            }
+            // ---- other values ------------------------------------------------------
+            Grid {
+                id: grid
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                columns: page.isLandscape ? 3 : 2
+                spacing: Theme.paddingMedium
+                visible: page.hasStatus
 
-            Item { width: 1; height: Theme.paddingLarge }
+                Repeater {
+                    model: page.tiles()
+                    ValueTile {
+                        width: (grid.width - (grid.columns - 1) * grid.spacing) / grid.columns
+                        label: modelData.label
+                        value: modelData.value
+                    }
+                }
+            }
 
             Label {
-                visible: page.hasStatus && !app.statusFresh
+                visible: !app.statusFresh && !app.busy
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
-                text: qsTr("Showing the last values stored by the server. " +
-                           "Pull down and choose Refresh to wake up the vehicle.")
+                text: page.hasStatus
+                      ? qsTr("Showing the last values stored by the server. " +
+                             "Pull down and choose Refresh to wake up the vehicle.")
+                      : qsTr("No data yet. Pull down to refresh.")
             }
-        }
-
-        ViewPlaceholder {
-            enabled: !page.hasStatus && !app.busy
-            text: qsTr("No data yet")
-            hintText: qsTr("Pull down to refresh")
         }
 
         VerticalScrollDecorator { }

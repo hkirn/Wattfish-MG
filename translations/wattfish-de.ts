@@ -16,24 +16,12 @@
         <translation>Klimaanlage</translation>
     </message>
     <message>
-        <source>State</source>
-        <translation>Zustand</translation>
-    </message>
-    <message>
         <source>on</source>
         <translation>an</translation>
     </message>
     <message>
         <source>off</source>
         <translation>aus</translation>
-    </message>
-    <message>
-        <source>Interior</source>
-        <translation>Innen</translation>
-    </message>
-    <message>
-        <source>Temperature</source>
-        <translation>Temperatur</translation>
     </message>
     <message>
         <source>Fan speed</source>
@@ -90,6 +78,10 @@
     <message>
         <source>Commands are sent via the manufacturer&apos;s server and can take up to 30 seconds while the vehicle wakes up.</source>
         <translation>Befehle laufen über den Server des Herstellers und können bis zu 30 Sekunden dauern, während das Fahrzeug aufwacht.</translation>
+    </message>
+    <message>
+        <source>interior %1</source>
+        <translation>innen %1</translation>
     </message>
 </context>
 <context>
@@ -366,14 +358,6 @@
         <translation>Fahrzeug</translation>
     </message>
     <message>
-        <source>Name</source>
-        <translation>Name</translation>
-    </message>
-    <message>
-        <source>Model</source>
-        <translation>Modell</translation>
-    </message>
-    <message>
         <source>VIN</source>
         <translation>FIN</translation>
     </message>
@@ -384,10 +368,6 @@
     <message>
         <source>Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
         <translation>Wattfish %1 – inoffizielle Fernsteuerung für SAIC-Fahrzeuge (MG, Maxus). Keine Verbindung zu SAIC Motor oder MG.</translation>
-    </message>
-    <message>
-        <source>Security</source>
-        <translation>Sicherheit</translation>
     </message>
     <message>
         <source>Security code</source>
@@ -408,14 +388,6 @@
     <message>
         <source>Set code</source>
         <translation>Code festlegen</translation>
-    </message>
-    <message>
-        <source>Change code</source>
-        <translation>Code ändern</translation>
-    </message>
-    <message>
-        <source>Remove code</source>
-        <translation>Code entfernen</translation>
     </message>
     <message>
         <source>Wattfish is free software under the MIT license. It uses %1 and further open source libraries.</source>
@@ -446,14 +418,6 @@
         <translation>Schreibt die Kommunikation mit der Fahrzeug-Bibliothek in eine Datei im privaten Ordner der App. Passwort, Token, Konto, FIN und Position werden entfernt. Nur zur Fehlersuche.</translation>
     </message>
     <message>
-        <source>File</source>
-        <translation>Datei</translation>
-    </message>
-    <message>
-        <source>Size</source>
-        <translation>Größe</translation>
-    </message>
-    <message>
         <source>Delete log</source>
         <translation>Protokoll löschen</translation>
     </message>
@@ -472,6 +436,14 @@
     <message>
         <source>The map on the position page is loaded from the OpenStreetMap servers. They receive your IP address and the map section shown, and so learn roughly where your vehicle is. This only happens while the map is open. If switched off, the app shows only the coordinates and their age and does not contact OpenStreetMap.</source>
         <translation>Die Karte auf der Positionsseite wird von den Servern von OpenStreetMap geladen. Diese erhalten dabei deine IP-Adresse und den angezeigten Kartenausschnitt und erfahren so ungefähr, wo dein Auto steht. Das geschieht nur, solange die Karte geöffnet ist. Ist sie ausgeschaltet, zeigt die App nur Koordinaten und Alter der Position und nimmt keinen Kontakt zu OpenStreetMap auf.</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ändern</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
     </message>
 </context>
 <context>
@@ -535,10 +507,6 @@
         <translation>Fahrzeug</translation>
     </message>
     <message>
-        <source>Range %1</source>
-        <translation>Reichweite %1</translation>
-    </message>
-    <message>
         <source>Plugged in</source>
         <translation>Angesteckt</translation>
     </message>
@@ -577,10 +545,6 @@
     <message>
         <source>Opening tailgate</source>
         <translation>Heckklappe wird geöffnet</translation>
-    </message>
-    <message>
-        <source>Status</source>
-        <translation>Status</translation>
     </message>
     <message>
         <source>Windows</source>
@@ -635,32 +599,48 @@
         <translation>Angezeigt werden die zuletzt auf dem Server gespeicherten Werte. Zum Aufwecken des Fahrzeugs nach unten ziehen und „Aktualisieren“ wählen.</translation>
     </message>
     <message>
-        <source>No data yet</source>
-        <translation>Noch keine Daten</translation>
-    </message>
-    <message>
-        <source>Pull down to refresh</source>
-        <translation>Zum Aktualisieren nach unten ziehen</translation>
-    </message>
-    <message>
-        <source>Central locking</source>
-        <translation>Zentralverriegelung</translation>
-    </message>
-    <message>
         <source>Power state</source>
         <translation>Betriebszustand</translation>
     </message>
     <message>
-        <source>switched on</source>
-        <translation>eingeschaltet</translation>
-    </message>
-    <message>
-        <source>switched off</source>
-        <translation>ausgeschaltet</translation>
-    </message>
-    <message>
         <source>Position</source>
         <translation>Position</translation>
+    </message>
+    <message>
+        <source>door %1</source>
+        <translation>Tür %1</translation>
+    </message>
+    <message>
+        <source>window %1</source>
+        <translation>Fenster %1</translation>
+    </message>
+    <message>
+        <source>tailgate</source>
+        <translation>Heckklappe</translation>
+    </message>
+    <message>
+        <source>bonnet</source>
+        <translation>Motorhaube</translation>
+    </message>
+    <message>
+        <source>Open: %1</source>
+        <translation>Offen: %1</translation>
+    </message>
+    <message>
+        <source>Everything closed</source>
+        <translation>Alles geschlossen</translation>
+    </message>
+    <message>
+        <source>Nothing reported open</source>
+        <translation>Nichts offen gemeldet</translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation>Reichweite</translation>
+    </message>
+    <message>
+        <source>No data yet. Pull down to refresh.</source>
+        <translation>Noch keine Daten. Zum Aktualisieren nach unten ziehen.</translation>
     </message>
 </context>
 <context>

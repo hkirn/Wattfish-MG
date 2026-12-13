@@ -4,114 +4,105 @@
 <context>
     <name>ClimatePage</name>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="39"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="50"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="50"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="62"/>
         <source>Climate &amp; heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="58"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="72"/>
         <source>Climate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="64"/>
-        <source>State</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="65"/>
-        <location filename="../qml/pages/ClimatePage.qml" line="150"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="32"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="206"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="65"/>
-        <location filename="../qml/pages/ClimatePage.qml" line="149"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="32"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="205"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="69"/>
-        <source>Interior</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="76"/>
-        <source>Temperature</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="88"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="107"/>
         <source>Fan speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="102"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="142"/>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="102"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="142"/>
         <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="108"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="156"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="114"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="170"/>
         <source>Defrost</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="122"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="180"/>
         <source>Heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="129"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="184"/>
         <source>Seat front left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="130"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="185"/>
         <source>Seat front right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="150"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="113"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="206"/>
         <source>level %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="161"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="33"/>
+        <source>interior %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ClimatePage.qml" line="217"/>
         <source>Seat rear left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="162"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="218"/>
         <source>Seat rear right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="175"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="231"/>
         <source>Steering wheel heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="183"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="239"/>
         <source>Rear window heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ClimatePage.qml" line="197"/>
+        <location filename="../qml/pages/ClimatePage.qml" line="252"/>
         <source>Commands are sent via the manufacturer&apos;s server and can take up to 30 seconds while the vehicle wakes up.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -119,22 +110,22 @@
 <context>
     <name>CoverPage</name>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="10"/>
+        <location filename="../qml/cover/CoverPage.qml" line="11"/>
         <source>Wattfish</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="43"/>
+        <location filename="../qml/cover/CoverPage.qml" line="50"/>
         <source>Updating…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="45"/>
+        <location filename="../qml/cover/CoverPage.qml" line="52"/>
         <source>Locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="46"/>
+        <location filename="../qml/cover/CoverPage.qml" line="53"/>
         <source>Unlocked</source>
         <translation type="unfinished"></translation>
     </message>
@@ -195,12 +186,12 @@
 <context>
     <name>OnOffComboBox</name>
     <message>
-        <location filename="../qml/pages/OnOffComboBox.qml" line="24"/>
+        <location filename="../qml/pages/OnOffComboBox.qml" line="25"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/OnOffComboBox.qml" line="28"/>
+        <location filename="../qml/pages/OnOffComboBox.qml" line="29"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
@@ -306,37 +297,37 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="88"/>
+        <location filename="../qml/pages/PositionPage.qml" line="89"/>
         <source>Position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="147"/>
+        <location filename="../qml/pages/PositionPage.qml" line="146"/>
         <source>Vehicle position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="150"/>
+        <location filename="../qml/pages/PositionPage.qml" line="151"/>
         <source>Coordinates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="154"/>
+        <location filename="../qml/pages/PositionPage.qml" line="155"/>
         <source>Recorded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="157"/>
+        <location filename="../qml/pages/PositionPage.qml" line="158"/>
         <source>GPS reception</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="164"/>
+        <location filename="../qml/pages/PositionPage.qml" line="163"/>
         <source>Open in map app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="167"/>
+        <location filename="../qml/pages/PositionPage.qml" line="166"/>
         <source>No map app found.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -351,22 +342,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="191"/>
+        <location filename="../qml/pages/PositionPage.qml" line="189"/>
         <source>The map is not available on this device.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="192"/>
+        <location filename="../qml/pages/PositionPage.qml" line="190"/>
         <source>The map is switched off in the settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="199"/>
+        <location filename="../qml/pages/PositionPage.qml" line="196"/>
         <source>No position known</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PositionPage.qml" line="200"/>
+        <location filename="../qml/pages/PositionPage.qml" line="197"/>
         <source>Pull down and choose Refresh. This wakes up the vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -452,137 +443,112 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="49"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="50"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="51"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="53"/>
         <source>Vehicle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="52"/>
-        <source>Name</source>
+        <location filename="../qml/pages/SettingsPage.qml" line="104"/>
+        <source>Change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="53"/>
-        <source>Model</source>
+        <location filename="../qml/pages/SettingsPage.qml" line="109"/>
+        <source>Remove</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="55"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="75"/>
         <source>VIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="57"/>
-        <source>Security</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="60"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="80"/>
         <source>Security code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="61"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="81"/>
         <source>active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="61"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="81"/>
         <source>not set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="70"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="88"/>
         <source>Optional. If set, the code is asked for before unlocking the vehicle or opening the tailgate.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="80"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="94"/>
         <source>Set code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="85"/>
-        <source>Change code</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="90"/>
-        <source>Remove code</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="95"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="116"/>
         <source>Map and privacy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="98"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="121"/>
         <source>Show map</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="99"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="122"/>
         <source>The map on the position page is loaded from the OpenStreetMap servers. They receive your IP address and the map section shown, and so learn roughly where your vehicle is. This only happens while the map is open. If switched off, the app shows only the coordinates and their age and does not contact OpenStreetMap.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="111"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="136"/>
         <source>Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="114"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="141"/>
         <source>Record API log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="115"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="142"/>
         <source>Writes the communication with the vehicle library to a file in the app&apos;s private folder. Password, tokens, account, VIN and position are removed. Only for troubleshooting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="124"/>
-        <source>File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="129"/>
-        <source>Size</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="136"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="159"/>
         <source>Delete log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="138"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="161"/>
         <source>Deleting log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="145"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="168"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="156"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="178"/>
         <source>Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="159"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="181"/>
         <source>Wattfish is free software under the MIT license. It uses %1 and further open source libraries.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="168"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="187"/>
         <source>Licenses</source>
         <translation type="unfinished"></translation>
     </message>
@@ -637,189 +603,201 @@
     </message>
     <message>
         <location filename="../qml/pages/VehiclePage.qml" line="67"/>
+        <source>door %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="69"/>
+        <source>window %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="71"/>
+        <source>tailgate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="72"/>
+        <source>bonnet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="83"/>
+        <source>Open: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="86"/>
+        <source>Everything closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="86"/>
+        <source>Nothing reported open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="111"/>
         <source>Updated %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="87"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="131"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="96"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="140"/>
         <source>Climate &amp; heating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="102"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="146"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="113"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="158"/>
         <source>Vehicle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="138"/>
-        <source>Range %1</source>
+        <location filename="../qml/pages/VehiclePage.qml" line="327"/>
+        <source>No data yet. Pull down to refresh.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="149"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="210"/>
         <source>Plugged in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="176"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="217"/>
         <source>Access</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="214"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="285"/>
         <source>Doors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="180"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="218"/>
         <source>locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="91"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="135"/>
         <source>Position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="179"/>
-        <source>Central locking</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="180"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="218"/>
         <source>unlocked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="186"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="230"/>
         <source>Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="192"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="237"/>
         <source>Unlock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="195"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="240"/>
         <source>Unlocking vehicle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="198"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="245"/>
         <source>Open tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="201"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="248"/>
         <source>Opening tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="206"/>
-        <source>Status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="209"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="98"/>
         <source>Power state</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="211"/>
-        <source>switched on</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="211"/>
-        <source>switched off</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="215"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="286"/>
         <source>Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="217"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="288"/>
         <source>Tailgate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="218"/>
-        <location filename="../qml/pages/VehiclePage.qml" line="223"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="289"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="293"/>
         <source>open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="218"/>
-        <location filename="../qml/pages/VehiclePage.qml" line="223"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="289"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="293"/>
         <source>closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="221"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="292"/>
         <source>Bonnet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="226"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="97"/>
         <source>Climate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="227"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="97"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="98"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="227"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="97"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="98"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="229"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="95"/>
         <source>Interior</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="230"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="96"/>
         <source>Outside</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="231"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="99"/>
         <source>Odometer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="233"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="100"/>
         <source>12 V battery</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="247"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="191"/>
+        <source>Range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="325"/>
         <source>Showing the last values stored by the server. Pull down and choose Refresh to wake up the vehicle.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="254"/>
-        <source>No data yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="255"/>
-        <source>Pull down to refresh</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

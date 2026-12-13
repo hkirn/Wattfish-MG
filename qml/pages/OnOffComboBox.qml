@@ -4,12 +4,13 @@ import Sailfish.Silica 1.0
 // Off/on selection for heaters, looking like the seat heating level selection.
 // Shows the state reported by the car (`active`); choosing an entry emits
 // selected(switchOn) and the caller sends the command.
-ComboBox {
+HeaterComboBox {
     id: box
 
     property bool active: false
     signal selected(bool switchOn)
 
+    warm: active
     currentIndex: active ? 1 : 0
 
     // choosing an entry breaks the binding above: follow the car again

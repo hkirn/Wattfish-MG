@@ -155,10 +155,13 @@ The credentials are stored on the phone only (see
 
 ## Using the app
 
-**Vehicle page** – large state of charge display and range, followed by the
-*Access* section (lock / unlock / open tailgate) and the full status list.
-While charging, the charging power is shown below the battery bar (value of
-the last live refresh). Swipe left to open *Climate & heating*, swipe left
+**Vehicle page** – state of charge, range and battery bar, followed by the
+*Access* section (lock / unlock / open tailgate). Below it one line tells
+whether everything is closed; open doors, windows, tailgate or bonnet are
+listed there in colour, tap the line for the details. Tiles show temperatures,
+climate, power state, odometer and 12 V battery; values the car has not
+reported are left out. While charging, the charging power is shown below the
+battery bar (value of the last live refresh). Swipe left to open *Climate & heating*, swipe left
 again for *Position*. Pull-down menu: *Settings*, *Position*,
 *Climate & heating*, *Refresh*.
 
@@ -166,10 +169,11 @@ Without a security code, *Unlock* and *Open tailgate* show the usual Sailfish
 remorse timer, so an accidental tap can still be cancelled.
 
 **Climate & heating** – choose temperature (MG4: 17–31 °C) and fan speed, then
-*Start* / *Apply* / *Stop*; *Defrost* starts the windscreen defrost. Heaters
+*Start*; while the climate control is running, *Stop* and *Apply* (for new
+values) are shown instead. *Defrost* starts the windscreen defrost. Heaters
 use selection lists: seat heating with levels (off, 1–3), steering wheel and
-rear window heating with off/on. All controls show the state reported by the
-car.
+rear window heating with off/on; running heaters are shown in a warm colour.
+All controls show the state reported by the car.
 
 **Position** – a map with the vehicle, the coordinates, when they were
 recorded and how good the GPS reception was. Tap the map for a full-screen
@@ -183,7 +187,7 @@ several cars), the [security code](#security-code), *Show map* (see
 [API log](#api-log), *Log out* and *About* with the list of
 [licenses](#licenses).
 
-**Cover** – state of charge, range and locked/unlocked/charging (with power);
+**Cover** – state of charge with a bar, range and locked/unlocked/charging (with power);
 the cover action refreshes the data.
 
 **Error messages** – e.g. *The vehicle could not be reached* (car asleep or no

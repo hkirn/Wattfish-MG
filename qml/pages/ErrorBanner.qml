@@ -15,10 +15,10 @@ Item {
     Rectangle {
         anchors {
             fill: parent
-            leftMargin: Theme.horizontalPageMargin - Theme.paddingMedium
-            rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
+            leftMargin: Theme.horizontalPageMargin
+            rightMargin: Theme.horizontalPageMargin
         }
-        radius: Theme.paddingSmall
+        radius: Theme.paddingLarge
         color: Theme.rgba(Theme.errorColor, 0.15)
         border.color: Theme.rgba(Theme.errorColor, 0.5)
         border.width: 1
@@ -26,9 +26,9 @@ Item {
 
     Row {
         id: content
-        x: Theme.horizontalPageMargin
+        x: Theme.horizontalPageMargin + Theme.paddingLarge
         y: Theme.paddingMedium
-        width: parent.width - 2 * Theme.horizontalPageMargin
+        width: parent.width - 2 * x
         spacing: Theme.paddingMedium
 
         Label {

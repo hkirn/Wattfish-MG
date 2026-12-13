@@ -83,6 +83,7 @@ Page {
         Column {
             id: column
             width: parent.width
+            spacing: Theme.paddingMedium
 
             PageHeader {
                 title: qsTr("Position")
@@ -140,57 +141,53 @@ Page {
                 }
             }
 
-            Column {
-                width: parent.width
+            Card {
                 visible: page.hasPosition
+                title: qsTr("Vehicle position")
 
-                SectionHeader { text: qsTr("Vehicle position") }
-
-                DetailItem {
-                    label: qsTr("Coordinates")
-                    value: page.hasPosition ? page.coordinates() : "–"
-                }
-                DetailItem {
-                    label: qsTr("Recorded")
-                    value: clock.tick >= 0 ? page.timeText() : ""
-                }
-                DetailItem { label: qsTr("GPS reception"); value: page.receptionText() }
-
-                Item { width: 1; height: Theme.paddingLarge }
-
-                ButtonLayout {
+                Column {
                     width: parent.width
-                    Button {
-                        text: qsTr("Open in map app")
-                        onClicked: {
-                            if (!Qt.openUrlExternally("geo:" + page.s.latitude + "," + page.s.longitude)) {
-                                notice.text = qsTr("No map app found.")
-                                notice.show()
-                            }
-                        }
+                    DetailItem {
+                        label: qsTr("Coordinates")
+                        value: page.hasPosition ? page.coordinates() : "–"
                     }
-                    Button {
-                        text: qsTr("Copy coordinates")
-                        onClicked: {
-                            Clipboard.text = page.coordinates()
-                            notice.text = qsTr("Coordinates copied.")
+                    DetailItem {
+                        label: qsTr("Recorded")
+                        value: clock.tick >= 0 ? page.timeText() : ""
+                    }
+                    DetailItem { label: qsTr("GPS reception"); value: page.receptionText() }
+                }
+
+                Button {
+                    width: parent.width
+                    text: qsTr("Open in map app")
+                    onClicked: {
+                        if (!Qt.openUrlExternally("geo:" + page.s.latitude + "," + page.s.longitude)) {
+                            notice.text = qsTr("No map app found.")
                             notice.show()
                         }
                     }
                 }
-
-                Item { width: 1; height: Theme.paddingLarge }
-
-                Label {
-                    visible: !app.showMap || mapLoader.status === Loader.Error
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    wrapMode: Text.Wrap
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    text: app.showMap ? qsTr("The map is not available on this device.")
-                                      : qsTr("The map is switched off in the settings.")
+                Button {
+                    width: parent.width
+                    text: qsTr("Copy coordinates")
+                    onClicked: {
+                        Clipboard.text = page.coordinates()
+                        notice.text = qsTr("Coordinates copied.")
+                        notice.show()
+                    }
                 }
+            }
+
+            Label {
+                visible: page.hasPosition && (!app.showMap || mapLoader.status === Loader.Error)
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: app.showMap ? qsTr("The map is not available on this device.")
+                                  : qsTr("The map is switched off in the settings.")
             }
         }
 
