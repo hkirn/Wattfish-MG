@@ -101,7 +101,8 @@ wattfish-cli ───────────────▶  (same core)      
 
 QML calls the module functions at the bottom of `backend.py` (`startup`,
 `login`, `resume` (app start), `sync` (app back in the foreground), `select_vehicle`, `refresh`, `run_command(cmd, pin)`,
-`logout`, `licenses`, `security_status`, `set_pin`, `clear_pin`, `shutdown`).
+`logout`, `licenses`, `security_status`, `set_pin`, `clear_pin`, `set_show_map`,
+`shutdown`).
 
 **Status handling (backend)**
 
@@ -137,8 +138,13 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   read and not while an operation runs. The result is applied only if its
   data time is newer than the known status (the cache may lag behind a
   command). If it is more than `live_values_max_age` (10 min, user's choice) newer than the
-  last live status, all known values except the odometer are dropped first,
-  because the cache lacks e.g. charging data and interior temperature.
+  last live status, all known values except the odometer and the position are
+  dropped first, because the cache lacks e.g. charging data and interior
+  temperature. The position has its own time (`position_timestamp`).
+- The cached SAIC status contains **no position** (`gpsPosition` with null
+  values, seen in the API log); only live reads and command replies have one.
+  `POSITION_FIELDS` are always merged together, so that an old time never
+  appears at a new position. The position is not stored on disk.
 - `_update_vehicle_meta()` re-sends the `vehicle` event when a status changed
   the provider's capabilities (e.g. seat heating detected).
 
@@ -201,7 +207,7 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 | Path | Content |
 |---|---|
 | `qml/wattfish.qml` | ApplicationWindow, shared state, Python bridge, event handlers |
-| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage`, `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
+| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage` (position page attached), `PositionPage`, `MapPage` (full-screen map), `VehicleMap` (QtLocation map, only via `Loader`), `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
 | `qml/cover/CoverPage.qml` | cover (SoC, range, charging/lock state, refresh action) |
 | `python/wattfish/core/` | `models.py`, `provider.py` (interface), `errors.py`, `commands.py`, `schedule.py` |
 | `python/wattfish/providers/` | registry `__init__.py`, `saic/`, `fake/` |
@@ -300,6 +306,22 @@ Python 3.11 compatibility of app code: keep it parseable with
   theme icon `image://theme/icon-m-backspace` exists.
   `DialogHeader` logs `pageStack._pageStackIndicator` warnings when the app is
   started via SSH (environment issue, not ours).
+- **Map:** QtLocation 5.4 fork with the system plugin `osm`; its only
+  parameter is `useragent` (must name the app, OSM tile usage policy; must be
+  a **literal string**: a binding is still empty when the plugin reads it, and
+  the server answers an empty User-Agent with "Access blocked" tiles), tile
+  host and cache directory are fixed. The map is only created while the
+  position page is open and `app.showMap` is set (privacy, explained in the
+  settings); attached pages are created early, hence `PositionPage.opened`.
+  The attribution must stay visible; no prefetching or offline tiles.
+  Starts at zoom 18 (user's choice), the maximum of the plugin.
+  **Confirmed on the user's phone:** map, position, map switch and handing over the
+  position with a `geo:` URL to an installed map app (HERE).
+- **Checking QML on the host:** there is no `qmllint`, but all pages can be
+  loaded with the SDK target's Qt (`QT_QPA_PLATFORM=minimal`,
+  `QT_LOGGING_TO_CONSOLE=1`, `QQmlApplicationEngine` via Python `ctypes` in the
+  i486 target, stub `app`/`py`/`notice`). This finds syntax and type errors,
+  not layout or map problems.
 - **Licenses:** every bundled package needs its license in
   `python/vendor/LICENSES/<name>/` (`info.json` + texts). `vendor.sh`,
   `build_saic.py` and the spec handle it; a test checks all are present.
@@ -358,13 +380,16 @@ Chronological; add new entries at the end.
 | 29 | SAIC read timeout 15 s; `stop_ac` 502 documented as server-side (issue #1 closed) | API log with cause chain showed HTTP 502 from SAIC's gateway and a 5 s read timeout |
 | 30 | Cached status read when the app returns to the foreground, newer data only, never a live read | user saw newer data only after restarting the app; a live read each time would wake the car and drain the 12 V battery |
 | 31 | All functions documented incl. input data, checked by a test | user's rule |
+| 32 | Position page right of the climate page: fixed map preview with zoom buttons, full-screen map on tap (swipe back off there) | user's choice; a movable map collides with swiping back |
+| 33 | Map can be switched off, on by default, privacy explained in the settings; no own location, no address lookup | user's choice; the tile server learns the IP address and the rough position |
 
 ## 9. Open items / ideas
 
 - Timers for climate/heating: UI and execution backends (vehicle-side if
   `Feature.CLIMATE_SCHEDULE`, else systemd user timer / `timed` calling
   `wattfish-cli run-schedule <id>`).
-- Charging control (start/stop, target SoC, charging port lock), find my car.
+- Charging control (start/stop, target SoC, charging port lock), find my car
+  (horn/lights).
 - Cover action for locking was planned but not added (no suitable cover icon).
 - Interior temperature/odometer are missing right after app start until a
   live refresh (the cached status does not contain them).

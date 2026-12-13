@@ -10,6 +10,7 @@ ApplicationWindow {
     property bool ready: false
     property string version: ""
     property bool pinSet: false     // optional security code for unlock/tailgate
+    property bool showMap: false    // map allowed (settings), set at startup
     // last error of a command/refresh, shown by pages/ErrorBanner.qml until it is
     // closed, the next action starts or a command succeeds
     property string errorMessage: ""
@@ -156,6 +157,24 @@ ApplicationWindow {
         })
     }
 
+    /**
+     * Attach the page that is opened by swiping left (Sailfish attached page).
+     * Features arrive asynchronously, so pages call this when they become
+     * active and when the features change; does nothing on inactive pages.
+     * @param {Page} page  calling page; remembers the url in its "attachedUrl"
+     * @param {string} url  page relative to this file, empty = none
+     */
+    function attachPage(page, url) {
+        if (page.status !== PageStatus.Active) return
+        var next = pageStack.nextPage(page)
+        if (next && page.attachedUrl !== url) {
+            pageStack.popAttached()
+            next = null
+        }
+        if (url && !next) pageStack.pushAttached(Qt.resolvedUrl(url))
+        page.attachedUrl = url
+    }
+
     /** Log out and delete the login data. */
     function logout() { py.call("wattfish.backend.logout", []) }
 
@@ -296,6 +315,7 @@ ApplicationWindow {
                     providers = result.providers
                     version = result.version
                     pinSet = result.pin_set
+                    showMap = result.show_map
                     ready = true
                     if (result.configured) {
                         showVehiclePage()

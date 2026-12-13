@@ -61,6 +61,12 @@ class FakeProvider(VehicleProvider):
             seat_heating={s.value: 0 for s in Seat},
             steering_wheel_heating=False,
             rear_window_heating=False,
+            # public landmark (Brandenburg Gate), not a real car
+            latitude=52.51627,
+            longitude=13.37770,
+            position_timestamp=int(time.time()) - 720,
+            gps_fix=True,
+            gps_satellites=8,
         )
 
     @classmethod
@@ -125,6 +131,7 @@ class FakeProvider(VehicleProvider):
         """
         if fresh:
             await self._wait()
+            self.status.position_timestamp = int(time.time())
         self.status.timestamp = int(time.time())
         return VehicleStatus(**self.status.to_dict())
 

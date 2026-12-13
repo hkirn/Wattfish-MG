@@ -1,3 +1,19 @@
+* Sun Dec 13 2026 Wattfish 0.4.0-1
+- New page "Position" (swipe left on the climate page, or pull-down menu):
+  last known GPS position with its age, time and GPS reception on an
+  OpenStreetMap map with zoom buttons; tapping it opens a full-screen map that
+  can be moved freely. Buttons to open the position in a map app and to copy
+  the coordinates. The car only sends its position with live data (Refresh)
+- The map can be switched off (Settings -> Map and privacy); the setting
+  explains which data the OpenStreetMap servers receive
+- New dependencies from the Jolla repositories: QtLocation, QtPositioning,
+  the OpenStreetMap geoservices plugin and the Connman QML module
+- OpenStreetMap added to the Licenses page
+- When the app returns to the foreground it takes over newer values from the
+  server's cached status (at most once a minute, does not wake the car);
+  values missing there are dropped if they are more than 10 minutes older
+- All functions are documented in the code incl. their input data
+
 * Sun Dec 06 2026 Wattfish 0.3.4-1
 - API log: failed library calls are written with their complete cause chain
   (type, message and source location of every chained exception), because

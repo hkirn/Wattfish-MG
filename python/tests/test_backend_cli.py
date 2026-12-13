@@ -693,3 +693,37 @@ def test_sync_repeats_failed_app_start(synced):
     b._meta = None
     _sync(b)
     assert [e for e, _ in _drain(events)][:2] == ["vehicle", "status"]
+
+
+def test_position_survives_partial_and_cached_status(synced):
+    """The cache has no position: the known one stays with its own time."""
+    from wattfish.core.models import VehicleStatus
+
+    b, _, script, _ = synced
+    b._apply_status(VehicleStatus(latitude=52.5, longitude=13.4, position_timestamp=990,
+                                  gps_fix=True, gps_satellites=8, timestamp=1000), fresh=True)
+    script(VehicleStatus(soc=80.0, timestamp=9000))
+    _sync(b)
+    assert b._status.timestamp == 9000 and b._status.interior_temp is None
+    assert (b._status.latitude, b._status.position_timestamp) == (52.5, 990)
+    # a new position without a time must not inherit the old time
+    merged = b._status.merged_with(VehicleStatus(latitude=48.1, longitude=11.5))
+    assert merged.latitude == 48.1
+    assert merged.position_timestamp is None and merged.gps_satellites is None
+
+
+def test_show_map_preference(tmp_path):
+    """The map is allowed by default; the choice is stored and survives logout."""
+    store = ConfigStore(tmp_path / "cfg")
+    b = Backend(store=store, sender=lambda *a: None)
+    try:
+        assert b.startup()["show_map"] is True
+        assert b.set_show_map(False) is False
+        assert b.startup()["show_map"] is False
+        b.set_api_log(True)                       # other preferences do not reset it
+        assert store.load_preferences() == {"api_log": True, "show_map": False}
+        b.set_api_log(False)
+    finally:
+        b.shutdown()
+    store.clear()
+    assert store.load_preferences()["show_map"] is False

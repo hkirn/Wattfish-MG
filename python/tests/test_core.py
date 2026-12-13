@@ -118,6 +118,8 @@ def test_licenses_cover_all_bundled_packages():
         assert len(items[name]["text"]) > 100, name
     assert items["wattfish"]["license"] == "MIT"
     assert items["certifi"]["license"] == "MPL-2.0"
+    assert items["openstreetmap"]["license"] == "ODbL-1.0"     # map data, not bundled
+    assert "© OpenStreetMap contributors" in items["openstreetmap"]["text"]
 
 
 @pytest.mark.parametrize(
@@ -150,3 +152,9 @@ def test_command_confirmed_by_status(command, status, expected):
         expected: Expected result of ``confirmed_by``.
     """
     assert command.confirmed_by(status) is expected
+
+
+def test_map_user_agent_is_a_literal():
+    """A bound value reaches the map plugin empty and OpenStreetMap blocks it."""
+    qml = pathlib.Path(__file__).resolve().parents[2] / "qml" / "pages" / "VehicleMap.qml"
+    assert re.search(r'name: "useragent"; value: "Wattfish[^"]*" }', qml.read_text(encoding="utf-8"))

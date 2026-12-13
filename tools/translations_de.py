@@ -169,6 +169,34 @@ DE = {
     "%1 KB": "%1 KB",
     "Wattfish is free software under the MIT license. It uses %1 and further open source libraries.":
         "Wattfish ist freie Software unter der MIT-Lizenz. Verwendet werden %1 und weitere Open-Source-Bibliotheken.",
+    # position and map
+    "Position": "Position",
+    "Vehicle position": "Fahrzeugposition",
+    "Coordinates": "Koordinaten",
+    "Recorded": "Stand",
+    "today": "heute",
+    "GPS reception": "GPS-Empfang",
+    "good, %1 satellites": "gut, %1 Satelliten",
+    "weak, %1 satellites": "schwach, %1 Satelliten",
+    "available": "vorhanden",
+    "none, last known position": "keiner, letzte bekannte Position",
+    "Open in map app": "In Karten-App öffnen",
+    "No map app found.": "Keine Karten-App gefunden.",
+    "Copy coordinates": "Koordinaten kopieren",
+    "Coordinates copied.": "Koordinaten kopiert.",
+    "The map is not available on this device.": "Die Karte ist auf diesem Gerät nicht verfügbar.",
+    "The map is switched off in the settings.": "Die Karte ist in den Einstellungen ausgeschaltet.",
+    "No position known": "Keine Position bekannt",
+    "Pull down and choose Refresh. This wakes up the vehicle.":
+        "Nach unten ziehen und Aktualisieren wählen. Das weckt das Fahrzeug auf.",
+    "Close": "Schließen",
+    "To the vehicle": "Zum Auto",
+    "No internet connection – the map cannot be loaded.":
+        "Keine Internetverbindung – die Karte kann nicht geladen werden.",
+    "Map and privacy": "Karte und Datenschutz",
+    "Show map": "Karte anzeigen",
+    "The map on the position page is loaded from the OpenStreetMap servers. They receive your IP address and the map section shown, and so learn roughly where your vehicle is. This only happens while the map is open. If switched off, the app shows only the coordinates and their age and does not contact OpenStreetMap.":
+        "Die Karte auf der Positionsseite wird von den Servern von OpenStreetMap geladen. Diese erhalten dabei deine IP-Adresse und den angezeigten Kartenausschnitt und erfahren so ungefähr, wo dein Auto steht. Das geschieht nur, solange die Karte geöffnet ist. Ist sie ausgeschaltet, zeigt die App nur Koordinaten und Alter der Position und nimmt keinen Kontakt zu OpenStreetMap auf.",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "wattfish-de.ts"

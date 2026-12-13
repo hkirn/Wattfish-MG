@@ -141,13 +141,17 @@ class ConfigStore:
         """Read the preferences.
 
         Returns:
-            Dict with ``api_log`` (bool); defaults if the file is missing or damaged.
+            Dict with ``api_log`` (bool, default False) and ``show_map`` (bool,
+            default True); defaults if the file is missing or damaged.
         """
         try:
             data = json.loads(self.preferences_path.read_text(encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError):
             data = {}
-        return {"api_log": bool(data.get("api_log", False))}
+        return {
+            "api_log": bool(data.get("api_log", False)),
+            "show_map": bool(data.get("show_map", True)),
+        }
 
     def save_preferences(self, **changes: Any) -> dict[str, Any]:
         """Change some preferences and keep the others.

@@ -294,14 +294,27 @@ def _charging_power(mgmt: Any) -> float | None:
 def _gps(status: VehicleStatus, gps: Any) -> None:
     """Copy the position into ``status``; left unchanged if there is none.
 
+    The server's cached status has a ``gpsPosition`` whose values are all None.
+
     Args:
         status: Status to complete, changed in place.
-        gps: ``gpsPosition`` of a reply (coordinates in 1e-6 degrees), or None.
+        gps: ``gpsPosition`` of a reply (coordinates in 1e-6 degrees, time in
+            epoch seconds, ``gpsStatus`` 0/1 = no position fix, 2/3 = 2D/3D
+            fix), or None.
     """
-    pos = getattr(getattr(gps, "wayPoint", None), "position", None)
-    if pos is not None and pos.latitude and pos.longitude:
-        status.latitude = pos.latitude / 1_000_000
-        status.longitude = pos.longitude / 1_000_000
+    way_point = getattr(gps, "wayPoint", None)
+    pos = getattr(way_point, "position", None)
+    if pos is None or not pos.latitude or not pos.longitude:
+        return
+    latitude, longitude = pos.latitude / 1_000_000, pos.longitude / 1_000_000
+    if abs(latitude) > 90 or abs(longitude) > 180:
+        return
+    status.latitude = latitude
+    status.longitude = longitude
+    status.position_timestamp = gps.timeStamp or None
+    status.gps_fix = None if gps.gpsStatus is None else gps.gpsStatus >= 2
+    satellites = way_point.satellites
+    status.gps_satellites = satellites if satellites is not None and satellites >= 0 else None
 
 
 class _LoggedApi:
@@ -540,6 +553,7 @@ class SaicProvider(VehicleProvider):
             Feature.DEFROST,
             Feature.STEERING_WHEEL_HEATING,
             Feature.REAR_WINDOW_HEATING,
+            Feature.POSITION,
         }
         # Seat heating: the model configuration ("HeatedSeat": 1 = levels,
         # 2 = on/off, 0 = none) is not reliable (an MG4 with seat heating did

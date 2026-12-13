@@ -1,6 +1,6 @@
 # Wattfish – Kurzanleitung
 
-*Version 0.3.4 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
+*Version 0.4.0 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
 
 > Wattfish ist eine inoffizielle App und steht in keiner Verbindung zu SAIC
 > Motor, MG oder Jolla. Sie nutzt eine inoffizielle Schnittstelle, die sich
@@ -22,10 +22,13 @@ Passende Datei aus dem Release herunterladen – für aktuelle Telefone
 per USB meist `192.168.2.15`):
 
 ```
-scp wattfish-0.3.4-1.aarch64.rpm defaultuser@192.168.2.15:
+scp wattfish-0.4.0-1.aarch64.rpm defaultuser@192.168.2.15:
 ssh defaultuser@192.168.2.15
-devel-su pkcon -y install-local wattfish-0.3.4-1.aarch64.rpm
+devel-su pkcon -y install-local wattfish-0.4.0-1.aarch64.rpm
 ```
+
+Das Telefon braucht dabei Internet: Die Pakete für die Karte werden von Jolla
+nachgeladen.
 
 Wer den Quellcode hat, kann stattdessen `./deploy.sh` verwenden.
 Ein Update wird genauso installiert; Anmeldung und Sicherheitscode bleiben
@@ -49,7 +52,8 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert.
 - Darunter der Status: Betriebszustand (ein/aus), Türen, Fenster,
   Temperaturen, Kilometerstand u. a.
 - **Nach unten ziehen → *Aktualisieren*** holt die aktuellen Werte vom Auto.
-  Ohne Aktualisieren zeigt die App die letzten Werte vom Server.
+  Ohne Aktualisieren zeigt die App die letzten Werte vom Server. Kommt die App
+  aus dem Hintergrund zurück, übernimmt sie neuere Werte vom Server von selbst.
 
 **Klima & Heizung** – auf der Fahrzeugseite **nach links wischen**
 
@@ -57,6 +61,21 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert.
 - *Enteisen* startet die Frontscheiben-Enteisung.
 - Sitzheizung (Stufen), Lenkrad- und Heckscheibenheizung (aus/an) über die
   Auswahllisten. Die Sitzheizung erscheint nach dem ersten Aktualisieren.
+
+**Position** – auf der Klimaseite nochmals **nach links wischen** oder über das
+Menü der Fahrzeugseite
+
+- Karte mit dem Auto, Koordinaten, Alter der Position und GPS-Empfang. Nach dem
+  Start der App einmal *Aktualisieren* wählen, erst dann schickt das Auto seine
+  Position.
+- Antippen öffnet die Karte im Vollbild; dort lässt sie sich verschieben.
+  *Zum Auto* holt das Auto zurück in die Mitte.
+- *In Karten-App öffnen* übergibt die Position an eine installierte Karten-App,
+  *Koordinaten kopieren* legt sie in die Zwischenablage.
+- **Datenschutz:** Die Karte kommt von OpenStreetMap. Deren Server erhalten
+  deine IP-Adresse und den Kartenausschnitt, also ungefähr den Standort des
+  Autos. Abschalten unter **Einstellungen → Karte und Datenschutz**; dann zeigt
+  die App nur Koordinaten und Alter.
 
 **Cover** (App im Hintergrund): Ladestand, Reichweite und Zustand; die
 Cover-Aktion aktualisiert.

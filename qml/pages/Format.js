@@ -30,3 +30,10 @@ function openParts(map) {
     for (var k in map) if (map[k]) open.push(k)
     return open
 }
+
+/**
+ * Tell whether the vehicle status contains a GPS position.
+ * @param {Object} s  vehicle status, see core.models.VehicleStatus
+ * @returns {bool} true if both coordinates are known
+ */
+function hasPosition(s) { return known(s.latitude) && known(s.longitude) }

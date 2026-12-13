@@ -86,7 +86,7 @@ def test_backend_toggle_is_persisted(tmp_path, logdir):
         assert b.api_log_status()["enabled"] is False
         status = b.set_api_log(True)
         assert status["enabled"] is True and status["path"].endswith("wattfish.log")
-        assert store.load_preferences() == {"api_log": True}
+        assert store.load_preferences()["api_log"] is True
         apilog.call("saic", "login", (), {})
         assert b.api_log_status()["size"] > 0
         assert b.clear_api_log()["enabled"] is True        # clearing keeps it on
@@ -94,7 +94,7 @@ def test_backend_toggle_is_persisted(tmp_path, logdir):
     finally:
         b.shutdown()
     store.clear()                                           # logout keeps preferences
-    assert store.load_preferences() == {"api_log": False}
+    assert store.load_preferences()["api_log"] is False
 
 
 def test_cli_log_command(tmp_path, logdir, monkeypatch, capsys):

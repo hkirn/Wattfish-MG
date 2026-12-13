@@ -67,6 +67,7 @@ damit später weitere Marken oder APIs ergänzt werden können.
 | **Zugang** | Verriegeln, entriegeln, Heckklappe öffnen – Entriegeln und Heckklappe optional mit [Sicherheitscode](#sicherheitscode) geschützt |
 | **Klima** | Klimaanlage mit Zieltemperatur und Gebläsestufe starten/stoppen, Frontscheibe enteisen |
 | **Heizung** | Sitzheizung vorne (Stufen), Sitzheizung hinten (an/aus, falls vorhanden), Lenkrad- und Heckscheibenheizung |
+| **Position** | Letzte bekannte GPS-Position mit Alter und Empfang, Karte von OpenStreetMap (abschaltbar), in Karten-App öffnen, Koordinaten kopieren |
 | **Cover** | Ladestand, Reichweite, Ladeleistung und Schlosszustand auf dem Sailfish-Cover, mit Aktualisieren-Aktion |
 | **Sonstiges** | Deutsche und englische Oberfläche, Hoch- und Querformat, Demo-Fahrzeug zum Testen ohne Auto, Kommandozeilenwerkzeug |
 
@@ -99,8 +100,8 @@ und Ladeleistung.
 - Entwicklermodus zum Installieren des RPM (Einstellungen → Entwicklerwerkzeuge)
 
 Die Laufzeitabhängigkeiten (`pyotherside-qml-plugin-python3-qt5`, Python 3,
-Silica) kommen aus den Jolla-Repositories und werden von `pkcon` automatisch
-mitinstalliert.
+Silica, QtLocation mit dem OpenStreetMap-Plugin) kommen aus den
+Jolla-Repositories und werden von `pkcon` automatisch mitinstalliert.
 
 **Zum Bauen**
 
@@ -170,7 +171,8 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert (siehe
 Bereich *Zugang* (Verriegeln / Entriegeln / Heckklappe öffnen) und die
 vollständige Statusliste. Beim Laden steht die Ladeleistung unter dem
 Akkubalken (Wert der letzten Live-Aktualisierung). Nach links wischen öffnet
-*Klima & Heizung*. Herunterziehen-Menü: *Einstellungen*, *Klima & Heizung*,
+*Klima & Heizung*, nochmaliges Wischen nach links *Position*.
+Herunterziehen-Menü: *Einstellungen*, *Position*, *Klima & Heizung*,
 *Aktualisieren*.
 
 Ohne Sicherheitscode zeigen *Entriegeln* und *Heckklappe öffnen* die übliche
@@ -183,8 +185,15 @@ Frontscheiben-Enteisung. Die Heizungen nutzen Auswahllisten: Sitzheizung mit
 Stufen (aus, 1–3), Lenkrad- und Heckscheibenheizung mit aus/an. Alle
 Bedienelemente zeigen den Zustand, den das Auto meldet.
 
+**Position** – Karte mit dem Auto, die Koordinaten, wann sie aufgezeichnet
+wurden und wie gut der GPS-Empfang war. Antippen öffnet die Karte im Vollbild,
+dort lässt sie sich frei verschieben. Das Auto schickt seine Position nur mit
+den Live-Daten: nach dem Start der App einmal *Aktualisieren* wählen (weckt das
+Auto). In einer Tiefgarage kann die Position alt oder ungenau sein.
+
 **Einstellungen** – Fahrzeugdaten (Name, Modell, FIN), *Fahrzeug wechseln* (bei
-mehreren Autos), der [Sicherheitscode](#sicherheitscode), das optionale
+mehreren Autos), der [Sicherheitscode](#sicherheitscode), *Karte anzeigen*
+(siehe [Daten und Datenschutz](#daten-und-datenschutz)), das optionale
 [API-Protokoll](#api-protokoll), *Abmelden* und *Über* mit der Liste der
 [Lizenzen](#lizenzen).
 
@@ -275,14 +284,26 @@ Ausgaben nicht ungeprüft weitergeben.
 
 ## Daten und Datenschutz
 
-Alle Daten bleiben auf dem Telefon und gehen nur an die Cloud des Herstellers.
+Alle Daten bleiben auf dem Telefon und gehen nur an die Cloud des Herstellers –
+mit einer Ausnahme, der Karte:
+
+Die Karte auf der Seite *Position* wird von den Servern von
+[OpenStreetMap](https://www.openstreetmap.org/copyright) geladen. Diese
+erhalten dabei deine IP-Adresse und den angezeigten Kartenausschnitt und
+erfahren so ungefähr, wo dein Auto steht (siehe
+[Datenschutzerklärung](https://osmfoundation.org/wiki/Privacy_Policy) der
+OpenStreetMap Foundation). Das geschieht nur, solange die Karte geöffnet ist.
+Unter *Einstellungen → Karte und Datenschutz* lässt sich die Karte
+ausschalten; die App zeigt dann nur Koordinaten und Alter der Position und
+nimmt keinen Kontakt zu OpenStreetMap auf. Die Position wird nicht auf dem
+Telefon gespeichert.
 
 | Datei (in `~/.config/org.wattfish/wattfish/`) | Inhalt |
 |---|---|
 | `config.json` | Provider, Zugangsdaten (Benutzername, **Passwort im Klartext**, Region), gewähltes Fahrzeug |
 | `security.json` | Hash des Sicherheitscodes und Sperrzustand |
 | `schedules.json` | gespeicherte Timer |
-| `preferences.json` | App-Einstellungen (API-Protokoll an/aus), bleiben beim Abmelden erhalten |
+| `preferences.json` | App-Einstellungen (API-Protokoll an/aus, Karte an/aus), bleiben beim Abmelden erhalten |
 
 Alle Dateien werden mit Modus 0600 angelegt, der Ordner mit 0700. Die App
 läuft in der Sailjail-Sandbox und hat nur die Berechtigung `Internet`.
@@ -566,8 +587,12 @@ installiert und sind in der App unter *Einstellungen → Lizenzen* einsehbar.
 (`tools/collect_licenses.py`); die von pycryptodome und der SAIC-Library werden
 beim Bauen des RPM ergänzt.
 
-Aus dem System genutzt, aber nicht mitgeliefert: Python, PyOtherSide, Qt,
-Sailfish Silica und libsailfishapp.
+Aus dem System genutzt, aber nicht mitgeliefert: Python, PyOtherSide, Qt
+(inkl. QtLocation), Sailfish Silica und libsailfishapp.
+
+Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright),
+verfügbar unter der Open Database License (auch in der App unter
+*Einstellungen → Lizenzen* aufgeführt).
 
 ## Autor
 

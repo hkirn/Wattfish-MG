@@ -277,3 +277,48 @@ def test_read_timeout_is_raised(region, monkeypatch):
     monkeypatch.setattr(saic, "SaicApi", FakeSaicApi)
     saic.SaicProvider({"username": "a@b.c", "password": "x", "region": region})
     assert captured["config"].read_timeout == saic.READ_TIMEOUT == 15.0
+
+
+def _position(status=2, time=1700000000, satellites=8, latitude=52516270, longitude=13377700):
+    """Convert a raw GPS position of the library.
+
+    Args:
+        status: ``gpsStatus``, 0/1 = no fix, 2/3 = fix.
+        time: Epoch seconds.
+        satellites: Number of satellites.
+        latitude: 1e-6 degrees, None as in the server's cached status.
+        longitude: Like ``latitude``.
+
+    Returns:
+        The vehicle status with the position.
+    """
+    from saic_ismart_client_ng.api.schema import GpsPosition
+    from wattfish.core.models import VehicleStatus
+
+    point = GpsPosition.WayPoint
+    result = VehicleStatus()
+    saic._gps(result, GpsPosition(gpsStatus=status, timeStamp=time, wayPoint=point(
+        position=point.Position(latitude=latitude, longitude=longitude), satellites=satellites)))
+    return result
+
+
+def test_position_with_time_and_reception():
+    """Coordinates are converted to degrees, time and reception are kept."""
+    s = _position()
+    assert (s.latitude, s.longitude) == (52.51627, 13.3777)
+    assert s.position_timestamp == 1700000000
+    assert s.gps_fix is True and s.gps_satellites == 8
+    assert _position(status=0).gps_fix is False
+    assert _position(status=None, time=None).position_timestamp is None
+
+
+def test_position_missing_or_invalid():
+    """The cached status has an empty position; impossible values are dropped."""
+    from wattfish.core.models import VehicleStatus
+
+    empty = VehicleStatus()
+    assert _position(None, None, None, None, None) == empty
+    assert _position(latitude=0, longitude=0) == empty
+    assert _position(latitude=91_000_000) == empty
+    saic._gps(empty, None)
+    assert not empty.has_position

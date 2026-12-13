@@ -5,7 +5,7 @@ Name:       wattfish
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Remote control for MG / SAIC vehicles
-Version:    0.3.4
+Version:    0.4.0
 Release:    1
 License:    MIT
 Source0:    %{name}-%{version}.tar.bz2
@@ -13,6 +13,11 @@ Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp-launcher
 Requires:   pyotherside-qml-plugin-python3-qt5
 Requires:   python3-base
+# map on the position page
+Requires:   qt5-qtdeclarative-import-positioning
+Requires:   qt5-qtdeclarative-import-location
+Requires:   qt5-plugin-geoservices-osm
+Requires:   connman-qt5-declarative
 # Renamed from MG4App: replaces the old package on installation
 Obsoletes:  mg4app < 0.3.0
 BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2

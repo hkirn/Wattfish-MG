@@ -65,6 +65,7 @@ pixelated).*
 | **Access** | Lock, unlock, open tailgate – unlock and tailgate optionally protected by a [security code](#security-code) |
 | **Climate** | Start/stop climate with target temperature and fan speed, windscreen defrost |
 | **Heating** | Front seat heating (levels), rear seat heating (on/off, if available), steering wheel and rear window heating |
+| **Position** | Last known GPS position with its age and reception, OpenStreetMap map (can be switched off), open in a map app, copy coordinates |
 | **Cover** | State of charge, range, charging power and lock state on the Sailfish cover, with a refresh action |
 | **Misc** | English and German UI, portrait and landscape, demo vehicle for testing without a car, headless command line tool |
 
@@ -94,7 +95,7 @@ heating and charging power.
 - Developer mode for installing the RPM (Settings → Developer tools)
 
 Runtime dependencies (`pyotherside-qml-plugin-python3-qt5`, Python 3,
-Silica) come from the Jolla repositories and are pulled in automatically by
+Silica, QtLocation with its OpenStreetMap plugin) come from the Jolla repositories and are pulled in automatically by
 `pkcon`.
 
 **For building**
@@ -159,8 +160,9 @@ The credentials are stored on the phone only (see
 **Vehicle page** – large state of charge display and range, followed by the
 *Access* section (lock / unlock / open tailgate) and the full status list.
 While charging, the charging power is shown below the battery bar (value of
-the last live refresh). Swipe left to open *Climate & heating*. Pull-down menu:
-*Settings*, *Climate & heating*, *Refresh*.
+the last live refresh). Swipe left to open *Climate & heating*, swipe left
+again for *Position*. Pull-down menu: *Settings*, *Position*,
+*Climate & heating*, *Refresh*.
 
 Without a security code, *Unlock* and *Open tailgate* show the usual Sailfish
 remorse timer, so an accidental tap can still be cancelled.
@@ -171,8 +173,15 @@ use selection lists: seat heating with levels (off, 1–3), steering wheel and
 rear window heating with off/on. All controls show the state reported by the
 car.
 
+**Position** – a map with the vehicle, the coordinates, when they were
+recorded and how good the GPS reception was. Tap the map for a full-screen
+version that can be moved freely. The car only sends its position with live
+data: after starting the app choose *Refresh* once (wakes up the car). In an
+underground car park the position may be old or inaccurate.
+
 **Settings** – vehicle details (name, model, VIN), *Change vehicle* (with
-several cars), the [security code](#security-code), the optional
+several cars), the [security code](#security-code), *Show map* (see
+[Data and privacy](#data-and-privacy)), the optional
 [API log](#api-log), *Log out* and *About* with the list of
 [licenses](#licenses).
 
@@ -260,14 +269,24 @@ output unchecked.
 
 ## Data and privacy
 
-All data stays on the phone and is only sent to the manufacturer's cloud.
+All data stays on the phone and is only sent to the manufacturer's cloud –
+with one exception, the map:
+
+The map on the *Position* page is loaded from the servers of
+[OpenStreetMap](https://www.openstreetmap.org/copyright). They receive your IP
+address and the map section shown, and so learn roughly where your vehicle is
+(see the [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy) of
+the OpenStreetMap Foundation). This only happens while the map is open. Under
+*Settings → Map and privacy* you can switch the map off; the app then shows
+only the coordinates and their age and does not contact OpenStreetMap. The
+position is not stored on the phone.
 
 | File (in `~/.config/org.wattfish/wattfish/`) | Content |
 |---|---|
 | `config.json` | provider, login data (user name, **password in plain text**, region), selected vehicle |
 | `security.json` | hash of the security code and lockout state |
 | `schedules.json` | stored timers |
-| `preferences.json` | app preferences (API log on/off), kept on logout |
+| `preferences.json` | app preferences (API log on/off, map on/off), kept on logout |
 
 All files are created with mode 0600, the directory with 0700. The app runs
 inside the Sailjail sandbox with the `Internet` permission only.
@@ -540,8 +559,12 @@ app under *Settings → Licenses*.
 (`tools/collect_licenses.py`); those of pycryptodome and the SAIC library are
 added during the RPM build.
 
-Used from the system but not bundled: Python, PyOtherSide, Qt, Sailfish Silica
-and libsailfishapp.
+Used from the system but not bundled: Python, PyOtherSide, Qt (incl.
+QtLocation), Sailfish Silica and libsailfishapp.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+available under the Open Database License (also listed in the app under
+*Settings → Licenses*).
 
 ## Author
 

@@ -24,6 +24,7 @@ class Feature(str, enum.Enum):
     SEAT_HEATING_REAR = "seat_heating_rear"
     STEERING_WHEEL_HEATING = "steering_wheel_heating"
     REAR_WINDOW_HEATING = "rear_window_heating"
+    POSITION = "position"   # GPS position of the parked/driving vehicle
     # Timer executed by the vehicle/cloud itself (see core.schedule)
     CLIMATE_SCHEDULE = "climate_schedule"
 
@@ -79,6 +80,10 @@ class ClimateLimits:
         return asdict(self)
 
 
+#: Fields of ``VehicleStatus`` that only make sense together.
+POSITION_FIELDS = ("latitude", "longitude", "position_timestamp", "gps_fix", "gps_satellites")
+
+
 @dataclass
 class VehicleStatus:
     """Snapshot of the vehicle. Every field is optional: None = unknown."""
@@ -108,6 +113,10 @@ class VehicleStatus:
     rear_window_heating: bool | None = None
     latitude: float | None = None
     longitude: float | None = None
+    # belongs to latitude/longitude, see POSITION_FIELDS
+    position_timestamp: int | None = None  # epoch seconds of the GPS position
+    gps_fix: bool | None = None            # GPS reception when it was recorded
+    gps_satellites: int | None = None
     timestamp: int | None = None          # epoch seconds of the data
 
     def to_dict(self) -> dict[str, Any]:
@@ -120,6 +129,8 @@ class VehicleStatus:
         Args:
             other: Newer, possibly partial status. Its None and empty values are
                 ignored; door, window and seat maps are merged per entry.
+                A position replaces the old one including its time and GPS
+                details, so that an old time never appears at a new position.
 
         Returns:
             New status; neither input is changed.
@@ -132,7 +143,18 @@ class VehicleStatus:
                 data[key] = {**data.get(key, {}), **value}
             else:
                 data[key] = value
+        if other.has_position:
+            data.update(other.position_values())
         return VehicleStatus(**data)
+
+    @property
+    def has_position(self) -> bool:
+        """True if the status contains coordinates."""
+        return self.latitude is not None and self.longitude is not None
+
+    def position_values(self) -> dict[str, Any]:
+        """Return the fields that describe the GPS position (``POSITION_FIELDS``)."""
+        return {name: getattr(self, name) for name in POSITION_FIELDS}
 
 
 @dataclass

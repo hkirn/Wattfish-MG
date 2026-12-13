@@ -92,6 +92,22 @@ Page {
                 }
             }
 
+            SectionHeader { text: qsTr("Map and privacy") }
+
+            TextSwitch {
+                text: qsTr("Show map")
+                description: qsTr("The map on the position page is loaded from the OpenStreetMap " +
+                                  "servers. They receive your IP address and the map section " +
+                                  "shown, and so learn roughly where your vehicle is. This only " +
+                                  "happens while the map is open. If switched off, the app shows " +
+                                  "only the coordinates and their age and does not contact " +
+                                  "OpenStreetMap.")
+                automaticCheck: false
+                checked: app.showMap
+                onClicked: py.call("wattfish.backend.set_show_map", [!checked],
+                                   function(enabled) { app.showMap = enabled })
+            }
+
             SectionHeader { text: qsTr("Log") }
 
             TextSwitch {

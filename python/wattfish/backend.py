@@ -173,7 +173,8 @@ class Backend:
 
         Returns:
             Dict with ``configured`` (logged in and vehicle selected), ``provider``
-            (id), ``providers`` (list with form fields), ``version``, ``pin_set``.
+            (id), ``providers`` (list with form fields), ``version``, ``pin_set``,
+            ``show_map`` (map on the position page allowed).
         """
         return {
             "configured": self.config.is_complete and bool(self.config.vehicle_id),
@@ -181,6 +182,7 @@ class Backend:
             "providers": providers.describe_all(),
             "version": __version__,
             "pin_set": self.pins.is_set(),
+            "show_map": self.store.load_preferences()["show_map"],
         }
 
     def login(self, provider_id: str, settings: dict[str, Any]) -> None:
@@ -277,6 +279,8 @@ class Backend:
         it does not contain (charging, interior temperature, seat heating ...)
         are dropped once they are outdated, they would look current next to
         the new time. The odometer stays: it is still the last known value.
+        So does the position, which the cache lacks as well but which carries
+        its own time.
 
         Args:
             status: Status from the server's cache; ignored without a timestamp
@@ -289,7 +293,9 @@ class Backend:
                 return
             live = self._live_timestamp
             if live is None or status.timestamp - live > self.live_values_max_age:
-                self._status = VehicleStatus(odometer_km=known.odometer_km)
+                self._status = VehicleStatus(
+                    odometer_km=known.odometer_km, **known.position_values()
+                )
         self._apply_status(status, fresh=False)
 
     async def _announce_vehicle(self) -> None:
@@ -473,6 +479,18 @@ class Backend:
         """
         return self._pin_result(lambda: self.pins.clear(old))
 
+    # ---- preferences (synchronous) ---------------------------------------------
+    def set_show_map(self, enabled: bool) -> bool:
+        """Allow or forbid the map on the position page and remember the choice.
+
+        Args:
+            enabled: False = never contact the map server.
+
+        Returns:
+            The stored choice.
+        """
+        return self.store.save_preferences(show_map=bool(enabled))["show_map"]
+
     # ---- API log (synchronous) -------------------------------------------------
     def api_log_status(self) -> dict[str, Any]:
         """Return ``enabled``, ``path`` and ``size`` (bytes) of the API log."""
@@ -621,6 +639,18 @@ def set_pin(new: str, old: str | None = None) -> dict[str, Any]:
         Outcome, see :meth:`Backend._pin_result`.
     """
     return _get().set_pin(new, old)
+
+
+def set_show_map(enabled: bool) -> bool:
+    """Allow or forbid the map; see :meth:`Backend.set_show_map`.
+
+    Args:
+        enabled: False = never contact the map server.
+
+    Returns:
+        The stored choice.
+    """
+    return _get().set_show_map(enabled)
 
 
 def api_log_status() -> dict[str, Any]:

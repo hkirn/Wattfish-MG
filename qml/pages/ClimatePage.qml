@@ -9,6 +9,13 @@ Page {
     readonly property var s: app.status
     readonly property var seats: s.seat_heating || ({})
 
+    // page to the right
+    property string attachedUrl: ""
+    readonly property string wantedUrl: app.has("position") ? "pages/PositionPage.qml" : ""
+
+    onStatusChanged: app.attachPage(page, wantedUrl)
+    onWantedUrlChanged: app.attachPage(page, wantedUrl)
+
     /**
      * Heating level reported for a seat.
      * @param {string} seat  seat id, e.g. "front_left"

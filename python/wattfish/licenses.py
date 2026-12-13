@@ -21,6 +21,20 @@ _OWN_LICENSE_CANDIDATES = (
 )
 
 
+_OSM_TEXT = """\
+The map on the position page comes from OpenStreetMap.
+
+Map data © OpenStreetMap contributors, available under the Open Database \
+License (ODbL) 1.0.
+
+Copyright and license: https://www.openstreetmap.org/copyright
+License text: https://opendatacommons.org/licenses/odbl/1-0/
+
+The map is not part of Wattfish. It is loaded from the servers of the \
+OpenStreetMap Foundation while the map is open. It can be switched off in \
+the settings."""
+
+
 def _read_text(files: list[Path]) -> str:
     """Join license files to one text; unreadable files are skipped.
 
@@ -78,6 +92,21 @@ def own() -> dict[str, Any]:
     }
 
 
+def map_data() -> dict[str, Any]:
+    """Return the entry of the map data, same form as the others.
+
+    The data is loaded at runtime and not bundled, so there is no version and
+    the text refers to the license instead of containing it.
+    """
+    return {
+        "name": "OpenStreetMap",
+        "version": "",
+        "license": "ODbL-1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "text": _OSM_TEXT,
+    }
+
+
 def all_licenses() -> list[dict[str, Any]]:
-    """Return all entries for the Licenses page, Wattfish first."""
-    return [own(), *third_party()]
+    """Return all entries for the Licenses page: Wattfish, map data, libraries."""
+    return [own(), map_data(), *third_party()]

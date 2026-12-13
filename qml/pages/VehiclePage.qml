@@ -13,23 +13,13 @@ Page {
                                              || app.has("steering_wheel_heating")
                                              || app.has("rear_window_heating")
 
-    /**
-     * Attach or detach the climate page.
-     * Climate & heating is attached to the right of this page: swipe left to
-     * open it (Sailfish attached page). Features arrive asynchronously, so
-     * this runs when the page becomes active and when the features change.
-     */
-    function updateAttachedPage() {
-        if (status !== PageStatus.Active) return
-        var attached = pageStack.nextPage(page)
-        if (climateAvailable && !attached)
-            pageStack.pushAttached(Qt.resolvedUrl("ClimatePage.qml"))
-        else if (!climateAvailable && attached)
-            pageStack.popAttached()
-    }
+    // page to the right: climate & heating, which attaches the position page
+    property string attachedUrl: ""
+    readonly property string wantedUrl: climateAvailable ? "pages/ClimatePage.qml"
+                                        : app.has("position") ? "pages/PositionPage.qml" : ""
 
-    onStatusChanged: updateAttachedPage()
-    onClimateAvailableChanged: updateAttachedPage()
+    onStatusChanged: app.attachPage(page, wantedUrl)
+    onWantedUrlChanged: app.attachPage(page, wantedUrl)
 
     /**
      * Translate a door or window position.
@@ -96,6 +86,11 @@ Page {
             MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+            }
+            MenuItem {
+                text: qsTr("Position")
+                visible: app.has("position")
+                onClicked: pageStack.push(Qt.resolvedUrl("PositionPage.qml"))
             }
             MenuItem {
                 text: qsTr("Climate & heating")

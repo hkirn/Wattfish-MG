@@ -25,7 +25,7 @@ Page {
 
             PageHeader {
                 title: item.name || ""
-                description: (item.version || "") + " · " + (item.license || "")
+                description: [item.version, item.license].filter(function(x) { return !!x }).join(" · ")
             }
 
             Label {

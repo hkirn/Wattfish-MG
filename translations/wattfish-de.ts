@@ -145,6 +145,17 @@
     </message>
 </context>
 <context>
+    <name>MapPage</name>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>To the vehicle</source>
+        <translation>Zum Auto</translation>
+    </message>
+</context>
+<context>
     <name>OnOffComboBox</name>
     <message>
         <source>off</source>
@@ -208,6 +219,85 @@
     <message>
         <source>Next</source>
         <translation>Weiter</translation>
+    </message>
+</context>
+<context>
+    <name>PositionPage</name>
+    <message>
+        <source>today</source>
+        <translation>heute</translation>
+    </message>
+    <message>
+        <source>none, last known position</source>
+        <translation>keiner, letzte bekannte Position</translation>
+    </message>
+    <message>
+        <source>available</source>
+        <translation>vorhanden</translation>
+    </message>
+    <message>
+        <source>good, %1 satellites</source>
+        <translation>gut, %1 Satelliten</translation>
+    </message>
+    <message>
+        <source>weak, %1 satellites</source>
+        <translation>schwach, %1 Satelliten</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Vehicle position</source>
+        <translation>Fahrzeugposition</translation>
+    </message>
+    <message>
+        <source>Coordinates</source>
+        <translation>Koordinaten</translation>
+    </message>
+    <message>
+        <source>Recorded</source>
+        <translation>Stand</translation>
+    </message>
+    <message>
+        <source>GPS reception</source>
+        <translation>GPS-Empfang</translation>
+    </message>
+    <message>
+        <source>Open in map app</source>
+        <translation>In Karten-App öffnen</translation>
+    </message>
+    <message>
+        <source>No map app found.</source>
+        <translation>Keine Karten-App gefunden.</translation>
+    </message>
+    <message>
+        <source>Copy coordinates</source>
+        <translation>Koordinaten kopieren</translation>
+    </message>
+    <message>
+        <source>Coordinates copied.</source>
+        <translation>Koordinaten kopiert.</translation>
+    </message>
+    <message>
+        <source>The map is not available on this device.</source>
+        <translation>Die Karte ist auf diesem Gerät nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>The map is switched off in the settings.</source>
+        <translation>Die Karte ist in den Einstellungen ausgeschaltet.</translation>
+    </message>
+    <message>
+        <source>No position known</source>
+        <translation>Keine Position bekannt</translation>
+    </message>
+    <message>
+        <source>Pull down and choose Refresh. This wakes up the vehicle.</source>
+        <translation>Nach unten ziehen und Aktualisieren wählen. Das weckt das Fahrzeug auf.</translation>
     </message>
 </context>
 <context>
@@ -371,12 +461,31 @@
         <source>Deleting log</source>
         <translation>Protokoll wird gelöscht</translation>
     </message>
+    <message>
+        <source>Map and privacy</source>
+        <translation>Karte und Datenschutz</translation>
+    </message>
+    <message>
+        <source>Show map</source>
+        <translation>Karte anzeigen</translation>
+    </message>
+    <message>
+        <source>The map on the position page is loaded from the OpenStreetMap servers. They receive your IP address and the map section shown, and so learn roughly where your vehicle is. This only happens while the map is open. If switched off, the app shows only the coordinates and their age and does not contact OpenStreetMap.</source>
+        <translation>Die Karte auf der Positionsseite wird von den Servern von OpenStreetMap geladen. Diese erhalten dabei deine IP-Adresse und den angezeigten Kartenausschnitt und erfahren so ungefähr, wo dein Auto steht. Das geschieht nur, solange die Karte geöffnet ist. Ist sie ausgeschaltet, zeigt die App nur Koordinaten und Alter der Position und nimmt keinen Kontakt zu OpenStreetMap auf.</translation>
+    </message>
 </context>
 <context>
     <name>StartupPage</name>
     <message>
         <source>Starting…</source>
         <translation>Starte…</translation>
+    </message>
+</context>
+<context>
+    <name>VehicleMap</name>
+    <message>
+        <source>No internet connection – the map cannot be loaded.</source>
+        <translation>Keine Internetverbindung – die Karte kann nicht geladen werden.</translation>
     </message>
 </context>
 <context>
@@ -548,6 +657,10 @@
     <message>
         <source>switched off</source>
         <translation>ausgeschaltet</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
     </message>
 </context>
 <context>
