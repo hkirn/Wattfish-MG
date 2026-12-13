@@ -27,9 +27,9 @@ damit später weitere Marken oder APIs ergänzt werden können.
 
 ## Screenshots
 
-| Fahrzeug | Klima & Heizung | Einstellungen | Cover |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/vehicle.png" width="200" alt="Fahrzeugseite: Ladestand, Reichweite, Zugang und Kacheln mit weiteren Werten"> | <img src="docs/screenshots/climate.png" width="200" alt="Klima und Heizung: Temperatur, Gebläse, Starten, Enteisen und Heizungen"> | <img src="docs/screenshots/settings.png" width="200" alt="Einstellungen: Fahrzeug, Sicherheitscode, Karte und Datenschutz"> | <img src="docs/screenshots/cover.png" width="200" alt="App-Cover auf dem Startbildschirm mit Ladestand, Akkubalken und Reichweite"> |
+| Fahrzeug | Klima & Heizung | Position | Einstellungen | Cover |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/vehicle.png" width="200" alt="Fahrzeugseite: Ladestand, Reichweite, Zugang und Kacheln mit weiteren Werten"> | <img src="docs/screenshots/climate.png" width="200" alt="Klima und Heizung: Temperatur, Gebläse, Starten, Enteisen und Heizungen"> | <img src="docs/screenshots/position.png" width="200" alt="Position: Karte mit dem Auto, Zeitpunkt und GPS-Empfang (Koordinaten überdeckt)"> | <img src="docs/screenshots/settings.png" width="200" alt="Einstellungen: Fahrzeug, Sicherheitscode, Karte und Datenschutz"> | <img src="docs/screenshots/cover.png" width="200" alt="App-Cover auf dem Startbildschirm mit Ladestand, Akkubalken und Reichweite"> |
 
 *Aufgenommen auf einem Sailfish-OS-Telefon mit einem echten MG4 Electric
 (deutsche Oberfläche; die FIN ist verpixelt).*
@@ -492,7 +492,7 @@ devel-su journalctl -b --no-pager | grep -iE "wattfish|sailfish-qml|python" | ta
 ## Screenshots für diese README
 
 Die Bilder in `docs/screenshots/` (`vehicle.png`, `climate.png`,
-`settings.png`, `cover.png`) stammen vom Telefon: *Lauter* und *Leiser*
+`position.png`, `settings.png`, `cover.png`) stammen vom Telefon: *Lauter* und *Leiser*
 gleichzeitig drücken; Sailfish OS speichert den Screenshot unter
 `~/Pictures/Screenshots/`. Kopieren z. B. mit
 
@@ -502,8 +502,8 @@ scp defaultuser@192.168.2.15:Pictures/Screenshots/<datei>.png docs/screenshots/v
 
 Vor dem Commit auf etwa 540 px Breite verkleinern und keine persönlichen Daten
 veröffentlichen: die FIN auf der Einstellungsseite überdecken (weichgezeichnete
-Schrift lässt sich rekonstruieren) und die Positionsseite nicht verwenden, sie
-zeigt den Standort des Autos. Das Demo-Fahrzeug (`WATTFISH_DEMO=1`) ist eine
+Schrift lässt sich rekonstruieren) und bedenken, dass die Positionsseite den
+Standort des Autos zeigt. Das Demo-Fahrzeug (`WATTFISH_DEMO=1`) ist eine
 Alternative ohne echte Daten.
 
 ## Übersetzungen und Icon

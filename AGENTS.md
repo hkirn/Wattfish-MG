@@ -388,6 +388,7 @@ Chronological; add new entries at the end.
 | 34 | `wattfish-cli migrate` removed without replacement (`Obsoletes: mg4app` stays) | user's decision; MG4App (<= 0.2.0) data no longer needs to be taken over |
 | 35 | Vehicle page in the style of the map: `Card` surfaces, lock/unlock side by side, one line for doors/windows/tailgate/bonnet ("Everything closed" only if all were reported), tiles without unknown values | user's choice from a draft; confirmed on the phone |
 | 36 | Same card style on the climate, settings and position pages, battery bar on the cover; climate page with large temperature and an accent on the likely action (start while off, stop while on) | user's choice from the draft; forms, lists and license pages keep the plain Silica look |
+| 37 | README shows the position page with the real map, coordinates covered | explicitly approved by the user for this image; ask again before publishing any other location data |
 
 ## 9. Open items / ideas
 

@@ -25,9 +25,9 @@ can be added later.
 
 ## Screenshots
 
-| Vehicle | Climate & heating | Settings | Cover |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/vehicle.png" width="200" alt="Vehicle page: state of charge, range, access buttons and tiles with further values"> | <img src="docs/screenshots/climate.png" width="200" alt="Climate and heating: temperature, fan speed, start, defrost and heaters"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings: vehicle, security code, map and privacy"> | <img src="docs/screenshots/cover.png" width="200" alt="App cover on the home screen with state of charge, battery bar and range"> |
+| Vehicle | Climate & heating | Position | Settings | Cover |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/vehicle.png" width="200" alt="Vehicle page: state of charge, range, access buttons and tiles with further values"> | <img src="docs/screenshots/climate.png" width="200" alt="Climate and heating: temperature, fan speed, start, defrost and heaters"> | <img src="docs/screenshots/position.png" width="200" alt="Position: map with the vehicle, time and GPS reception (coordinates covered)"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings: vehicle, security code, map and privacy"> | <img src="docs/screenshots/cover.png" width="200" alt="App cover on the home screen with state of charge, battery bar and range"> |
 
 *Taken on a Sailfish OS phone with a real MG4 Electric (German UI; the VIN is
 pixelated).*
@@ -468,7 +468,7 @@ devel-su journalctl -b --no-pager | grep -iE "wattfish|sailfish-qml|python" | ta
 ## Screenshots for this README
 
 The images in `docs/screenshots/` (`vehicle.png`, `climate.png`,
-`settings.png`, `cover.png`) are taken on a phone: press *volume up* and
+`position.png`, `settings.png`, `cover.png`) are taken on a phone: press *volume up* and
 *volume down* at the same time; Sailfish OS saves the screenshot to
 `~/Pictures/Screenshots/`. Copy it with e.g.
 
@@ -478,7 +478,7 @@ scp defaultuser@192.168.2.15:Pictures/Screenshots/<file>.png docs/screenshots/ve
 
 Scale them down to about 540 px width before committing, and do not publish
 personal data: cover the VIN on the settings page (blurred text can be
-reconstructed) and do not use the position page, it shows where the car is. The
+reconstructed) and mind that the position page shows where the car is. The
 demo vehicle (`WATTFISH_DEMO=1`) is an alternative without real data.
 
 ## Translations and icon
