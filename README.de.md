@@ -29,7 +29,7 @@ damit später weitere Marken oder APIs ergänzt werden können.
 
 | Fahrzeug | Klima & Heizung | Einstellungen | Cover |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/vehicle.png" width="200" alt="Fahrzeugseite: Ladestand, Reichweite, Zugang und Status"> | <img src="docs/screenshots/climate.png" width="200" alt="Klima- und Heizungssteuerung"> | <img src="docs/screenshots/settings.png" width="200" alt="Einstellungen: Fahrzeug, Sicherheitscode, Über und Lizenzen"> | <img src="docs/screenshots/cover.png" width="200" alt="App-Cover auf dem Startbildschirm mit Ladestand und Reichweite"> |
+| <img src="docs/screenshots/vehicle.png" width="200" alt="Fahrzeugseite: Ladestand, Reichweite, Zugang und Kacheln mit weiteren Werten"> | <img src="docs/screenshots/climate.png" width="200" alt="Klima und Heizung: Temperatur, Gebläse, Starten, Enteisen und Heizungen"> | <img src="docs/screenshots/settings.png" width="200" alt="Einstellungen: Fahrzeug, Sicherheitscode, Karte und Datenschutz"> | <img src="docs/screenshots/cover.png" width="200" alt="App-Cover auf dem Startbildschirm mit Ladestand, Akkubalken und Reichweite"> |
 
 *Aufgenommen auf einem Sailfish-OS-Telefon mit einem echten MG4 Electric
 (deutsche Oberfläche; die FIN ist verpixelt).*
@@ -501,8 +501,9 @@ scp defaultuser@192.168.2.15:Pictures/Screenshots/<datei>.png docs/screenshots/v
 ```
 
 Vor dem Commit auf etwa 540 px Breite verkleinern und keine persönlichen Daten
-veröffentlichen: die FIN auf der Einstellungsseite unkenntlich machen und
-Standortdaten vermeiden. Das Demo-Fahrzeug (`WATTFISH_DEMO=1`) ist eine
+veröffentlichen: die FIN auf der Einstellungsseite überdecken (weichgezeichnete
+Schrift lässt sich rekonstruieren) und die Positionsseite nicht verwenden, sie
+zeigt den Standort des Autos. Das Demo-Fahrzeug (`WATTFISH_DEMO=1`) ist eine
 Alternative ohne echte Daten.
 
 ## Übersetzungen und Icon
