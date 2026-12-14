@@ -1,3 +1,17 @@
+* Mon Dec 14 2026 Wattfish 0.5.1-1
+- A failed command (e.g. "Lock") is only treated as successful if live data
+  from the car confirms it, no longer because of older values on the server
+- A damaged security code file no longer disables the code: unlocking and
+  opening the tailgate are refused until you log out and in again
+- Started without network: "Refresh" now also brings back the vehicle name and
+  the buttons
+- Own message for "no connection to the server"; a refused login leads to the
+  login page and is not repeated several times
+- Commands and refreshes run one after the other, logging out aborts them
+- A damaged configuration file no longer prevents the app from starting
+- Heater selections return to the state of the car if a command fails
+- Changing the vehicle no longer shows the values of the previous one
+
 * Sun Dec 13 2026 Wattfish 0.5.0-1
 - Refreshed look: the content of the main pages is grouped on rounded cards
 - Vehicle page: charge and range side by side, "Lock" and "Unlock" in one row,

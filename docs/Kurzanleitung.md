@@ -1,6 +1,6 @@
 # Wattfish – Kurzanleitung
 
-*Version 0.5.0 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
+*Version 0.5.1 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
 
 > Wattfish ist eine inoffizielle App und steht in keiner Verbindung zu SAIC
 > Motor, MG oder Jolla. Sie nutzt eine inoffizielle Schnittstelle, die sich
@@ -22,9 +22,9 @@ Passende Datei aus dem Release herunterladen – für aktuelle Telefone
 per USB meist `192.168.2.15`):
 
 ```
-scp wattfish-0.5.0-1.aarch64.rpm defaultuser@192.168.2.15:
+scp wattfish-0.5.1-1.aarch64.rpm defaultuser@192.168.2.15:
 ssh defaultuser@192.168.2.15
-devel-su pkcon -y install-local wattfish-0.5.0-1.aarch64.rpm
+devel-su pkcon -y install-local wattfish-0.5.1-1.aarch64.rpm
 ```
 
 Das Telefon braucht dabei Internet: Die Pakete für Karte und Darstellung
@@ -92,6 +92,8 @@ die Cover-Aktion aktualisiert.
   Zustand gleich mit; sonst fragt die App den Status danach ab.
 - **Fehlermeldungen** stehen in einem Kasten oben auf der Seite und bleiben,
   bis du sie schließt oder die nächste Aktion startest.
+  *Keine Verbindung zum Server* heißt meist, dass das Telefon offline ist:
+  Internet einschalten und **Aktualisieren** wählen.
 - **Zu viele Fernbefehle hintereinander** (beim MG4 z. B. drei Klimastarts in
   etwa 30 Minuten) sperrt das Auto weitere Fernbefehle. Abhilfe: einmal mit
   dem Schlüssel starten, ausschalten und verriegeln.
