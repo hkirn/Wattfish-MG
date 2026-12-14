@@ -89,6 +89,11 @@ DE = {
         "Angezeigt werden die zuletzt auf dem Server gespeicherten Werte. Zum Aufwecken des Fahrzeugs nach unten ziehen und „Aktualisieren“ wählen.",
     "Select vehicle": "Fahrzeug wählen",
     "No vehicles": "Keine Fahrzeuge",
+    "No connection to the server. Please check the internet connection and try again.":
+        "Keine Verbindung zum Server. Bitte die Internetverbindung prüfen und erneut versuchen.",
+    "The stored security code is damaged. Log out and log in again to remove it, then set a new one.":
+        "Der gespeicherte Sicherheitscode ist beschädigt. Melde dich ab und wieder an, um ihn zu "
+        "entfernen, und lege dann einen neuen fest.",
     "Login failed. Please check your credentials.": "Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.",
     "The vehicle could not be reached. Try again later.": "Das Fahrzeug ist nicht erreichbar. Bitte später erneut versuchen.",
     "The vehicle rejected the command.": "Das Fahrzeug hat den Befehl abgelehnt.",

@@ -14,6 +14,7 @@ ApplicationWindow {
     // last error of a command/refresh, shown by pages/ErrorBanner.qml until it is
     // closed, the next action starts or a command succeeds
     property string errorMessage: ""
+    property string errorOperation: ""  // operation errorMessage belongs to
     property var providers: []
     property var vehicles: []
     property var vehicle: ({})          // id, name, model, brand, features[], limits{}
@@ -32,6 +33,7 @@ ApplicationWindow {
 
     signal loginFailed(string code, string detail)
     signal commandFinished(string command)
+    signal commandDeferred()    // command waits for a warning that can be cancelled
 
     initialPage: Component { StartupPage { } }
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
@@ -75,7 +77,12 @@ ApplicationWindow {
      * Select the vehicle to show and control.
      * @param {string} id  id from the list of vehicles
      */
-    function selectVehicle(id) { py.call("wattfish.backend.select_vehicle", [id]) }
+    function selectVehicle(id) {
+        if (id !== vehicle.id) {    // never show the values of the previous vehicle
+            vehicle = ({}); status = ({}); features = []
+        }
+        py.call("wattfish.backend.select_vehicle", [id])
+    }
 
     /**
      * Read the vehicle status.
@@ -113,11 +120,14 @@ ApplicationWindow {
         property var cmd
         property string pin
         interval: 400
-        onTriggered: Remorse.popupAction(pageStack.currentPage,
-                                         qsTr("Vehicle is switched on – sending anyway"),
-                                         function() {
-                                             py.call("wattfish.backend.run_command", [cmd, pin])
-                                         })
+        onTriggered: {
+            commandDeferred()
+            Remorse.popupAction(pageStack.currentPage,
+                                qsTr("Vehicle is switched on – sending anyway"),
+                                function() {
+                                    py.call("wattfish.backend.run_command", [cmd, pin])
+                                })
+        }
     }
 
     /**
@@ -200,7 +210,11 @@ ApplicationWindow {
         case "pin_required":  return qsTr("Please enter the security code.")
         case "pin_wrong":     return qsTr("Wrong security code.")
         case "pin_locked":    return qsTr("Too many wrong attempts. Try again in %1 s.").arg(detail)
+        case "pin_damaged":   return qsTr("The stored security code is damaged. Log out and log in " +
+                                      "again to remove it, then set a new one.")
         case "pin_invalid":   return qsTr("The code must have 4 to 8 digits.")
+        case "no_connection": return qsTr("No connection to the server. Please check the internet " +
+                                      "connection and try again.")
         case "auth":          return qsTr("Login failed. Please check your credentials.")
         case "unreachable":   return qsTr("The vehicle could not be reached. Try again later.")
         case "vehicle_on":    return qsTr("The vehicle is switched on and refuses the command. " +
@@ -257,6 +271,8 @@ ApplicationWindow {
             // list: vehicles of the account [{id, name, model, brand}]
             setHandler("loggedIn", function(list) {
                 vehicles = list
+                // the login removes a damaged security code
+                call("wattfish.backend.security_status", [], function(s) { pinSet = s.pin_set })
                 if (list.length === 1) {
                     showVehiclePage()
                 } else if (list.length === 0) {
@@ -281,6 +297,8 @@ ApplicationWindow {
                 features = meta.features
                 limits = meta.limits
                 if (otherVehicle) climateTemperature = meta.limits.temp_default
+                // the app start failed before (e.g. no network) and was repeated
+                if (errorOperation === "resume") errorMessage = ""
             })
             // s: VehicleStatus as dict, fresh: true = directly from the car
             setHandler("status", function(s, fresh) {
@@ -308,6 +326,7 @@ ApplicationWindow {
                 }
                 // multi-line banner on the page instead of a short one-line Notice
                 errorMessage = errorText(code, operation, detail)
+                errorOperation = operation
             })
 
             importModule("wattfish.backend", function() {

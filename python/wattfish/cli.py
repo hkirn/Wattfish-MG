@@ -135,6 +135,8 @@ async def _login(store: ConfigStore, provider_id: str, settings: dict) -> int:
     config = AppConfig(provider=provider_id, settings=settings,
                        vehicle_id=vehicles[0].id if len(vehicles) == 1 else "")
     store.save(config)
+    if _pins(store).reset_if_damaged():
+        print("damaged security code removed, please set a new one", file=sys.stderr)
     print(f"saved to {store.path}")
     return 0
 

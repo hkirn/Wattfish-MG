@@ -4,20 +4,23 @@ The code is stored only as salted PBKDF2 hash in ``security.json`` (mode
 0600) next to the app configuration. Wrong attempts are rate limited: from
 the 3rd failure on the code is locked for 30 s, doubling with every further
 failure up to 15 min. A correct code resets the counter.
+
+If the file is damaged, the app cannot know the code any more. Protected
+commands are refused then (never silently allowed) until the user logs out and
+in again, which proves that they know the password of the vehicle account.
 """
 
 from __future__ import annotations
 
 import hashlib
 import hmac
-import json
 import math
-import os
 import secrets
 import time
 from typing import TYPE_CHECKING, Any
 
 from wattfish.core.errors import ProviderError
+from wattfish.storage import DamagedFileError, read_json, write_json
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -53,6 +56,12 @@ class PinInvalidError(PinError):
     """The new code does not have the required form."""
 
     code = "pin_invalid"
+
+
+class PinDamagedError(PinError):
+    """The stored code cannot be read; a new login resets it."""
+
+    code = "pin_damaged"
 
 
 class PinLockedError(PinError):
@@ -116,15 +125,34 @@ class PinStore:
 
     # ---- persistence ------------------------------------------------------
     def _load(self) -> dict[str, Any]:
-        """Read the file.
+        """Read and check the file.
 
         Returns:
-            Its content; empty (= no code set) if it is missing or damaged.
+            Its content; empty (= no code set) if there is no file.
+
+        Raises:
+            PinDamagedError: The file exists but is not usable.
         """
         try:
-            return json.loads(self.path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError):
+            data = read_json(self.path)
+        except DamagedFileError as exc:
+            raise PinDamagedError(str(exc)) from exc
+        if data is None:
             return {}
+        iterations = data.get("iterations", ITERATIONS)
+        try:
+            valid = (
+                bool(bytes.fromhex(data["salt"]))
+                and bool(bytes.fromhex(data["hash"]))
+                and isinstance(iterations, int) and iterations > 0
+                and isinstance(data.get("failed", 0), int)
+                and isinstance(data.get("locked_until", 0), (int, float))
+            )
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        if not valid:
+            raise PinDamagedError(f"{self.path.name}: invalid content")
+        return data
 
     def _save(self, data: dict[str, Any]) -> None:
         """Write the file (atomic, mode 0600).
@@ -132,21 +160,22 @@ class PinStore:
         Args:
             data: Complete new content.
         """
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(data, fh)
-        tmp.replace(self.path)
+        write_json(self.path, data)
 
     # ---- state --------------------------------------------------------------
     def is_set(self) -> bool:
-        """Tell whether a code is set."""
-        return "hash" in self._load()
+        """Tell whether a code is set; True as well if the file is damaged."""
+        try:
+            return bool(self._load())
+        except PinDamagedError:
+            return True
 
     def locked_seconds(self) -> int:
         """Return the remaining lock time in whole seconds, 0 = not locked."""
-        remaining = self._load().get("locked_until", 0) - self.clock()
+        try:
+            remaining = self._load().get("locked_until", 0) - self.clock()
+        except PinDamagedError:
+            return 0
         return max(0, math.ceil(remaining))
 
     def status(self) -> dict[str, Any]:
@@ -164,9 +193,10 @@ class PinStore:
             PinLockedError: Too many wrong attempts, also for a correct code.
             PinRequiredError: No code was entered.
             PinWrongError: The code is wrong; the attempt is counted.
+            PinDamagedError: The stored code cannot be read.
         """
         data = self._load()
-        if "hash" not in data:
+        if not data:
             return
         if (seconds := self.locked_seconds()) > 0:
             raise PinLockedError(seconds)
@@ -226,3 +256,16 @@ class PinStore:
             return
         self.verify(old)
         self.path.unlink(missing_ok=True)
+
+    def reset_if_damaged(self) -> bool:
+        """Remove an unusable file; only call it after a successful login.
+
+        Returns:
+            True if there was a damaged file, i.e. no code is set any more.
+        """
+        try:
+            self._load()
+        except PinDamagedError:
+            self.path.unlink(missing_ok=True)
+            return True
+        return False

@@ -11,18 +11,24 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any, TypeVar
 
+import httpx
 from saic_ismart_client_ng import SaicApi
 from saic_ismart_client_ng.api.vehicle.schema import BasicVehicleStatus
 from saic_ismart_client_ng.api.vehicle.climate.schema import (
     REAR_HEATED_SEAT_ON_LEVEL,
     HeatedSeat,
 )
-from saic_ismart_client_ng.exceptions import SaicApiException, SaicLogoutException
+from saic_ismart_client_ng.exceptions import (
+    SaicApiException,
+    SaicLogoutException,
+    SaicReturnCode,
+)
 from saic_ismart_client_ng.model import SaicApiConfiguration
 
 from wattfish import apilog
 from wattfish.core.errors import (
     AuthError,
+    NoConnectionError,
     ProviderError,
     RateLimitedError,
     RequestRejectedError,
@@ -51,6 +57,10 @@ R = TypeVar("R")
 # Seconds to wait for a reply. The library's default of 5 s is too short right
 # after the car was woken up (seen: ReadTimeout on the charging data).
 READ_TIMEOUT = 15.0
+
+# Failures of the connection itself. A read timeout is not part of it: the
+# server was reached but did not answer in time.
+_NO_CONNECTION = (httpx.NetworkError, httpx.ConnectTimeout)
 
 _REGIONS = {
     "mg_eu": SaicApiConfiguration.mg_eu,
@@ -441,6 +451,8 @@ class SaicProvider(VehicleProvider):
                 if attempt == 2:
                     raise AuthError(str(exc)) from exc
                 LOG.info("SAIC session expired, logging in again")
+            except ProviderError:  # from login(), already mapped
+                raise
             except SaicApiException as exc:
                 raise self._map_error(exc) from exc
             except ValueError as exc:
@@ -460,6 +472,8 @@ class SaicProvider(VehicleProvider):
             The matching error; the caller raises it.
         """
         message = getattr(exc, "saic_message", None) or str(exc)
+        if isinstance(exc.__cause__, _NO_CONNECTION):
+            return NoConnectionError(f"{type(exc.__cause__).__name__}: {exc.__cause__}")
         if exc.is_logged_out:
             return AuthError(message)
         if exc.is_vehicle_unreachable:
@@ -478,7 +492,8 @@ class SaicProvider(VehicleProvider):
 
         Raises:
             AuthError: The credentials were refused.
-            ProviderError: The server could not be reached.
+            NoConnectionError: The server could not be reached.
+            ProviderError: The server did not answer properly.
         """
         async with self._login_lock:
             if self._api.is_logged_in:
@@ -487,8 +502,11 @@ class SaicProvider(VehicleProvider):
                 await self._api.login()
             except SaicApiException as exc:
                 mapped = self._map_error(exc)
-                # an unspecific error during login almost always means bad credentials
-                if type(mapped) is ProviderError:
+                # An unspecific refusal by the server almost always means bad
+                # credentials. Technical failures (timeout, no usable reply ...)
+                # are different: there the library names a cause.
+                if (type(mapped) is ProviderError and exc.__cause__ is None
+                        and exc.return_code != SaicReturnCode.SERVICE_UNAVAILABLE):
                     mapped = AuthError(str(exc))
                 raise mapped from exc
             except Exception as exc:

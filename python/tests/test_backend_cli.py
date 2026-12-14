@@ -1,5 +1,7 @@
+import asyncio
 import json
 import queue
+from dataclasses import replace
 
 import pytest
 
@@ -262,7 +264,8 @@ def test_failed_live_status_after_command_falls_back(backend):
         """Stand-in whose live read always fails."""
         if fresh:
             raise VehicleUnreachableError("asleep")
-        return await original(vehicle_id, fresh=False)
+        status = await original(vehicle_id, fresh=False)
+        return replace(status, timestamp=status.timestamp + 60)   # newer than known
 
     provider.get_status = flaky
     original_lock = provider.lock
@@ -515,8 +518,6 @@ def _sync(b):
     Args:
         b: Backend to sync.
     """
-    import asyncio
-
     asyncio.run_coroutine_threadsafe(b._sync(), b.loop).result(timeout=5)
 
 
@@ -711,3 +712,141 @@ def test_show_map_preference(tmp_path):
         b.shutdown()
     store.clear()
     assert store.load_preferences()["show_map"] is False
+
+
+# ---- failures: no network, overlapping operations, damaged files -------------
+def test_old_cached_status_does_not_confirm_failed_command(backend):
+    """Lock failed, the car is unreachable: "locked" from the server is no proof."""
+    from wattfish.core.errors import VehicleUnreachableError
+    from wattfish.core.models import VehicleStatus
+
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    newer = b._status.timestamp + 60
+
+    async def lock(vehicle_id):
+        """Stand-in for a command without answer."""
+        raise VehicleUnreachableError("no reply")
+
+    async def cached_only(vehicle_id, *, fresh):
+        """Stand-in for a car that cannot be read live."""
+        if fresh:
+            raise VehicleUnreachableError("asleep")
+        return VehicleStatus(locked=True, timestamp=newer)
+
+    b.provider.lock = lock
+    b.provider.get_status = cached_only
+    b.run_command({"type": "lock"})
+    assert _until_result(events)[-1] == ("error", ("unreachable", "lock", "no reply"))
+
+
+def test_refresh_after_offline_start_sends_vehicle(backend):
+    """Started without network: the next refresh also brings name and features."""
+    from wattfish.core.errors import NoConnectionError
+
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    original = b.provider.list_vehicles
+
+    async def offline():
+        """Stand-in without network."""
+        raise NoConnectionError("offline")
+
+    b._meta = b._status = None
+    b.provider.list_vehicles = offline
+    b.resume()
+    assert _until_result(events)[-1] == ("error", ("no_connection", "resume", "offline"))
+    b.provider.list_vehicles = original
+    b.refresh(True)
+    assert events.wait_for("vehicle")[0]["features"]
+    events.wait_for("status")
+
+
+def test_operations_run_one_after_the_other(backend):
+    """Commands neither overlap nor overtake each other."""
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    provider, log = b.provider, []
+
+    def slow(name, locked):
+        """Create a stand-in command that takes a moment.
+
+        Args:
+            name: Name for the log.
+            locked: Lock state after the command.
+        """
+        async def run(vehicle_id):
+            """Record start and end."""
+            log.append(name + " start")
+            await asyncio.sleep(0.05)
+            provider.status.locked = locked
+            log.append(name + " end")
+        return run
+
+    provider.unlock, provider.lock = slow("unlock", False), slow("lock", True)
+    b.run_command({"type": "unlock"})
+    b.run_command({"type": "lock"})
+    assert events.wait_for("commandDone") == ("unlock",)
+    assert events.wait_for("commandDone") == ("lock",)
+    assert log == ["unlock start", "unlock end", "lock start", "lock end"]
+
+
+def test_logout_aborts_running_and_waiting_operations(backend):
+    """Nothing but the end of the busy state arrives after the logout."""
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    commands = []
+
+    async def endless(vehicle_id, *, fresh):
+        """Stand-in for a car that takes forever."""
+        await asyncio.sleep(60)
+
+    async def lock(vehicle_id):
+        """Record the command."""
+        commands.append("lock")
+
+    b.provider.get_status = endless
+    b.provider.lock = lock
+    b.refresh(True)
+    b.run_command({"type": "lock"})
+    b.logout()
+    events.wait_for("loggedOut")
+    rest = _collect(events, until_status=False, timeout=0.3)
+    assert {e for e, _ in rest} <= {"busy"}
+    assert commands == [] and b._active == 0 and not b._tasks
+
+
+def test_damaged_code_blocks_unlock_until_new_login(backend):
+    """A damaged code file never opens the car; a new login removes it."""
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    b.set_pin("2468")
+    b.pins.path.write_text("")
+    assert b.startup()["pin_set"] is True
+    b.run_command({"type": "unlock"}, "2468")
+    assert _until_result(events)[-1][1][0] == "pin_damaged"
+    b.login("demo", {"username": "me"})
+    events.wait_for("loggedIn")
+    assert b.security_status()["pin_set"] is False
+
+
+@pytest.mark.parametrize("content", [b"", b"null", b"[1]", b"\xff\xfe", b'{"settings": 5}'])
+def test_damaged_config_means_logged_out(tmp_path, content):
+    """The app starts with the login page instead of hanging.
+
+    Args:
+        tmp_path: Fixture.
+        content: Damaged content of both files.
+    """
+    (tmp_path / "config.json").write_bytes(content)
+    (tmp_path / "preferences.json").write_bytes(content)
+    b = Backend(store=ConfigStore(tmp_path), sender=lambda *a: None)
+    try:
+        assert b.startup()["configured"] is False
+    finally:
+        b.shutdown()

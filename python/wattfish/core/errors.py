@@ -7,6 +7,12 @@ class ProviderError(Exception):
     code = "provider_error"
 
 
+class NoConnectionError(ProviderError):
+    """The server cannot be reached, usually because the phone is offline."""
+
+    code = "no_connection"
+
+
 class AuthError(ProviderError):
     """Login failed or the session expired and could not be renewed."""
 

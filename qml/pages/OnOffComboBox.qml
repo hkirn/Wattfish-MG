@@ -11,14 +11,7 @@ HeaterComboBox {
     signal selected(bool switchOn)
 
     warm: active
-    currentIndex: active ? 1 : 0
-
-    // choosing an entry breaks the binding above: follow the car again
-    onActiveChanged: currentIndex = active ? 1 : 0
-    Connections {
-        target: app
-        onStatusChanged: box.currentIndex = box.active ? 1 : 0
-    }
+    reportedIndex: active ? 1 : 0
 
     menu: ContextMenu {
         MenuItem {

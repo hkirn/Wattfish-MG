@@ -4,6 +4,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest import mock
 
+import httpx
 import pytest
 
 pytest.importorskip("Crypto")  # pycryptodome is compiled in the RPM build
@@ -12,7 +13,7 @@ from saic_ismart_client_ng.api.vehicle.climate.schema import HeatedSeat  # noqa:
 from saic_ismart_client_ng.api.vehicle.schema import BasicVehicleStatus  # noqa: E402
 from saic_ismart_client_ng.exceptions import SaicApiException, SaicLogoutException  # noqa: E402
 
-from wattfish.core.errors import AuthError, VehicleUnreachableError  # noqa: E402
+from wattfish.core.errors import AuthError, ProviderError, VehicleUnreachableError  # noqa: E402
 from wattfish.core.models import ClimateRequest, Seat  # noqa: E402
 from wattfish.providers.saic import provider as saic  # noqa: E402
 
@@ -322,3 +323,42 @@ def test_position_missing_or_invalid():
     assert _position(latitude=91_000_000) == empty
     saic._gps(empty, None)
     assert not empty.has_position
+
+
+def _caused(exc, cause):
+    """Give an exception a cause, as the library does with "raise ... from".
+
+    Args:
+        exc: Exception of the library.
+        cause: Original exception.
+
+    Returns:
+        ``exc``.
+    """
+    exc.__cause__ = cause
+    return exc
+
+
+@pytest.mark.parametrize("exc, code", [
+    (_caused(SaicApiException("failed", 500), httpx.ConnectError("offline")), "no_connection"),
+    (_caused(SaicApiException("failed", 500), httpx.ConnectTimeout("slow")), "no_connection"),
+    (_caused(SaicApiException("failed", 500), httpx.ReadTimeout("slow")), "provider_error"),
+    (_caused(SaicApiException("<html>", 502), ValueError("no JSON")), "provider_error"),
+    (SaicApiException("service unavailable", 6), "provider_error"),
+    (SaicApiException("wrong password", 5), "auth"),
+    (SaicLogoutException("wrong password", 401), "auth"),
+])
+def test_login_errors(provider, exc, code):
+    """Only a refusal by the server counts as wrong credentials, tried once.
+
+    Args:
+        provider: Fixture.
+        exc: Exception of the library's login.
+        code: Expected error code.
+    """
+    provider._api.is_logged_in = False
+    provider._api.login.side_effect = exc
+    with pytest.raises(ProviderError) as info:
+        asyncio.run(provider.lock("VIN1"))
+    assert info.value.code == code
+    assert provider._api.login.await_count == 1

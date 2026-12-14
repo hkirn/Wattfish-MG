@@ -80,7 +80,8 @@ temperature, then disappear until the next *Refresh*. After a command the app sh
 car's reply contains it; otherwise it reads the live status – also when the
 command reported an error, because the car may have executed it anyway (the server sometimes answers with an error 500 although the car
 switched). If the status then shows the requested state, the command counts as
-successful and no error is shown.
+successful and no error is shown. Only live data counts for this: values stored
+on the server may be older than the command.
 
 Verified on a real MG4 Electric: status, climate (target temperature), seat
 heating and charging power.
@@ -190,8 +191,8 @@ several cars), the [security code](#security-code), *Show map* (see
 **Cover** – state of charge with a bar, range and locked/unlocked/charging (with power);
 the cover action refreshes the data.
 
-**Error messages** – e.g. *The vehicle could not be reached* (car asleep or no
-network) or *The vehicle rejected the command* followed by the server's reason
+**Error messages** – e.g. *No connection to the server* (phone offline), *The
+vehicle could not be reached* (car asleep or without network) or *The vehicle rejected the command* followed by the server's reason
 (for instance a door is open). While the car is switched on (ready, key
 inside) it refuses remote commands such as locking or climate; the app shows
 the *Power state* on the vehicle page, warns before sending (cancellable) and
@@ -207,7 +208,9 @@ the MG4 after three climate starts within about 30 minutes) the car blocks
 further remote commands; the app then says so: start the vehicle once with the
 key, switch it off and lock it – afterwards remote commands work again.
 If the login expires, the app logs in again automatically; if that fails
-(changed password) it returns to the login page.
+(changed password) it returns to the login page. Commands and refreshes run one
+after the other; logging out aborts what is still running, but a command already
+sent is not taken back.
 
 ## Security code
 
@@ -292,7 +295,9 @@ position is not stored on the phone.
 All files are created with mode 0600, the directory with 0700. The app runs
 inside the Sailjail sandbox with the `Internet` permission only.
 
-Logging out deletes `config.json`; the security code is kept.
+Logging out deletes `config.json`; the security code is kept. If `security.json`
+is damaged, unlocking and opening the tailgate are refused until you log out and
+in again, which removes the code; then set a new one.
 
 Apart from the optional [API log](#api-log), Wattfish writes to the system
 journal only when it shows an error.

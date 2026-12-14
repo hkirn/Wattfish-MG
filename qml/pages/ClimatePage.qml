@@ -191,13 +191,7 @@ Page {
                         label: modelData.name
                         enabled: !app.busy
                         warm: page.seatLevel(seat) > 0
-                        currentIndex: Math.min(page.seatLevel(seat), levels)
-                        // selecting an entry breaks the binding; follow the car again
-                        Connections {
-                            target: app
-                            onStatusChanged: seatCombo.currentIndex =
-                                             Math.min(page.seatLevel(seatCombo.seat), seatCombo.levels)
-                        }
+                        reportedIndex: Math.min(page.seatLevel(seat), levels)
                         menu: ContextMenu {
                             Repeater {
                                 model: seatCombo.levels + 1

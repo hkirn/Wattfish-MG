@@ -772,5 +772,13 @@
         <source>The vehicle is switched on and refuses the command. Switch it off and try again.</source>
         <translation>Das Fahrzeug ist eingeschaltet und lehnt den Befehl ab. Bitte ausschalten und erneut versuchen.</translation>
     </message>
+    <message>
+        <source>The stored security code is damaged. Log out and log in again to remove it, then set a new one.</source>
+        <translation>Der gespeicherte Sicherheitscode ist beschädigt. Melde dich ab und wieder an, um ihn zu entfernen, und lege dann einen neuen fest.</translation>
+    </message>
+    <message>
+        <source>No connection to the server. Please check the internet connection and try again.</source>
+        <translation>Keine Verbindung zum Server. Bitte die Internetverbindung prüfen und erneut versuchen.</translation>
+    </message>
 </context>
 </TS>

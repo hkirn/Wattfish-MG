@@ -6,11 +6,15 @@ Stored as JSON with mode 0600 in the Sailjail config directory
 
 from __future__ import annotations
 
-import json
+import logging
 import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+
+from wattfish.storage import DamagedFileError, read_json, write_json
+
+LOG = logging.getLogger(__name__)
 
 ORGANIZATION = "org.wattfish"
 APPLICATION = "wattfish"
@@ -48,6 +52,22 @@ class AppConfig:
         return bool(self.provider and self.settings)
 
 
+def _read_or_empty(path: Path) -> dict[str, Any]:
+    """Read a file the app can do without.
+
+    Args:
+        path: JSON file.
+
+    Returns:
+        Its content; empty if the file is missing or damaged.
+    """
+    try:
+        return read_json(path) or {}
+    except DamagedFileError as exc:
+        LOG.warning("ignoring damaged file %s", exc)
+        return {}
+
+
 class ConfigStore:
     """Reads and writes the configuration files of the app."""
 
@@ -66,15 +86,15 @@ class ConfigStore:
         Returns:
             The stored values; an empty config if the file is missing or damaged.
         """
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError):
+        data = _read_or_empty(self.path)
+        provider = data.get("provider", "")
+        settings = data.get("settings", {})
+        vehicle_id = data.get("vehicle_id", "")
+        if not (isinstance(provider, str) and isinstance(settings, dict)
+                and isinstance(vehicle_id, str)):
+            LOG.warning("ignoring invalid values in %s", self.path.name)
             return AppConfig()
-        return AppConfig(
-            provider=data.get("provider", ""),
-            settings=dict(data.get("settings", {})),
-            vehicle_id=data.get("vehicle_id", ""),
-        )
+        return AppConfig(provider=provider, settings=settings, vehicle_id=vehicle_id)
 
     def save(self, config: AppConfig) -> None:
         """Write the configuration (atomic, file mode 0600, directory 0700).
@@ -84,12 +104,7 @@ class ConfigStore:
         """
         self.directory.mkdir(parents=True, exist_ok=True)
         os.chmod(self.directory, 0o700)
-        tmp = self.path.with_suffix(".tmp")
-        # create with restrictive mode before writing the password into it
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(asdict(config), fh, indent=2)
-        tmp.replace(self.path)
+        write_json(self.path, asdict(config))
 
     def clear(self) -> None:
         """Delete the login data; code, timers and preferences are kept."""
@@ -113,10 +128,7 @@ class ConfigStore:
             Dict with ``api_log`` (bool, default False) and ``show_map`` (bool,
             default True); defaults if the file is missing or damaged.
         """
-        try:
-            data = json.loads(self.preferences_path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError):
-            data = {}
+        data = _read_or_empty(self.preferences_path)
         return {
             "api_log": bool(data.get("api_log", False)),
             "show_map": bool(data.get("show_map", True)),
@@ -132,10 +144,5 @@ class ConfigStore:
             All preferences after the change.
         """
         prefs = {**self.load_preferences(), **changes}
-        self.directory.mkdir(parents=True, exist_ok=True)
-        tmp = self.preferences_path.with_suffix(".tmp")
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(prefs, fh, indent=2)
-        tmp.replace(self.preferences_path)
+        write_json(self.preferences_path, prefs)
         return prefs

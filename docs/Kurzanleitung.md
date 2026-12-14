@@ -109,6 +109,8 @@ Unter **Einstellungen → Sicherheitscode** lässt sich ein Zahlencode (4–8 Zi
 festlegen. Dann fragen *Entriegeln* und *Heckklappe öffnen* diesen Code ab.
 Nach drei Fehlversuchen wird die Eingabe kurz gesperrt (30 Sekunden,
 danach länger). Ändern und Entfernen erfordern den aktuellen Code.
+Meldet die App einen beschädigten Sicherheitscode, melde dich ab und wieder an
+und lege ihn neu fest.
 
 ## 6. Bei Problemen: API-Protokoll
 

@@ -103,6 +103,11 @@ class Backend:
         self._last_read = 0.0                    # wall clock of the last status read
         self._active = 0                         # running operations (loop thread only)
         self._syncing = False
+        # Operations run one after the other in the order they were started, so
+        # that commands do not overlap and an older reply never overwrites the
+        # status of a newer one. Both are only used on the loop thread.
+        self._operation_lock = asyncio.Lock()
+        self._tasks: set[asyncio.Task[Any]] = set()  # running or waiting
         # Vehicle description last sent to QML ("vehicle" event)
         self._meta: dict[str, Any] | None = None
         self.loop = asyncio.new_event_loop()
@@ -110,12 +115,18 @@ class Backend:
         self._thread.start()
 
     # ---- infrastructure ---------------------------------------------------
-    def _submit(self, operation: str, coro: Coroutine[Any, Any, Any]) -> Any:
+    def _submit(
+        self, operation: str, coro: Coroutine[Any, Any, Any], *, cancel_others: bool = False
+    ) -> Any:
         """Run ``coro`` on the loop; report busy state and errors to QML.
+
+        Waits until the operations started before are finished.
 
         Args:
             operation: Name for the busy state and error events, e.g. "refresh".
             coro: Coroutine to run.
+            cancel_others: True = abort the operations started before instead of
+                waiting for them. A command already sent is not taken back.
 
         Returns:
             ``concurrent.futures.Future``; its result is None if ``coro`` failed.
@@ -123,10 +134,16 @@ class Backend:
 
         async def wrapper() -> Any:
             """Await ``coro`` and turn its exceptions into ``error`` events."""
+            task = asyncio.current_task()
+            if cancel_others:
+                for other in self._tasks:
+                    other.cancel()
+            self._tasks.add(task)
             self._active += 1
             self.send("busy", True, operation)
             try:
-                return await coro
+                async with self._operation_lock:
+                    return await coro
             except PinLockedError as exc:
                 self.send("error", exc.code, operation, str(exc.seconds))
             except ProviderError as exc:
@@ -135,6 +152,8 @@ class Backend:
                 LOG.exception("%s failed", operation)
                 self.send("error", "internal", operation, f"{type(exc).__name__}: {exc}")
             finally:
+                coro.close()  # no effect unless cancelled while still waiting
+                self._tasks.discard(task)
                 self._active -= 1
                 self.send("busy", False, operation)
             return None
@@ -212,6 +231,7 @@ class Backend:
             if len(vehicles) == 1:
                 self.config.vehicle_id = vehicles[0].id
             self.store.save(self.config)
+            self.pins.reset_if_damaged()  # the user proved to own the account
             self.send("loggedIn", [v.to_dict() for v in vehicles])
             if self.config.vehicle_id:
                 await self._announce_vehicle()
@@ -229,6 +249,7 @@ class Backend:
             if vehicle_id != self.config.vehicle_id:
                 self._status = None
                 self._live_timestamp = None
+                self._meta = None
             self.config.vehicle_id = vehicle_id
             self.store.save(self.config)
             await self._announce_vehicle()
@@ -256,9 +277,12 @@ class Backend:
         if self._syncing or self._active or recently:
             return
         self._syncing = True
+        task = asyncio.current_task()
+        self._tasks.add(task)
         try:
             if self._meta is None:  # app start failed, e.g. without network
-                await self._announce_vehicle()
+                async with self._operation_lock:
+                    await self._announce_vehicle()
                 return
             provider = self._require_provider()
             vehicle_id = self.config.vehicle_id
@@ -270,6 +294,7 @@ class Backend:
         except Exception:  # noqa: BLE001 - never bother the user with it
             LOG.warning("sync failed", exc_info=True)
         finally:
+            self._tasks.discard(task)
             self._syncing = False
 
     def _apply_cached_if_newer(self, status: VehicleStatus) -> None:
@@ -300,6 +325,11 @@ class Backend:
 
     async def _announce_vehicle(self) -> None:
         """Send the vehicle description and the cached status to QML."""
+        await self._send_vehicle()
+        await self._refresh(fresh=False)
+
+    async def _send_vehicle(self) -> None:
+        """Read the vehicle list and send the description of the selected one."""
         provider = self._require_provider()
         vehicles = await provider.list_vehicles()  # also fills provider caches
         meta = self._vehicle_meta()
@@ -308,17 +338,25 @@ class Backend:
             meta.update(name=info.name, model=info.model, brand=info.brand)
         self._meta = meta
         self.send("vehicle", meta)
-        await self._refresh(fresh=False)
 
-    async def _refresh(self, *, fresh: bool) -> None:
+    async def _refresh(self, *, fresh: bool) -> VehicleStatus:
         """Read the status and send it to QML.
+
+        Also sends the vehicle description if that failed before, e.g. because
+        the app was started without network: without it QML shows no buttons.
 
         Args:
             fresh: True = wake the car for live data, False = server's cache.
+
+        Returns:
+            The status as read, without the values known before.
         """
         provider = self._require_provider()
+        if self._meta is None:
+            await self._send_vehicle()
         status = await provider.get_status(self.config.vehicle_id, fresh=fresh)
         self._apply_status(status, fresh=fresh)
+        return status
 
     def _apply_status(self, status: VehicleStatus, *, fresh: bool) -> None:
         """Merge ``status`` into the last known one and send it to QML.
@@ -349,25 +387,32 @@ class Backend:
             self._meta = {**self._meta, **current}
             self.send("vehicle", self._meta)
 
-    async def _refresh_after_command(self) -> None:
+    async def _refresh_after_command(self) -> VehicleStatus | None:
         """Read the live status so the UI shows the effect of the command.
 
         Runs after every sent command, also after a failed one (the vehicle
         may have executed it anyway). The command's own result was already
         reported, so a failing live read only falls back to the server's
-        cached status instead of reporting another error.
+        cached status (if it is newer) instead of reporting another error.
+
+        Returns:
+            The live status as read from the car. None if only the cached one
+            was available: it may be older than the command and proves nothing.
         """
         self.send("busy", True, "refresh")
         try:
             if self.post_command_delay:
                 await asyncio.sleep(self.post_command_delay)
             try:
-                await self._refresh(fresh=True)
+                return await self._refresh(fresh=True)
             except AuthError:
                 raise
             except ProviderError as exc:
                 LOG.warning("live status after command failed: %s", exc)
-                await self._refresh(fresh=False)
+                provider = self._require_provider()
+                status = await provider.get_status(self.config.vehicle_id, fresh=False)
+                self._apply_cached_if_newer(status)
+                return None
         finally:
             self.send("busy", False, "refresh")
 
@@ -410,10 +455,9 @@ class Backend:
                 # vehicle may still have executed it: read the status first and
                 # only report the error if the status does not show the
                 # requested state.
-                status_after = None  # only a status read after the command counts
+                status_after = None  # only live data read after the command counts
                 try:
-                    await self._refresh_after_command()
-                    status_after = self._status
+                    status_after = await self._refresh_after_command()
                 except ProviderError:
                     LOG.warning("no status after failed %s", cmd.type, exc_info=True)
                 if cmd.confirmed_by(status_after):
@@ -517,6 +561,7 @@ class Backend:
     def logout(self) -> None:
         """End the session and delete the login data; result via ``loggedOut``.
 
+        Running operations are aborted, so nothing arrives after the logout.
         The security code and the preferences are kept.
         """
         async def run() -> None:
@@ -531,7 +576,7 @@ class Backend:
             self._meta = None
             self.send("loggedOut")
 
-        self._submit("logout", run())
+        self._submit("logout", run(), cancel_others=True)
 
     async def _close_provider(self) -> None:
         """Close and forget the provider, if there is one."""

@@ -85,7 +85,8 @@ enthält; sonst fragt sie den aktuellen Status ab – auch wenn der Befehl einen
 Fehler gemeldet hat, denn das Auto kann ihn trotzdem ausgeführt haben (der
 Server antwortet manchmal mit Fehler 500, obwohl das Auto geschaltet hat). Zeigt
 der Status danach den gewünschten Zustand, gilt der Befehl als erfolgreich und
-es erscheint keine Fehlermeldung.
+es erscheint keine Fehlermeldung. Dafür zählen nur aktuelle Daten vom Auto: Die
+auf dem Server gespeicherten Werte können älter sein als der Befehl.
 
 Am echten MG4 Electric bestätigt: Status, Klima (Zieltemperatur), Sitzheizung
 und Ladeleistung.
@@ -202,8 +203,8 @@ mehreren Autos), der [Sicherheitscode](#sicherheitscode), *Karte anzeigen*
 **Cover** – Ladestand mit Balken, Reichweite und verriegelt/entriegelt/lädt (mit
 Leistung); die Cover-Aktion aktualisiert die Daten.
 
-**Fehlermeldungen** – z. B. *Das Fahrzeug ist nicht erreichbar* (Auto schläft
-oder kein Netz) oder *Das Fahrzeug hat den Befehl abgelehnt* mit dem Grund vom
+**Fehlermeldungen** – z. B. *Keine Verbindung zum Server* (Telefon offline),
+*Das Fahrzeug ist nicht erreichbar* (Auto schläft oder hat kein Netz) oder *Das Fahrzeug hat den Befehl abgelehnt* mit dem Grund vom
 Server (etwa weil eine Tür offen ist). Ist das Auto eingeschaltet
 (fahrbereit, Schlüssel im Auto), lehnt es Fernbefehle wie Verriegeln oder Klima
 ab; die App zeigt den *Betriebszustand* auf der Fahrzeugseite, warnt vor dem
@@ -220,6 +221,8 @@ weitere Fernbefehle; die App weist dann darauf hin: Fahrzeug einmal mit dem
 Schlüssel starten, ausschalten und verriegeln – danach funktionieren
 Fernbefehle wieder. Läuft die Anmeldung ab, meldet sich die App automatisch neu
 an; klappt das nicht (geändertes Passwort), kehrt sie zur Anmeldeseite zurück.
+Befehle und Aktualisierungen laufen nacheinander ab; Abmelden bricht Laufendes ab,
+nimmt einen schon gesendeten Befehl aber nicht zurück.
 
 ## Sicherheitscode
 
@@ -309,7 +312,9 @@ Telefon gespeichert.
 Alle Dateien werden mit Modus 0600 angelegt, der Ordner mit 0700. Die App
 läuft in der Sailjail-Sandbox und hat nur die Berechtigung `Internet`.
 
-Abmelden löscht `config.json`; der Sicherheitscode bleibt erhalten.
+Abmelden löscht `config.json`; der Sicherheitscode bleibt erhalten. Ist
+`security.json` beschädigt, werden Entriegeln und Heckklappe verweigert, bis du
+dich ab- und wieder anmeldest. Das entfernt den Code; lege danach einen neuen fest.
 
 Abgesehen vom optionalen [API-Protokoll](#api-protokoll) schreibt Wattfish
 nur ins Systemjournal, und zwar nur, wenn die App einen Fehler anzeigt.

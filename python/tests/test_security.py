@@ -4,6 +4,7 @@ import stat
 import pytest
 
 from wattfish.security import (
+    PinDamagedError,
     PinInvalidError,
     PinLockedError,
     PinRequiredError,
@@ -93,3 +94,31 @@ def test_lockout_doubles_and_resets(store):
     assert store.status() == {"pin_set": True, "locked_seconds": 0}
     with pytest.raises(PinWrongError):  # counter reset -> free attempts again
         store.verify("0000")
+
+
+@pytest.mark.parametrize("content", [
+    b"", b"{}", b"null", b"\xff\xfe", b'{"salt": "ab', b'{"salt": "zz", "hash": "00"}',
+    b'{"salt": "00", "hash": "00", "iterations": 0}', b'{"hash": "00"}',
+])
+def test_damaged_file_blocks(store, content):
+    """A damaged file counts as "code set" and accepts no code.
+
+    Args:
+        store: Fixture.
+        content: Damaged content.
+    """
+    store.path.write_bytes(content)
+    assert store.status() == {"pin_set": True, "locked_seconds": 0}
+    for action in (lambda: store.verify("4711"), lambda: store.set_pin("4711", "4711"),
+                   lambda: store.clear("4711")):
+        with pytest.raises(PinDamagedError):
+            action()
+    assert store.reset_if_damaged() is True
+    assert not store.is_set() and store.reset_if_damaged() is False
+
+
+def test_reset_keeps_valid_code(store):
+    """A login must not remove a code that works."""
+    store.set_pin("4711")
+    assert store.reset_if_damaged() is False
+    store.verify("4711")
