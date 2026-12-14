@@ -239,6 +239,7 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 | `deploy.sh` | install an RPM on the phone |
 | `README.md`, `README.de.md` | user documentation, English and German (keep in sync) |
 | `docs/Kurzanleitung.md` | German quick guide, attached to every release as PDF (`tools/make_guide_pdf.sh`) |
+| `.github/ISSUE_TEMPLATE/` | bilingual GitHub bug report form; keep its region list in sync with the login form of the SAIC provider |
 | `docs/screenshots/`, `docs/social-preview.png` | README images |
 | `bin/wattfish-cli` | shell wrapper installed to `/usr/bin` |
 
