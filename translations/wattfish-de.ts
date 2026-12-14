@@ -717,10 +717,6 @@
         <translation>Bitte warten…</translation>
     </message>
     <message>
-        <source>No vehicle found in this account.</source>
-        <translation>In diesem Konto wurde kein Fahrzeug gefunden.</translation>
-    </message>
-    <message>
         <source>Internal error. See the system log for details.</source>
         <translation>Interner Fehler. Details im Systemprotokoll.</translation>
     </message>
@@ -779,6 +775,10 @@
     <message>
         <source>No connection to the server. Please check the internet connection and try again.</source>
         <translation>Keine Verbindung zum Server. Bitte die Internetverbindung prüfen und erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>No vehicle found in this account. Link the car to your account in the manufacturer&apos;s app first, then log in here again. If it is already linked, check the account and region.</source>
+        <translation>In diesem Konto wurde kein Fahrzeug gefunden. Verknüpfe das Auto zuerst in der Hersteller-App mit deinem Konto und melde dich hier dann erneut an. Ist es schon verknüpft, prüfe Konto und Region.</translation>
     </message>
 </context>
 </TS>

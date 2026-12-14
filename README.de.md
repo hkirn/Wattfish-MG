@@ -96,7 +96,8 @@ und Ladeleistung.
 **Auf dem Telefon**
 
 - Sailfish OS 5.x (entwickelt und getestet mit 5.1, aarch64)
-- Ein Konto in der Hersteller-App (MG iSMART), in dem das Auto eingetragen ist
+- Ein Konto in der Hersteller-App (MG iSMART), mit dem das Auto **verknüpft**
+  ist (siehe [Zuerst das Auto verknüpfen](#zuerst-das-auto-verknüpfen))
 - Entwicklermodus zum Installieren des RPM (Einstellungen → Entwicklerwerkzeuge)
 
 Die Laufzeitabhängigkeiten (`pyotherside-qml-plugin-python3-qt5`, Python 3,
@@ -152,6 +153,23 @@ devel-su pkcon remove wattfish
 ```
 
 ## Erste Schritte
+
+### Zuerst das Auto verknüpfen
+
+Das Auto muss mit der **Hersteller-App** (MG iSMART) mit deinem Konto verknüpft
+werden, bevor du es in Wattfish nutzen kannst. Wattfish kann das nicht selbst:
+Die verwendete Bibliothek hat dafür keine Funktion.
+
+1. Die Hersteller-App auf einem Android-Telefon oder iPhone installieren und
+   ein Konto anlegen.
+2. Dort das Fahrzeug hinzufügen. Meist scannt man dazu einen QR-Code, den das
+   Display im Auto anzeigt; die genauen Schritte hängen von Modell und Region ab.
+3. Prüfen, ob das Auto in der Hersteller-App erscheint und seinen Status meldet.
+
+Meldet Wattfish *In diesem Konto wurde kein Fahrzeug gefunden*, prüfe, ob das
+Auto mit genau diesem Konto verknüpft ist und die Region stimmt.
+
+### Anmelden
 
 1. Wattfish im App-Raster starten.
 2. Mit E-Mail-Adresse und Passwort deines MG-iSMART-Kontos anmelden und die

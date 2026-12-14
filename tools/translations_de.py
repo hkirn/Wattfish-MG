@@ -116,7 +116,10 @@ DE = {
     "Starting defrost…": "Enteisung wird gestartet…",
     "Sending heating command…": "Heizbefehl wird gesendet…",
     "Please wait…": "Bitte warten…",
-    "No vehicle found in this account.": "In diesem Konto wurde kein Fahrzeug gefunden.",
+    "No vehicle found in this account. Link the car to your account in the manufacturer's app first, then log in here again. If it is already linked, check the account and region.":
+        "In diesem Konto wurde kein Fahrzeug gefunden. Verknüpfe das Auto zuerst in der Hersteller-App "
+        "mit deinem Konto und melde dich hier dann erneut an. Ist es schon verknüpft, prüfe Konto und "
+        "Region.",
     "Internal error. See the system log for details.": "Interner Fehler. Details im Systemprotokoll.",
     # security code
     "Set security code": "Sicherheitscode festlegen",

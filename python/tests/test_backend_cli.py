@@ -536,6 +536,22 @@ def _drain(events):
     return seen
 
 
+def test_login_without_vehicle(backend, monkeypatch):
+    """An account without vehicles logs in, but nothing is selected or read."""
+    from wattfish.providers.fake.provider import FakeProvider
+
+    async def no_vehicles(self):
+        """Answer of an account that no car is linked to."""
+        return []
+
+    monkeypatch.setattr(FakeProvider, "list_vehicles", no_vehicles)
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    assert events.wait_for("loggedIn") == ([],)
+    assert not {"vehicle", "status", "error"} & {name for name, _ in _collect(events, timeout=0.5)}
+    assert b.startup()["configured"] is False
+
+
 @pytest.fixture
 def synced(backend):
     """Logged in, live status with data time 1000, scripted cached status."""

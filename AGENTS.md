@@ -404,6 +404,7 @@ Chronological; add new entries at the end.
 | 37 | README shows the position page with the real map, coordinates covered | explicitly approved by the user for this image; ask again before publishing any other location data |
 | 38 | A damaged `security.json` blocks unlock/tailgate (`pin_damaged`) and is only removed by a successful login | fail closed: before, an empty file silently disabled the code; the account password proves ownership |
 | 39 | Operations run one after the other; only live data confirms a failed command | a cached "locked" could hide a failed lock command; overlapping replies could show an older state |
+| 40 | Linking a car to the account stays in the manufacturer's app; explained in the docs and by a lasting hint on the login page (`no_vehicle`, set in QML when `loggedIn` has no vehicles) | the SAIC library has no function for it; needed once per car only |
 
 ## 9. Open items / ideas
 

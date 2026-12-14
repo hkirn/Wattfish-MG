@@ -200,7 +200,8 @@ ApplicationWindow {
 
     /**
      * Translate an error of the backend.
-     * @param {string} code  error code, see core/errors.py and security.py
+     * @param {string} code  error code, see core/errors.py and security.py,
+     *                       or "no_vehicle" (login worked, but the account has no vehicle)
      * @param {string} operation  operation that failed (currently not used)
      * @param {string|int} detail  server message, or remaining seconds for "pin_locked"
      * @returns {string} translated text
@@ -216,6 +217,9 @@ ApplicationWindow {
         case "no_connection": return qsTr("No connection to the server. Please check the internet " +
                                       "connection and try again.")
         case "auth":          return qsTr("Login failed. Please check your credentials.")
+        case "no_vehicle":    return qsTr("No vehicle found in this account. Link the car to your " +
+                                      "account in the manufacturer's app first, then log in here " +
+                                      "again. If it is already linked, check the account and region.")
         case "unreachable":   return qsTr("The vehicle could not be reached. Try again later.")
         case "vehicle_on":    return qsTr("The vehicle is switched on and refuses the command. " +
                                       "Switch it off and try again.")
@@ -276,8 +280,8 @@ ApplicationWindow {
                 if (list.length === 1) {
                     showVehiclePage()
                 } else if (list.length === 0) {
-                    notice.text = qsTr("No vehicle found in this account.")
-                    notice.show()
+                    // stays on the login page, so that it can be repeated after linking
+                    loginFailed("no_vehicle", "")
                 } else {
                     pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehicleSelectPage.qml"))
                 }

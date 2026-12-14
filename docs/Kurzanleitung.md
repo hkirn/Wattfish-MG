@@ -9,7 +9,10 @@
 ## 1. Voraussetzungen
 
 - Telefon mit **Sailfish OS 5.x**
-- Ein **MG-iSMART-Konto** (Hersteller-App), in dem dein Auto eingetragen ist
+- Ein **MG-iSMART-Konto**, mit dem dein Auto **verknüpft** ist. Das geht nur in
+  der Hersteller-App (Android oder iPhone), nicht in Wattfish: dort Konto
+  anlegen und das Fahrzeug hinzufügen, meist über einen QR-Code auf dem Display
+  im Auto.
 - Für die Installation: **Entwicklermodus** (Einstellungen → Entwicklerwerkzeuge)
   mit eingeschalteter *Remote-Verbindung* und gesetztem Passwort
 
@@ -40,6 +43,9 @@ erhalten.
 2. E-Mail-Adresse und Passwort des **MG-iSMART-Kontos** eingeben und die
    Region wählen (in Deutschland: *MG Europa*).
 3. Bei mehreren Autos eines auswählen.
+
+Meldet die App *In diesem Konto wurde kein Fahrzeug gefunden*, ist das Auto
+nicht mit diesem Konto verknüpft oder die Region stimmt nicht.
 
 Die Zugangsdaten werden nur auf dem Telefon gespeichert.
 
