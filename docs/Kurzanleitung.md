@@ -136,7 +136,15 @@ ssh defaultuser@192.168.2.15 'tail -n 100 ~/.local/share/org.wattfish/wattfish/w
 Das Protokoll danach wieder ausschalten oder unter *Protokoll löschen*
 entfernen.
 
-## 7. Abmelden und Deinstallieren
+## 7. Kommandozeile (nur für Fortgeschrittene)
+
+`wattfish-cli` steuert das Auto aus Terminal und Skripten. Dafür
+**Einstellungen → Kommandozeile → wattfish-cli erlauben** einschalten. Vorsicht:
+Das Passwort liegt dann zusätzlich **nur schwach verschlüsselt** auf dem Telefon
+(der Schlüssel steht im öffentlichen Quellcode).
+Ausschalten oder Abmelden löscht es dort wieder.
+
+## 8. Abmelden und Deinstallieren
 
 - **Abmelden:** Auf der Fahrzeugseite nach unten ziehen, *Einstellungen* öffnen
   und unter *Anmeldung* auf *Abmelden* tippen. Das löscht die Anmeldedaten und
@@ -145,7 +153,7 @@ entfernen.
   auf dem Telefon. Dann App-Symbol lange drücken → *Deinstallieren*, oder per
   Terminal `devel-su pkcon remove wattfish`.
 
-## 8. Mehr Informationen
+## 9. Mehr Informationen
 
 Ausführliche Anleitung, Quellcode und Lizenzen:
 <https://github.com/hkirn/Wattfish-MG> · Website: <https://hkirn.github.io>

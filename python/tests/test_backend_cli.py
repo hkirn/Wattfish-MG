@@ -179,6 +179,60 @@ def test_cli_login_refused_if_password_required(tmp_path, monkeypatch, capsys):
     assert "log in with the app" in capsys.readouterr().err
 
 
+def test_cli_works_only_while_allowed(backend, tmp_path, monkeypatch, capsys):
+    """Allowing stores the password for the CLI, forbidding deletes it again."""
+    monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
+    b, _ = _logged_in(backend)
+    file = tmp_path / "cli-login.json"
+    assert b.startup()["cli_allowed"] is False and not file.exists()
+    assert cli.main(["status"]) == 1
+    assert "Settings > Command line" in capsys.readouterr().err
+    assert b.set_cli_allowed(True) == {"allowed": True, "code": ""}
+    assert b.startup()["cli_allowed"] is True and file.stat().st_mode & 0o777 == 0o600
+    assert all("s3cret" not in p.read_text() for p in tmp_path.iterdir())
+    assert cli.main(["status"]) == 0
+    original = json.loads(file.read_text())["data"]
+    for damaged in ("", "x", "AAAA", original[:-8], "A" + original[1:] if original[0] != "A" else "B" + original[1:]):
+        file.write_text(json.dumps({"data": damaged}))
+        assert b.store.load_cli_password() is None
+    assert b.set_cli_allowed(False) == {"allowed": False, "code": ""}
+    assert not file.exists() and "s3cret" in b.secrets.value
+    assert cli.main(["status"]) == 1
+
+
+def test_cli_password_follows_login_and_logout(backend):
+    """A new login replaces the copy for the CLI, a logout deletes it."""
+    b, events = _logged_in(backend)
+    b.set_cli_allowed(True)
+    b.login("demo", {"username": "me", "password": "new"})
+    events.wait_for("status")
+    assert b.store.load_cli_password() == {"password": "new"}
+    b.logout()
+    events.wait_for("loggedOut")
+    assert not b.store.cli_allowed()
+
+
+def test_cli_cannot_be_allowed_before_release(backend, tmp_path):
+    """After a restart the password has to be released first; forbidding works."""
+    b, _ = _logged_in(backend)
+    b.set_cli_allowed(True)
+    b2, _ = _restarted(tmp_path, b.secrets)
+    try:
+        assert b2.set_cli_allowed(False) == {"allowed": False, "code": ""}
+        assert b2.set_cli_allowed(True) == {"allowed": False, "code": "password_release"}
+    finally:
+        b2.shutdown()
+
+
+def test_cli_password_without_login_is_deleted(tmp_path):
+    """A copy of the password that belongs to no login does not stay."""
+    store = ConfigStore(tmp_path)
+    store.save_cli_password({"password": "x"})
+    b, _ = _restarted(tmp_path, FakeSecrets())
+    b.shutdown()
+    assert not store.cli_path.exists()
+
+
 def _error(events, timeout=5):
     """Skip events until an error arrives; a successful command fails the test.
 

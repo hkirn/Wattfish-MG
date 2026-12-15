@@ -52,6 +52,24 @@ DE = {
     "Log out": "Abmelden",
     "Logging out": "Abmelden",
     "Login": "Anmeldung",
+    "Command line": "Kommandozeile",
+    "Allow wattfish-cli": "wattfish-cli erlauben",
+    "Your password is also stored weakly encrypted on this device. Switch this off to delete that file.":
+        "Dein Passwort ist zusätzlich schwach verschlüsselt auf diesem Gerät gespeichert. Schalte dies aus, um die Datei zu löschen.",
+    "For the terminal and scripts. Your password is then also stored weakly encrypted on this device.":
+        "Für Terminal und Skripte. Dein Passwort wird dann zusätzlich schwach verschlüsselt auf diesem Gerät gespeichert.",
+    "Please release the password on the vehicle page first.":
+        "Bitte gib zuerst das Passwort auf der Fahrzeugseite frei.",
+    "The setting could not be changed.": "Die Einstellung konnte nicht geändert werden.",
+    "Store password less securely?": "Passwort weniger sicher speichern?",
+    "Allow": "Erlauben",
+    "The command line tool wattfish-cli cannot read the encrypted password. If you allow it, Wattfish additionally stores your password in a file on this device that is only weakly encrypted: the key is in the public source code.":
+        "Das Kommandozeilenprogramm wattfish-cli kann das verschlüsselte Passwort nicht lesen. Wenn du es erlaubst, speichert Wattfish dein Passwort zusätzlich in einer Datei auf diesem Gerät, die nur schwach verschlüsselt ist: Der Schlüssel steht im öffentlichen Quellcode.",
+    "Other programs outside the app sandbox and anyone with access to the terminal or SSH can then get the password. With it they can log in to your account and control your vehicle, also without the security code of Wattfish.":
+        "Andere Programme außerhalb der App-Sandbox und jeder mit Zugriff auf Terminal oder SSH können dann an das Passwort kommen. Damit können sie sich in deinem Konto anmelden und dein Fahrzeug steuern, auch ohne den Sicherheitscode von Wattfish.",
+    "Backups of the phone may contain the file.": "Backups des Telefons können die Datei enthalten.",
+    "If you switch this off again or log out, Wattfish deletes the file. Copies in backups remain. Only allow it if you need the command line.":
+        "Wenn du dies wieder ausschaltest oder dich abmeldest, löscht Wattfish die Datei. Kopien in Backups bleiben bestehen. Erlaube es nur, wenn du die Kommandozeile brauchst.",
     "Logging out deletes the login data and the stored password from this device. The security code and the settings are kept. Log out before you uninstall Wattfish or switch to another account.":
         "Abmelden löscht die Anmeldedaten und das gespeicherte Passwort von diesem Gerät. Sicherheitscode und Einstellungen bleiben erhalten. Melde dich ab, bevor du Wattfish deinstallierst oder das Konto wechselst.",
     "Change vehicle": "Fahrzeug wechseln",

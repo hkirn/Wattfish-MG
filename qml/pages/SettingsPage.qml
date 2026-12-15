@@ -157,6 +157,24 @@ Page {
             }
 
             Card {
+                title: qsTr("Command line")
+
+                TextSwitch {
+                    leftMargin: Theme.paddingLarge
+                    rightMargin: 0
+                    text: qsTr("Allow wattfish-cli")
+                    description: app.cliAllowed
+                                 ? qsTr("Your password is also stored weakly encrypted on this device. " +
+                                        "Switch this off to delete that file.")
+                                 : qsTr("For the terminal and scripts. Your password is then also " +
+                                        "stored weakly encrypted on this device.")
+                    automaticCheck: false
+                    checked: app.cliAllowed
+                    onClicked: app.changeCliAllowed(!checked)
+                }
+            }
+
+            Card {
                 title: qsTr("Log")
 
                 TextSwitch {

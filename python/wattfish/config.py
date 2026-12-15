@@ -2,7 +2,8 @@
 
 Stored as JSON with mode 0600 in the Sailjail config directory
 ``~/.config/<OrganizationName>/<ApplicationName>/``. Passwords never go into
-these files, see ``wattfish.secretstore``.
+these files, see ``wattfish.secretstore``. The only exception is
+``cli-login.json``, which exists while the user allows the command line.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from wattfish import obscure
 from wattfish.storage import DamagedFileError, read_json, write_json
 
 LOG = logging.getLogger(__name__)
@@ -136,7 +138,48 @@ class ConfigStore:
 
     def clear(self) -> None:
         """Delete the login data; code, timers and preferences are kept."""
+        self.clear_cli_password()
         self.path.unlink(missing_ok=True)
+
+    # ---- password for the command line (only if the user allows it) ----------
+    @property
+    def cli_path(self) -> Path:
+        """Path of the file with the weakly encrypted password for the command line."""
+        return self.directory / "cli-login.json"
+
+    def cli_allowed(self) -> bool:
+        """True if the user allowed the command line, i.e. the file exists."""
+        return self.cli_path.exists()
+
+    def load_cli_password(self) -> dict[str, Any] | None:
+        """Read the password fields of the login for the command line.
+
+        Returns:
+            Values by field key, None if not allowed or the file is damaged.
+        """
+        data = _read_or_empty(self.cli_path).get("data")
+        if not isinstance(data, str):
+            return None
+        try:
+            return obscure.decode(data)
+        except ValueError:
+            LOG.warning("ignoring damaged file %s", self.cli_path.name)
+            return None
+
+    def save_cli_password(self, values: dict[str, Any]) -> None:
+        """Store the password for the command line and so allow it.
+
+        The encryption is WEAK, see ``wattfish.obscure`` (file mode 0600).
+
+        Args:
+            values: Password fields of the login by field key.
+        """
+        write_json(self.cli_path, {"data": obscure.encode(values)})
+
+    def clear_cli_password(self) -> None:
+        """Delete the password for the command line, which is then not allowed."""
+        self.cli_path.with_suffix(".tmp").unlink(missing_ok=True)  # interrupted write
+        self.cli_path.unlink(missing_ok=True)
 
     @property
     def schedules_path(self) -> Path:

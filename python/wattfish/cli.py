@@ -1,6 +1,5 @@
 """Headless entry point (``wattfish-cli``) — used by timers and for testing.
 
-    wattfish-cli login --username you@example.com [--region mg_eu]
     wattfish-cli status [--fresh]
     wattfish-cli exec '{"type": "climate", "on": true, "temperature_c": 21}'
     wattfish-cli pin set|change|clear
@@ -10,7 +9,8 @@
 
 Uses the same configuration, providers and command objects as the app. The
 password is in the app's protected storage (Sailfish Secrets), which the
-command line cannot read: commands that need it end with an error for now.
+command line cannot read. Commands that need it only work if the user allowed
+the command line in the settings, which stores a weakly encrypted copy.
 """
 
 from __future__ import annotations
@@ -31,8 +31,10 @@ from wattfish.core.schedule import ScheduleStore
 from wattfish.security import PinLockedError, PinStore
 
 
-NO_PASSWORD = ("The password is in the protected storage of the app, "
-               "the command line has no access to it")
+NOT_ALLOWED = ("The command line has no access to the stored password. Allow it in "
+               "the app: Settings > Command line")
+LOGIN_IN_APP = ("Please log in with the app, then allow the command line there: "
+                "Settings > Command line")
 
 
 async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
@@ -47,15 +49,16 @@ async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
 
     Raises:
         ConfigurationError: Not logged in or no vehicle selected.
-        PasswordLockedError: The login needs a password.
+        PasswordLockedError: The user did not allow the command line.
         ProviderError: The login or ``func`` failed.
     """
     config = store.load()
     if not config.is_complete or not config.vehicle_id:
         raise ConfigurationError("App is not configured - log in via the app first")
-    if config.has_password:
-        raise PasswordLockedError(NO_PASSWORD)
-    provider = providers.create(config.provider, config.settings)
+    passwords = store.load_cli_password()
+    if config.has_password and not passwords:
+        raise PasswordLockedError(NOT_ALLOWED)
+    provider = providers.create(config.provider, {**config.settings, **(passwords or {})})
     try:
         await provider.login()
         return await func(provider, config.vehicle_id)
@@ -144,6 +147,7 @@ async def _login(store: ConfigStore, provider_id: str, settings: dict) -> int:
     public, passwords = providers.split_settings(provider_id, settings)
     config = AppConfig(provider=provider_id, settings=public, has_password=bool(passwords),
                        vehicle_id=vehicles[0].id if len(vehicles) == 1 else "")
+    store.clear_cli_password()  # belongs to the previous login
     store.save(config)
     if _pins(store).reset_if_damaged():
         print("damaged security code removed, please set a new one", file=sys.stderr)
@@ -260,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "login":
             schema = providers.provider_class(args.provider).settings_schema()
             if any(f.kind == "password" and f.required for f in schema):
-                raise PasswordLockedError(f"{NO_PASSWORD}. Please log in with the app")
+                raise PasswordLockedError(LOGIN_IN_APP)
             settings = {"username": args.username, "region": args.region,
                         "password": getpass.getpass("Password: ")}
             return asyncio.run(_login(store, args.provider, settings))

@@ -2,6 +2,33 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de">
 <context>
+    <name>CliWarningDialog</name>
+    <message>
+        <source>Backups of the phone may contain the file.</source>
+        <translation>Backups des Telefons können die Datei enthalten.</translation>
+    </message>
+    <message>
+        <source>If you switch this off again or log out, Wattfish deletes the file. Copies in backups remain. Only allow it if you need the command line.</source>
+        <translation>Wenn du dies wieder ausschaltest oder dich abmeldest, löscht Wattfish die Datei. Kopien in Backups bleiben bestehen. Erlaube es nur, wenn du die Kommandozeile brauchst.</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Erlauben</translation>
+    </message>
+    <message>
+        <source>The command line tool wattfish-cli cannot read the encrypted password. If you allow it, Wattfish additionally stores your password in a file on this device that is only weakly encrypted: the key is in the public source code.</source>
+        <translation>Das Kommandozeilenprogramm wattfish-cli kann das verschlüsselte Passwort nicht lesen. Wenn du es erlaubst, speichert Wattfish dein Passwort zusätzlich in einer Datei auf diesem Gerät, die nur schwach verschlüsselt ist: Der Schlüssel steht im öffentlichen Quellcode.</translation>
+    </message>
+    <message>
+        <source>Other programs outside the app sandbox and anyone with access to the terminal or SSH can then get the password. With it they can log in to your account and control your vehicle, also without the security code of Wattfish.</source>
+        <translation>Andere Programme außerhalb der App-Sandbox und jeder mit Zugriff auf Terminal oder SSH können dann an das Passwort kommen. Damit können sie sich in deinem Konto anmelden und dein Fahrzeug steuern, auch ohne den Sicherheitscode von Wattfish.</translation>
+    </message>
+    <message>
+        <source>Store password less securely?</source>
+        <translation>Passwort weniger sicher speichern?</translation>
+    </message>
+</context>
+<context>
     <name>ClimatePage</name>
     <message>
         <source>Refresh</source>
@@ -468,6 +495,22 @@
         <source>Logging out deletes the login data and the stored password from this device. The security code and the settings are kept. Log out before you uninstall Wattfish or switch to another account.</source>
         <translation>Abmelden löscht die Anmeldedaten und das gespeicherte Passwort von diesem Gerät. Sicherheitscode und Einstellungen bleiben erhalten. Melde dich ab, bevor du Wattfish deinstallierst oder das Konto wechselst.</translation>
     </message>
+    <message>
+        <source>Command line</source>
+        <translation>Kommandozeile</translation>
+    </message>
+    <message>
+        <source>Allow wattfish-cli</source>
+        <translation>wattfish-cli erlauben</translation>
+    </message>
+    <message>
+        <source>Your password is also stored weakly encrypted on this device. Switch this off to delete that file.</source>
+        <translation>Dein Passwort ist zusätzlich schwach verschlüsselt auf diesem Gerät gespeichert. Schalte dies aus, um die Datei zu löschen.</translation>
+    </message>
+    <message>
+        <source>For the terminal and scripts. Your password is then also stored weakly encrypted on this device.</source>
+        <translation>Für Terminal und Skripte. Dein Passwort wird dann zusätzlich schwach verschlüsselt auf diesem Gerät gespeichert.</translation>
+    </message>
 </context>
 <context>
     <name>StartupPage</name>
@@ -830,6 +873,14 @@
     <message>
         <source>Waiting for the release…</source>
         <translation>Warte auf die Freigabe…</translation>
+    </message>
+    <message>
+        <source>Please release the password on the vehicle page first.</source>
+        <translation>Bitte gib zuerst das Passwort auf der Fahrzeugseite frei.</translation>
+    </message>
+    <message>
+        <source>The setting could not be changed.</source>
+        <translation>Die Einstellung konnte nicht geändert werden.</translation>
     </message>
 </context>
 </TS>

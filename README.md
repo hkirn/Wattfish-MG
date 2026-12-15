@@ -196,14 +196,15 @@ All controls show the state reported by the car.
 
 **Position** – a map with the vehicle, the coordinates, when they were
 recorded and how good the GPS reception was. Tap the map for a full-screen
-version that can be moved freely. The car only sends its position with live
-data: after starting the app choose *Refresh* once (wakes up the car). In an
+version that can be moved freely. Right after starting
+the app the server sometimes already knows a position, but without its time. For
+the current one choose *Refresh* (wakes up the car). In an
 underground car park the position may be old or inaccurate.
 
 **Settings** – vehicle details (name, model, VIN), *Change vehicle* (with
 several cars), the [security code](#security-code), *Show map* (see
 [Data and privacy](#data-and-privacy)), the optional
-[API log](#api-log), *Log out* and *About* with the list of
+[API log](#api-log), the [command line](#command-line-wattfish-cli), *Log out* and *About* with the list of
 [licenses](#licenses).
 
 **Cover** – state of charge with a bar, range and locked/unlocked/charging (with power);
@@ -256,13 +257,20 @@ wattfish-cli exec '{"type": "unlock"}' --pin 1234
 `wattfish-cli` uses the same configuration, providers and commands as the app.
 It is meant for testing, scripting and (later) timers.
 
-**Currently limited:** the command line has no access to the password in the
-app's protected storage. `login`, `status`, `exec` and `run-schedule` therefore
-end with `password_locked`; `pin`, `log` and `schedules` work.
+**Has to be allowed first:** the command line has no access to the password in
+the app's protected storage. Log in with the app and switch on *Settings →
+Command line → Allow wattfish-cli*. Wattfish warns you and then additionally
+stores the password in `cli-login.json` (mode 0600), **only weakly encrypted**:
+the key is part of the public source code, which merely keeps the password from
+being readable at a glance. Programs outside the sandbox and anyone with access
+to the terminal or SSH can get the password
+and control the car with it, also without the security code. Switching it off or
+logging out deletes the file; copies in backups remain. While it is off,
+`status`, `exec` and `run-schedule` end with `password_locked`; `pin`, `log` and
+`schedules` always work.
 
 | Command | Purpose |
 |---|---|
-| `wattfish-cli login --username you@example.com [--region mg_eu]` | log in (password is prompted) and store the configuration |
 | `wattfish-cli status [--fresh]` | print the vehicle status as JSON; `--fresh` wakes the car |
 | `wattfish-cli exec '<json>' [--pin CODE]` | run a command |
 | `wattfish-cli pin set\|change\|clear` | manage the security code |
@@ -310,6 +318,7 @@ position is not stored on the phone.
 | File (in `~/.config/org.wattfish/wattfish/`) | Content |
 |---|---|
 | `config.json` | provider, login data without password (user name, region), selected vehicle |
+| `cli-login.json` | **password, only weakly encrypted**, only while the [command line](#command-line-wattfish-cli) is allowed |
 | `security.json` | hash of the security code and lockout state |
 | `schedules.json` | stored timers |
 | `preferences.json` | app preferences (API log on/off, map on/off), kept on logout |
@@ -317,11 +326,11 @@ position is not stored on the phone.
 All files are created with mode 0600, the directory with 0700. The app runs
 inside the Sailjail sandbox with the permissions `Internet` and `Secrets`.
 
-The password is not in any of these files. It is stored encrypted with
+Unless you allow the command line, the password is not in any of these files. It is stored encrypted with
 **Sailfish Secrets**, the system's protected storage, and is bound to the device
 lock: after a restart of the phone Wattfish shows a hint, and after you tap
 *Release* the system asks for it once. If you decline, you can try again or enter the password. If it cannot
-be stored, you stay logged in only until you close the app; it is never written
+be stored, you stay logged in only until you close the app; it is not written
 to a file instead. Other apps are refused by the service, but it identifies apps
 only by the way they are started: this does not protect against malware running
 outside the sandbox.
@@ -495,7 +504,7 @@ additional "Demo vehicle" service with a simulated car (any user name works,
 password `wrong` simulates a failed login). `WATTFISH_DEMO_DELAY` sets the
 simulated command delay in seconds.
 
-**On the phone** – after `wattfish-cli login …`:
+**On the phone** – while [`wattfish-cli`](#command-line-wattfish-cli) is allowed in the settings:
 
 ```bash
 wattfish-cli status            # cached values from the server

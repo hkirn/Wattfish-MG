@@ -208,14 +208,14 @@ meldet.
 
 **Position** – Karte mit dem Auto, die Koordinaten, wann sie aufgezeichnet
 wurden und wie gut der GPS-Empfang war. Antippen öffnet die Karte im Vollbild,
-dort lässt sie sich frei verschieben. Das Auto schickt seine Position nur mit
-den Live-Daten: nach dem Start der App einmal *Aktualisieren* wählen (weckt das
-Auto). In einer Tiefgarage kann die Position alt oder ungenau sein.
+dort lässt sie sich frei verschieben. Direkt nach dem Start der App kennt
+der Server manchmal schon eine Position, aber ohne Zeitpunkt. Für die aktuelle
+*Aktualisieren* wählen (weckt das Auto). In einer Tiefgarage kann die Position alt oder ungenau sein.
 
 **Einstellungen** – Fahrzeugdaten (Name, Modell, FIN), *Fahrzeug wechseln* (bei
 mehreren Autos), der [Sicherheitscode](#sicherheitscode), *Karte anzeigen*
 (siehe [Daten und Datenschutz](#daten-und-datenschutz)), das optionale
-[API-Protokoll](#api-protokoll), *Abmelden* und *Über* mit der Liste der
+[API-Protokoll](#api-protokoll), die [Kommandozeile](#kommandozeile-wattfish-cli), *Abmelden* und *Über* mit der Liste der
 [Lizenzen](#lizenzen).
 
 **Cover** – Ladestand mit Balken, Reichweite und verriegelt/entriegelt/lädt (mit
@@ -271,13 +271,19 @@ wattfish-cli exec '{"type": "unlock"}' --pin 1234
 `wattfish-cli` nutzt dieselbe Konfiguration, dieselben Provider und Befehle wie
 die App. Es ist zum Testen, für Skripte und (später) für Timer gedacht.
 
-**Derzeit eingeschränkt:** Die Kommandozeile hat keinen Zugriff auf das Passwort
-im geschützten Speicher der App. `login`, `status`, `exec` und `run-schedule`
-enden deshalb mit `password_locked`; `pin`, `log` und `schedules` funktionieren.
+**Muss erst erlaubt werden:** Die Kommandozeile hat keinen Zugriff auf das
+Passwort im geschützten Speicher der App. Melde dich in der App an und schalte
+*Einstellungen → Kommandozeile → wattfish-cli erlauben* ein. Wattfish warnt dich
+und speichert das Passwort dann zusätzlich in `cli-login.json` (Modus 0600),
+**nur schwach verschlüsselt**: Der Schlüssel steht im öffentlichen Quellcode, das
+Passwort ist also nur nicht auf den ersten Blick lesbar. Programme außerhalb der
+Sandbox und jeder mit Zugriff auf Terminal oder SSH können daran kommen und damit das Auto steuern, auch ohne den
+Sicherheitscode. Ausschalten oder Abmelden löscht die Datei; Kopien in Backups
+bleiben. Solange es aus ist, enden `status`, `exec` und `run-schedule` mit
+`password_locked`; `pin`, `log` und `schedules` funktionieren immer.
 
 | Befehl | Zweck |
 |---|---|
-| `wattfish-cli login --username du@example.com [--region mg_eu]` | anmelden (das Passwort wird abgefragt) und Konfiguration speichern |
 | `wattfish-cli status [--fresh]` | Fahrzeugstatus als JSON ausgeben; `--fresh` weckt das Auto |
 | `wattfish-cli exec '<json>' [--pin CODE]` | einen Befehl ausführen |
 | `wattfish-cli pin set\|change\|clear` | Sicherheitscode verwalten |
@@ -327,6 +333,7 @@ Telefon gespeichert.
 | Datei (in `~/.config/org.wattfish/wattfish/`) | Inhalt |
 |---|---|
 | `config.json` | Provider, Zugangsdaten ohne Passwort (Benutzername, Region), gewähltes Fahrzeug |
+| `cli-login.json` | **Passwort, nur schwach verschlüsselt**, nur solange die [Kommandozeile](#kommandozeile-wattfish-cli) erlaubt ist |
 | `security.json` | Hash des Sicherheitscodes und Sperrzustand |
 | `schedules.json` | gespeicherte Timer |
 | `preferences.json` | App-Einstellungen (API-Protokoll an/aus, Karte an/aus), bleiben beim Abmelden erhalten |
@@ -334,13 +341,13 @@ Telefon gespeichert.
 Alle Dateien werden mit Modus 0600 angelegt, der Ordner mit 0700. Die App
 läuft in der Sailjail-Sandbox mit den Berechtigungen `Internet` und `Secrets`.
 
-Das Passwort steht in keiner dieser Dateien. Es wird verschlüsselt mit
+Solange du die Kommandozeile nicht erlaubst, steht das Passwort in keiner dieser Dateien. Es wird verschlüsselt mit
 **Sailfish Secrets** gespeichert, dem geschützten Speicher des Systems, und ist
 an die Gerätesperre gebunden: Nach einem Neustart des Telefons zeigt Wattfish
 einen Hinweis, und nach dem Tippen auf *Freigeben* fragt das System einmal
 danach. Lehnst du ab, kannst du es erneut
 versuchen oder das Passwort eingeben. Lässt es sich nicht speichern, bleibst du
-nur bis zum Schließen der App angemeldet; in eine Datei wird es nie geschrieben.
+nur bis zum Schließen der App angemeldet; ersatzweise in eine Datei geschrieben wird es nicht.
 Andere Apps weist der Dienst ab, er erkennt Apps aber nur daran, wie sie
 gestartet wurden: Vor Schadsoftware außerhalb der Sandbox schützt das nicht.
 
@@ -519,7 +526,7 @@ gibt es zusätzlich den Dienst „Demo-Fahrzeug“ mit einem simulierten Auto
 fehlgeschlagene Anmeldung). `WATTFISH_DEMO_DELAY` legt die simulierte
 Befehlsdauer in Sekunden fest.
 
-**Auf dem Telefon** – nach `wattfish-cli login …`:
+**Auf dem Telefon** – solange [`wattfish-cli`](#kommandozeile-wattfish-cli) in den Einstellungen erlaubt ist:
 
 ```bash
 wattfish-cli status            # zwischengespeicherte Werte vom Server

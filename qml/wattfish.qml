@@ -11,6 +11,7 @@ ApplicationWindow {
     property string version: ""
     property bool pinSet: false     // optional security code for unlock/tailgate
     property bool showMap: false    // map allowed (settings), set at startup
+    property bool cliAllowed: false // password also in a weakly encrypted file for wattfish-cli
     // last error of a command/refresh, shown by pages/ErrorBanner.qml until it is
     // closed, the next action starts or a command succeeds
     property string errorMessage: ""
@@ -183,6 +184,28 @@ ApplicationWindow {
     }
 
     /**
+     * Allow or forbid wattfish-cli; warns before the password is stored with weak protection.
+     * @param {bool} allowed  new choice
+     */
+    function changeCliAllowed(allowed) {
+        var change = function() {
+            py.call("wattfish.backend.set_cli_allowed", [allowed], function(r) {
+                cliAllowed = r.allowed
+                if (!r.code) return
+                notice.text = r.code === "password_release"
+                              ? qsTr("Please release the password on the vehicle page first.")
+                              : qsTr("The setting could not be changed.")
+                notice.show()
+            })
+        }
+        if (!allowed) {
+            change()
+            return
+        }
+        pageStack.push(Qt.resolvedUrl("pages/CliWarningDialog.qml")).accepted.connect(change)
+    }
+
+    /**
      * Attach the page that is opened by swiping left (Sailfish attached page).
      * Features arrive asynchronously, so pages call this when they become
      * active and when the features change; does nothing on inactive pages.
@@ -325,6 +348,7 @@ ApplicationWindow {
             setHandler("loggedOut", function(removed) {
                 errorMessage = ""
                 loginSettings = ({})
+                cliAllowed = false
                 loginHint = removed ? "" : qsTr("The stored password could not be deleted. It is no " +
                                                 "longer used and is replaced at the next login.")
                 vehicle = ({}); status = ({}); features = []; vehicles = []
@@ -384,6 +408,7 @@ ApplicationWindow {
                     version = result.version
                     pinSet = result.pin_set
                     showMap = result.show_map
+                    cliAllowed = result.cli_allowed
                     loginProvider = result.provider
                     loginSettings = result.settings
                     if (result.outdated)

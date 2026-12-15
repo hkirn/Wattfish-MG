@@ -304,7 +304,8 @@ def _charging_power(mgmt: Any) -> float | None:
 def _gps(status: VehicleStatus, gps: Any) -> None:
     """Copy the position into ``status``; left unchanged if there is none.
 
-    The server's cached status has a ``gpsPosition`` whose values are all None.
+    The server's cached status has a ``gpsPosition`` whose values are all None
+    or that has coordinates, but no time and reception.
 
     Args:
         status: Status to complete, changed in place.

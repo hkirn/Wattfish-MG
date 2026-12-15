@@ -2,6 +2,39 @@
 <!DOCTYPE TS>
 <TS version="2.1">
 <context>
+    <name>CliWarningDialog</name>
+    <message>
+        <location filename="../qml/pages/CliWarningDialog.qml" line="11"/>
+        <source>The command line tool wattfish-cli cannot read the encrypted password. If you allow it, Wattfish additionally stores your password in a file on this device that is only weakly encrypted: the key is in the public source code.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CliWarningDialog.qml" line="14"/>
+        <source>Other programs outside the app sandbox and anyone with access to the terminal or SSH can then get the password. With it they can log in to your account and control your vehicle, also without the security code of Wattfish.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CliWarningDialog.qml" line="17"/>
+        <source>Backups of the phone may contain the file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CliWarningDialog.qml" line="18"/>
+        <source>If you switch this off again or log out, Wattfish deletes the file. Copies in backups remain. Only allow it if you need the command line.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CliWarningDialog.qml" line="32"/>
+        <source>Store password less securely?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CliWarningDialog.qml" line="33"/>
+        <source>Allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ClimatePage</name>
     <message>
         <location filename="../qml/pages/ClimatePage.qml" line="50"/>
@@ -538,46 +571,66 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="160"/>
-        <source>Log</source>
+        <source>Command line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="165"/>
-        <source>Record API log</source>
+        <source>Allow wattfish-cli</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="166"/>
-        <source>Writes the communication with the vehicle library to a file in the app&apos;s private folder. Password, tokens, account, VIN and position are removed. Only for troubleshooting.</source>
+        <location filename="../qml/pages/SettingsPage.qml" line="167"/>
+        <source>Your password is also stored weakly encrypted on this device. Switch this off to delete that file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="169"/>
+        <source>For the terminal and scripts. Your password is then also stored weakly encrypted on this device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="178"/>
+        <source>Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="183"/>
+        <source>Record API log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="184"/>
+        <source>Writes the communication with the vehicle library to a file in the app&apos;s private folder. Password, tokens, account, VIN and position are removed. Only for troubleshooting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="201"/>
         <source>Delete log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="185"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="203"/>
         <source>Deleting log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="192"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="210"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="202"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="220"/>
         <source>Wattfish %1 – unofficial remote control for SAIC vehicles (MG, Maxus). Not affiliated with SAIC Motor or MG.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="205"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="223"/>
         <source>Wattfish is free software under the MIT license. It uses %1 and further open source libraries.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="211"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="229"/>
         <source>Licenses</source>
         <translation type="unfinished"></translation>
     </message>
@@ -846,192 +899,202 @@
 <context>
     <name>wattfish</name>
     <message>
-        <location filename="../qml/wattfish.qml" line="67"/>
+        <location filename="../qml/wattfish.qml" line="68"/>
         <source>Charging · %1 kW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="69"/>
+        <location filename="../qml/wattfish.qml" line="70"/>
         <source>Charging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="141"/>
+        <location filename="../qml/wattfish.qml" line="142"/>
         <source>Vehicle is switched on – sending anyway</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="173"/>
+        <location filename="../qml/wattfish.qml" line="174"/>
         <source>Security code removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="174"/>
+        <location filename="../qml/wattfish.qml" line="175"/>
         <source>Security code saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="235"/>
-        <source>Please enter the security code.</source>
+        <location filename="../qml/wattfish.qml" line="196"/>
+        <source>Please release the password on the vehicle page first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="236"/>
-        <source>Wrong security code.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="237"/>
-        <source>Too many wrong attempts. Try again in %1 s.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="238"/>
-        <source>The stored security code is damaged. Log out and log in again to remove it, then set a new one.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="240"/>
-        <source>The code must have 4 to 8 digits.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="241"/>
-        <source>No connection to the server. Please check the internet connection and try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="243"/>
-        <source>Login failed. Please check your credentials.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="244"/>
-        <source>No vehicle found in this account. Link the car to your account in the manufacturer&apos;s app first, then log in here again. If it is already linked, check the account and region.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="247"/>
-        <source>The vehicle could not be reached. Try again later.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="248"/>
-        <source>The vehicle is switched on and refuses the command. Switch it off and try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="250"/>
-        <source>Too many remote commands in a row. Start the vehicle once with the key, switch it off and lock it – then remote commands work again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="253"/>
-        <source>The vehicle rejected the command: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="254"/>
-        <source>The vehicle rejected the command.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="255"/>
-        <source>This function is not supported by your vehicle.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="256"/>
-        <source>Please log in first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="257"/>
-        <source>The password is not stored. Please log in again.</source>
+        <location filename="../qml/wattfish.qml" line="197"/>
+        <source>The setting could not be changed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="258"/>
-        <source>Your password is stored encrypted. After a restart of the phone you have to release it once. Sailfish OS then asks whether Wattfish may retrieve the password.</source>
+        <source>Please enter the security code.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="259"/>
+        <source>Wrong security code.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="260"/>
+        <source>Too many wrong attempts. Try again in %1 s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="261"/>
-        <source>The stored password was not released. Confirm the device lock or enter the password.</source>
+        <source>The stored security code is damaged. Log out and log in again to remove it, then set a new one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="263"/>
-        <source>The password could not be stored securely. You stay logged in until you close the app.</source>
+        <source>The code must have 4 to 8 digits.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="265"/>
-        <source>Communication with the server failed.</source>
+        <location filename="../qml/wattfish.qml" line="264"/>
+        <source>No connection to the server. Please check the internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="266"/>
+        <source>Login failed. Please check your credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="267"/>
+        <source>No vehicle found in this account. Link the car to your account in the manufacturer&apos;s app first, then log in here again. If it is already linked, check the account and region.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="270"/>
+        <source>The vehicle could not be reached. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="271"/>
+        <source>The vehicle is switched on and refuses the command. Switch it off and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="273"/>
+        <source>Too many remote commands in a row. Start the vehicle once with the key, switch it off and lock it – then remote commands work again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="276"/>
-        <source>Logging in…</source>
+        <source>The vehicle rejected the command: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="277"/>
-        <source>Waiting for the release…</source>
+        <source>The vehicle rejected the command.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="278"/>
-        <source>Waking up the vehicle…</source>
+        <source>This function is not supported by your vehicle.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="279"/>
-        <source>Locking…</source>
+        <source>Please log in first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="280"/>
-        <source>Unlocking…</source>
+        <source>The password is not stored. Please log in again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="281"/>
-        <source>Opening tailgate…</source>
+        <source>Your password is stored encrypted. After a restart of the phone you have to release it once. Sailfish OS then asks whether Wattfish may retrieve the password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="282"/>
-        <source>Sending climate command…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/wattfish.qml" line="283"/>
-        <source>Starting defrost…</source>
+        <location filename="../qml/wattfish.qml" line="284"/>
+        <source>The stored password was not released. Confirm the device lock or enter the password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/wattfish.qml" line="286"/>
+        <source>The password could not be stored securely. You stay logged in until you close the app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="288"/>
+        <source>Communication with the server failed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="299"/>
+        <source>Logging in…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="300"/>
+        <source>Waiting for the release…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="301"/>
+        <source>Waking up the vehicle…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="302"/>
+        <source>Locking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="303"/>
+        <source>Unlocking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="304"/>
+        <source>Opening tailgate…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="305"/>
+        <source>Sending climate command…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="306"/>
+        <source>Starting defrost…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/wattfish.qml" line="309"/>
         <source>Sending heating command…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="287"/>
+        <location filename="../qml/wattfish.qml" line="310"/>
         <source>Please wait…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="328"/>
+        <location filename="../qml/wattfish.qml" line="352"/>
         <source>The stored password could not be deleted. It is no longer used and is replaced at the next login.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="390"/>
+        <location filename="../qml/wattfish.qml" line="415"/>
         <source>Wattfish now stores your password encrypted. The old login data was deleted, please log in again once.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/wattfish.qml" line="405"/>
+        <location filename="../qml/wattfish.qml" line="430"/>
         <source>Internal error. See the system log for details.</source>
         <translation type="unfinished"></translation>
     </message>

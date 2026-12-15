@@ -104,6 +104,8 @@ class Backend:
         # password fields of the login form once known, only kept in memory
         self._passwords: dict[str, Any] | None = None
         self._outdated = self.store.remove_outdated()
+        if not self.store.load().is_complete:
+            self.store.clear_cli_password()  # belongs to no login any more
         self.config: AppConfig = self.store.load()
         self.provider: VehicleProvider | None = None
         self.pins = PinStore(self.store.directory / "security.json")
@@ -308,7 +310,8 @@ class Backend:
             Dict with ``configured`` (logged in and vehicle selected), ``provider``
             (id), ``settings`` (login data without password, to fill in the
             form), ``providers`` (list with form fields), ``version``,
-            ``pin_set``, ``show_map`` (map on the position page allowed) and
+            ``pin_set``, ``show_map`` (map on the position page allowed),
+            ``cli_allowed`` (password stored for the command line) and
             ``outdated`` (login data of an older version was just deleted).
         """
         return {
@@ -320,14 +323,16 @@ class Backend:
             "version": __version__,
             "pin_set": self.pins.is_set(),
             "show_map": self.store.load_preferences()["show_map"],
+            "cli_allowed": self.store.cli_allowed(),
         }
 
     def login(self, provider_id: str, settings: dict[str, Any]) -> None:
         """Log in and store the login data; result via ``loggedIn`` or ``error``.
 
         A single vehicle of the account is selected automatically. The password
-        goes to the protected storage only; if that fails, the login is valid
-        until the app is closed and ``password_not_saved`` is reported.
+        goes to the protected storage; if that fails, the login is valid until
+        the app is closed and ``password_not_saved`` is reported. If the user
+        allowed the command line, its copy of the password is replaced as well.
 
         Args:
             provider_id: Registry id of the provider, e.g. "saic".
@@ -354,9 +359,13 @@ class Backend:
                                     has_password=bool(passwords))
             if len(vehicles) == 1:
                 self.config.vehicle_id = vehicles[0].id
+            cli_allowed = self.store.cli_allowed()
+            self.store.clear_cli_password()  # never combined with another account
             # before the system possibly asks for the device lock: an older
             # entry is no longer used if the app is closed meanwhile
             self.store.save(self.config)
+            if cli_allowed:
+                self.store.save_cli_password(passwords)
             not_saved = None
             if passwords:
                 try:
@@ -455,7 +464,7 @@ class Backend:
         it does not contain (charging, interior temperature, seat heating ...)
         are dropped once they are outdated, they would look current next to
         the new time. The odometer stays: it is still the last known value.
-        So does the position, which the cache lacks as well but which carries
+        So does the position, which the cache may lack as well but which carries
         its own time.
 
         Args:
@@ -688,6 +697,34 @@ class Backend:
         """
         return self.store.save_preferences(show_map=bool(enabled))["show_map"]
 
+    # ---- command line (synchronous) --------------------------------------------
+    def set_cli_allowed(self, allowed: bool) -> dict[str, Any]:
+        """Allow or forbid ``wattfish-cli`` to log in.
+
+        It cannot read the protected storage, so allowing it stores the password
+        in a weakly encrypted file; the UI warns before. Forbidding deletes that file.
+
+        Args:
+            allowed: The user's choice.
+
+        Returns:
+            Dict with ``allowed`` (state now) and ``code``: "" = done,
+            "password_release" = the password is not known yet, "cli_failed" =
+            the file could not be changed.
+        """
+        code = ""
+        try:
+            if not allowed:
+                self.store.clear_cli_password()
+            elif self._passwords is None and self.config.has_password:
+                code = "password_release"
+            else:
+                self.store.save_cli_password(self._passwords or {})
+        except OSError as exc:
+            LOG.warning("command line access not changed: %s", exc)
+            code = "cli_failed"
+        return {"allowed": self.store.cli_allowed(), "code": code}
+
     # ---- API log (synchronous) -------------------------------------------------
     def api_log_status(self) -> dict[str, Any]:
         """Return ``enabled``, ``path`` and ``size`` (bytes) of the API log."""
@@ -865,6 +902,18 @@ def set_show_map(enabled: bool) -> bool:
         The stored choice.
     """
     return _get().set_show_map(enabled)
+
+
+def set_cli_allowed(allowed: bool) -> dict[str, Any]:
+    """Allow or forbid the command line; see :meth:`Backend.set_cli_allowed`.
+
+    Args:
+        allowed: True = store the password, weakly encrypted, for it.
+
+    Returns:
+        New state and error code.
+    """
+    return _get().set_cli_allowed(bool(allowed))
 
 
 def api_log_status() -> dict[str, Any]:
