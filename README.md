@@ -96,7 +96,7 @@ heating and charging power.
 - Developer mode for installing the RPM (Settings → Developer tools)
 
 Runtime dependencies (`pyotherside-qml-plugin-python3-qt5`, Python 3,
-Silica, QtLocation with its OpenStreetMap plugin) come from the Jolla repositories and are pulled in automatically by
+Silica, QtLocation with its OpenStreetMap plugin, Sailfish Secrets) come from the Jolla repositories and are pulled in automatically by
 `pkcon`.
 
 **For building**

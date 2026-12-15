@@ -1,3 +1,21 @@
+* Tue Dec 15 2026 Wattfish 0.6.0-1
+- The password is stored encrypted with Sailfish Secrets, bound to the device
+  lock, and no longer in plain text. After a restart of the phone it has to be
+  released once; Wattfish explains this before the system asks
+- Login data of 0.5.1 and older is deleted at the first start: please log in
+  again once. The security code and the settings are kept
+- If the password cannot be stored, you stay logged in until the app is closed
+- wattfish-cli only works if it is allowed in the settings (off by default).
+  After a warning the password is then also stored in a file that is only
+  weakly encrypted; switching it off or logging out deletes the file.
+  "wattfish-cli login" no longer works for MG and Maxus accounts, log in with
+  the app
+- Settings: new section "Login" that explains logging out
+- The login page explains that the car must be linked to the account in the
+  manufacturer's app first if the account has no vehicle
+- New app permission "Secrets"; new dependencies from the Jolla repositories:
+  Sailfish Secrets (library, service and default plugins)
+
 * Mon Dec 14 2026 Wattfish 0.5.1-1
 - A failed command (e.g. "Lock") is only treated as successful if live data
   from the car confirms it, no longer because of older values on the server

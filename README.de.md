@@ -101,7 +101,7 @@ und Ladeleistung.
 - Entwicklermodus zum Installieren des RPM (Einstellungen → Entwicklerwerkzeuge)
 
 Die Laufzeitabhängigkeiten (`pyotherside-qml-plugin-python3-qt5`, Python 3,
-Silica, QtLocation mit dem OpenStreetMap-Plugin) kommen aus den
+Silica, QtLocation mit dem OpenStreetMap-Plugin, Sailfish Secrets) kommen aus den
 Jolla-Repositories und werden von `pkcon` automatisch mitinstalliert.
 
 **Zum Bauen**

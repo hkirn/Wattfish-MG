@@ -1,6 +1,6 @@
 # Wattfish – Kurzanleitung
 
-*Version 0.5.1 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
+*Version 0.6.0 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
 
 > Wattfish ist eine inoffizielle App und steht in keiner Verbindung zu SAIC
 > Motor, MG oder Jolla. Sie nutzt eine inoffizielle Schnittstelle, die sich
@@ -25,13 +25,13 @@ Passende Datei aus dem Release herunterladen – für aktuelle Telefone
 per USB meist `192.168.2.15`):
 
 ```
-scp wattfish-0.5.1-1.aarch64.rpm defaultuser@192.168.2.15:
+scp wattfish-0.6.0-1.aarch64.rpm defaultuser@192.168.2.15:
 ssh defaultuser@192.168.2.15
-devel-su pkcon -y install-local wattfish-0.5.1-1.aarch64.rpm
+devel-su pkcon -y install-local wattfish-0.6.0-1.aarch64.rpm
 ```
 
-Das Telefon braucht dabei Internet: Die Pakete für Karte und Darstellung
-werden von Jolla nachgeladen.
+Das Telefon braucht dabei Internet: Die Pakete für Karte, Darstellung und
+geschützte Passwortspeicherung werden von Jolla nachgeladen.
 
 Wer den Quellcode hat, kann stattdessen `./deploy.sh` verwenden.
 Ein Update wird genauso installiert; der Sicherheitscode bleibt erhalten.
@@ -79,9 +79,9 @@ die Abfrage des Systems bestätigen. Ihr Text stammt von Sailfish OS.
 **Position** – auf der Klimaseite nochmals **nach links wischen** oder über das
 Menü der Fahrzeugseite
 
-- Karte mit dem Auto, Koordinaten, Alter der Position und GPS-Empfang. Nach dem
-  Start der App einmal *Aktualisieren* wählen, erst dann schickt das Auto seine
-  Position.
+- Karte mit dem Auto, Koordinaten, Alter der Position und GPS-Empfang. Direkt nach
+  dem Start der App kennt der Server manchmal schon eine Position, aber ohne
+  Zeitpunkt; für die aktuelle *Aktualisieren* wählen.
 - Antippen öffnet die Karte im Vollbild; dort lässt sie sich verschieben.
   *Zum Auto* holt das Auto zurück in die Mitte.
 - *In Karten-App öffnen* übergibt die Position an eine installierte Karten-App,
