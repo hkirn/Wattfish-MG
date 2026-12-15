@@ -1,6 +1,6 @@
 # Wattfish – Kurzanleitung
 
-*Version 0.6.0 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
+*Version 0.6.1 · Fernsteuerung für MG-Fahrzeuge (SAIC iSmart) unter Sailfish OS*
 
 > Wattfish ist eine inoffizielle App und steht in keiner Verbindung zu SAIC
 > Motor, MG oder Jolla. Sie nutzt eine inoffizielle Schnittstelle, die sich
@@ -25,9 +25,9 @@ Passende Datei aus dem Release herunterladen – für aktuelle Telefone
 per USB meist `192.168.2.15`):
 
 ```
-scp wattfish-0.6.0-1.aarch64.rpm defaultuser@192.168.2.15:
+scp wattfish-0.6.1-1.aarch64.rpm defaultuser@192.168.2.15:
 ssh defaultuser@192.168.2.15
-devel-su pkcon -y install-local wattfish-0.6.0-1.aarch64.rpm
+devel-su pkcon -y install-local wattfish-0.6.1-1.aarch64.rpm
 ```
 
 Das Telefon braucht dabei Internet: Die Pakete für Karte, Darstellung und

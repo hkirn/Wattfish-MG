@@ -56,7 +56,7 @@ body:
     attributes:
       label: Wattfish version / Wattfish-Version
       description: "Shown in the app under Settings → About. / In der App unter Einstellungen → Über."
-      placeholder: 0.6.0
+      placeholder: 0.6.1
     validations:
       required: true
 

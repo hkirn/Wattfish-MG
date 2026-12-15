@@ -1,3 +1,7 @@
+* Tue Dec 15 2026 Wattfish 0.6.1-1
+- Packaging only, the app works as in 0.6.0: the package can also be built by
+  SailfishOS:Chum and contains the details for that store
+
 * Tue Dec 15 2026 Wattfish 0.6.0-1
 - The password is stored encrypted with Sailfish Secrets, bound to the device
   lock, and no longer in plain text. After a restart of the phone it has to be
