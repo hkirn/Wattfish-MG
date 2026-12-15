@@ -292,6 +292,13 @@ Python 3.11 compatibility of app code: keep it parseable with
   builds e.g. `wattfish-0.3.1+master.<date>.<hash>-1`. For a release, bump
   `Version:` in the spec **and** `__version__` in `python/wattfish/__init__.py`,
   add a changelog entry, tag `vX.Y.Z` on that commit, then build.
+- **SailfishOS:Chum** (not submitted yet): OBS builds from a tarball of the tag
+  incl. submodule (without `rpm/`), so the spec must not use
+  `%{_sourcedir}/..` directly but `$SRC` (set in `%build` and `%install`). The
+  store data is the last paragraph of `%description`, only with `%_chum`, valid
+  YAML without empty lines. `AIRating: V` was agreed with the user.
+  Declare every build tool in `BuildRequires`: `sfdk` supplies e.g. `make`
+  itself, so a missing entry does not show up in our own build.
 - **Sailjail:** the app runs sandboxed (`wattfish.desktop`,
   `OrganizationName=org.wattfish`, `Permissions=Internet;Secrets`). Config dir
   `~/.config/org.wattfish/wattfish/` (`config.json` without password, `cli-login.json` only while the CLI is allowed, `security.json`,
@@ -429,6 +436,7 @@ Chronological; add new entries at the end.
 | 42 | `wattfish-cli` cannot log in for now (`password_locked`) | user postponed it; storing in a file again only as an opt-in with a warning, together with timers |
 | 43 | Own hint with a *Release* button before the system's question; names `Wattfish`/`Password` | user found the system's text unclear; it cannot be changed |
 | 44 | Replaces 42: *Settings → Command line* allows `wattfish-cli` after a warning page; the password is then also in `cli-login.json` (0600, encrypted with a key from the code, `obscure.py`: obfuscation only, never call it secure), deleted when switched off or logged out; `wattfish-cli login` refuses providers with a required password | user's decision; the app itself keeps using Secrets; switch and CLI confirmed on the phone |
+| 45 | Publish via SailfishOS:Chum first, OpenRepos when it is reachable; Harbour postponed | Chum only needed a spec change; Harbour needs the `harbour-` name, no `/usr/bin/wattfish-cli`, no Connman, and `.so` files only in `lib/` (replace pycryptodome by the system's OpenSSL); acceptance uncertain |
 
 ## 9. Open items / ideas
 

@@ -8,6 +8,7 @@ Summary:    Remote control for MG / SAIC vehicles
 Version:    0.6.0
 Release:    1
 License:    MIT
+URL:        https://github.com/hkirn/Wattfish-MG
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp-launcher
@@ -35,42 +36,72 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
 BuildRequires:  gcc
+BuildRequires:  make
 
+# The last paragraph of the description is metadata for the SailfishOS:Chum store:
+# https://github.com/sailfishos-chum/main/blob/main/Metadata.md (no empty lines)
 %description
 Unofficial Sailfish OS app to control MG (SAIC iSmart) vehicles: battery and
 vehicle status, lock/unlock, climate and heating. Uses saic-python-client-ng
 behind a brand-neutral provider interface.
 
+%if 0%{?_chum}
+Title: Wattfish
+Type: desktop-application
+DeveloperName: Holger Kirn
+Categories:
+ - Utility
+AIRating: V
+AINote: Code written by Claude, tested by the developer on a phone and a real car
+Custom:
+  Repo: https://github.com/hkirn/Wattfish-MG
+PackageIcon: https://github.com/hkirn/Wattfish-MG/raw/master/icons/172x172/wattfish.png
+Screenshots:
+ - https://github.com/hkirn/Wattfish-MG/raw/master/docs/screenshots/vehicle.png
+ - https://github.com/hkirn/Wattfish-MG/raw/master/docs/screenshots/climate.png
+ - https://github.com/hkirn/Wattfish-MG/raw/master/docs/screenshots/position.png
+ - https://github.com/hkirn/Wattfish-MG/raw/master/docs/screenshots/settings.png
+Links:
+  Homepage: https://github.com/hkirn/Wattfish-MG
+  Help: https://github.com/hkirn/Wattfish-MG#readme
+  Bugtracker: https://github.com/hkirn/Wattfish-MG/issues
+%endif
 
 %prep
 %setup -q -n %{name}-%{version}
 
 %build
+# root of the sources: next to rpm/ with sfdk, the unpacked tarball on OBS (Chum)
+SRC=%{_sourcedir}/..
+[ -d "$SRC/tools" ] || SRC=$PWD
 %qmake5
 %make_build
 
 # saic_ismart_client_ng from the git submodule, backported to Python 3.11
-python3 %{_sourcedir}/../tools/build_saic.py saic-build
+python3 "$SRC"/tools/build_saic.py saic-build
 
 # pycryptodome (C extension) is compiled for the target from the vendored sdist
 rm -rf pycryptodome-build && mkdir pycryptodome-build
-tar -xzf %{_sourcedir}/../third_party/pycryptodome-*.tar.gz -C pycryptodome-build --strip-components=1
+tar -xzf "$SRC"/third_party/pycryptodome-*.tar.gz -C pycryptodome-build --strip-components=1
 cd pycryptodome-build
 python3 setup.py build --build-lib "$PWD/lib"
 cd ..
 
 %install
+# root of the sources: next to rpm/ with sfdk, the unpacked tarball on OBS (Chum)
+SRC=%{_sourcedir}/..
+[ -d "$SRC/tools" ] || SRC=$PWD
 %qmake5_install
 
 cp -a pycryptodome-build/lib/Crypto %{buildroot}%{_datadir}/%{name}/python/vendor/
 cp -a saic-build/saic_ismart_client_ng %{buildroot}%{_datadir}/%{name}/python/vendor/
 
-install -Dm644 %{_sourcedir}/../LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
+install -Dm644 "$SRC"/LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
 
 # license texts of the code built here (the wheels' ones are in python/vendor/LICENSES)
 cp -a saic-build/LICENSES/* %{buildroot}%{_datadir}/%{name}/python/vendor/LICENSES/
 CRYPTO_VERSION=$(sed -n 's/^Version: *//p' pycryptodome-build/PKG-INFO | head -n 1)
-python3 %{_sourcedir}/../tools/collect_licenses.py add \
+python3 "$SRC"/tools/collect_licenses.py add \
     %{buildroot}%{_datadir}/%{name}/python/vendor/LICENSES \
     pycryptodome "$CRYPTO_VERSION" "BSD-2-Clause AND Unlicense" https://www.pycryptodome.org \
     pycryptodome-build/LICENSE.rst pycryptodome-build/AUTHORS.rst \
