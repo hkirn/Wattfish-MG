@@ -46,11 +46,50 @@ class Events:
                 pytest.fail(f"error event {args} while waiting for {name}; seen {seen}")
 
 
+class FakeSecrets:
+    """Protected storage in memory; ``error`` makes every access fail."""
+
+    def __init__(self):
+        """Start empty."""
+        self.value = None
+        self.error = None
+        self.locked = False
+        self.reads = 0
+        self.questions = 0
+
+    def _check(self):
+        """Raise the error set by the test."""
+        if self.error:
+            raise self.error
+
+    def read(self, ask):
+        """Return the stored text or None; asking releases the storage."""
+        from wattfish.secretstore import SecretsLockedError
+
+        self.reads += 1
+        if self.locked and not ask:
+            raise SecretsLockedError("locked", 60)
+        self.questions += self.locked
+        self._check()
+        self.locked = False
+        return self.value
+
+    def write(self, value):
+        """Replace the stored text."""
+        self._check()
+        self.value = value
+
+    def delete(self):
+        """Forget the stored text."""
+        self._check()
+        self.value = None
+
+
 @pytest.fixture
 def backend(tmp_path):
     """Backend with empty configuration and its events, without delays."""
     events = Events()
-    b = Backend(store=ConfigStore(tmp_path), sender=events)
+    b = Backend(store=ConfigStore(tmp_path), sender=events, secrets=FakeSecrets())
     b.post_command_delay = 0
     yield b, events
     b.shutdown()
@@ -120,13 +159,24 @@ def test_cli_unconfigured(tmp_path, monkeypatch):
 
 
 def test_cli_login_saves_config(tmp_path, monkeypatch, capsys):
-    """The CLI login stores login data and the only vehicle."""
+    """The CLI login stores the only vehicle, but never the password."""
     monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
     monkeypatch.setattr("getpass.getpass", lambda prompt="": "pw")
     assert cli.main(["login", "--provider", "demo", "--username", "me"]) == 0
     config = ConfigStore(tmp_path).load()
     assert config.provider == "demo" and config.vehicle_id == "DEMO0000000000001"
-    assert config.settings["password"] == "pw"
+    assert config.settings == {"username": "me", "region": "mg_eu"}
+    assert config.has_password and '"pw"' not in (tmp_path / "config.json").read_text()
+    assert cli.main(["status"]) == 1
+    assert "password_locked" in capsys.readouterr().err
+
+
+def test_cli_login_refused_if_password_required(tmp_path, monkeypatch, capsys):
+    """The CLI does not ask for a password it cannot store."""
+    monkeypatch.setenv("WATTFISH_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setattr("getpass.getpass", lambda prompt="": pytest.fail("asked"))
+    assert cli.main(["login", "--username", "me"]) == 1
+    assert "log in with the app" in capsys.readouterr().err
 
 
 def _error(events, timeout=5):
@@ -866,3 +916,198 @@ def test_damaged_config_means_logged_out(tmp_path, content):
         assert b.startup()["configured"] is False
     finally:
         b.shutdown()
+
+
+# ---- protected storage of the password ---------------------------------------
+LOGIN = {"username": "me", "password": "s3cret"}
+
+
+def _restarted(tmp_path, secrets):
+    """Start the app again with the same files and secrets.
+
+    Args:
+        tmp_path: Configuration directory.
+        secrets: Protected storage of the first start.
+
+    Returns:
+        Backend and its events.
+    """
+    events = Events()
+    return Backend(store=ConfigStore(tmp_path), sender=events, secrets=secrets), events
+
+
+def _logged_in(backend):
+    """Log in with a password and wait until everything is loaded.
+
+    Args:
+        backend: The fixture.
+
+    Returns:
+        Backend and its events.
+    """
+    b, events = backend
+    b.login("demo", LOGIN)
+    events.wait_for("status")
+    return b, events
+
+
+def test_password_only_in_protected_storage(backend, tmp_path):
+    """No file contains the password; after a restart it is read once."""
+    b, _ = _logged_in(backend)
+    for path in tmp_path.iterdir():
+        assert "s3cret" not in path.read_text()
+    assert "s3cret" in b.secrets.value
+    b2, events = _restarted(tmp_path, b.secrets)
+    try:
+        start = b2.startup()
+        assert start["configured"] and not start["outdated"]
+        assert start["settings"] == {"username": "me"}
+        b2.resume()
+        events.wait_for("status")
+        b2.refresh()
+        events.wait_for("status")
+        assert b2.provider.settings["password"] == "s3cret" and b.secrets.reads == 1
+    finally:
+        b2.shutdown()
+
+
+@pytest.mark.parametrize("content", [
+    b'{"provider": "demo", "settings": {"username": "me", "password": "old"}, "vehicle_id": "V"}',
+    b'{"settings": {"password": "old"',
+])
+def test_outdated_config_is_deleted(tmp_path, content):
+    """Login data of 0.5.1 and older is deleted, the other files stay.
+
+    Args:
+        tmp_path: Fixture.
+        content: Old or damaged content of config.json.
+    """
+    (tmp_path / "config.json").write_bytes(content)
+    (tmp_path / "config.tmp").write_bytes(content)
+    (tmp_path / "preferences.json").write_text('{"show_map": false}')
+    b, _ = _restarted(tmp_path, FakeSecrets())
+    try:
+        start = b.startup()
+        assert start["outdated"] and not start["configured"] and not start["show_map"]
+        assert sorted(p.name for p in tmp_path.iterdir()) == ["preferences.json"]
+    finally:
+        b.shutdown()
+
+
+def test_refused_release_can_be_repeated(backend, tmp_path):
+    """Without the device lock the app reports it; nothing is asked silently."""
+    from wattfish.secretstore import SecretsError
+
+    b, _ = _logged_in(backend)
+    b.secrets.locked = True
+    b.secrets.error = SecretsError("refused", 11)
+    b2, events = _restarted(tmp_path, b.secrets)
+    try:
+        b2.resume()
+        assert _error(events)[0] == "password_release"
+        b2.run_command({"type": "lock"})
+        assert _error(events)[0] == "password_release"
+        assert b.secrets.questions == 0
+        b2.release_password()
+        assert _error(events)[0] == "password_locked"
+        reads = b.secrets.reads
+        b2.sync_min_interval = 0
+        asyncio.run_coroutine_threadsafe(b2._sync(), b2.loop).result(5)
+        assert b.secrets.reads == reads
+        b.secrets.error = None
+        b2.release_password()
+        events.wait_for("vehicle")
+        events.wait_for("status")
+        assert b.secrets.questions == 2
+    finally:
+        b2.shutdown()
+
+
+@pytest.mark.parametrize("value", [None, "", "[]", '{"id": "other", "values": {"password": "x"}}'])
+def test_missing_or_foreign_password_needs_login(backend, tmp_path, value):
+    """Only the entry that belongs to the login data is used.
+
+    Args:
+        backend: Fixture.
+        tmp_path: Fixture.
+        value: Content of the protected storage.
+    """
+    b, _ = _logged_in(backend)
+    b.secrets.value = value
+    b2, events = _restarted(tmp_path, b.secrets)
+    try:
+        b2.resume()
+        assert _error(events)[0] == "password_needed"
+    finally:
+        b2.shutdown()
+
+
+def test_password_not_saved_is_valid_until_exit(backend, tmp_path):
+    """If storing fails, the app works, but asks for the password next time."""
+    from wattfish.secretstore import SecretsError
+
+    b, events = backend
+    b.secrets.error = SecretsError("no service")
+    b.login("demo", LOGIN)
+    assert _error(events)[:2] == ("password_not_saved", "savePassword")
+    events.wait_for("status")
+    assert "s3cret" not in b.store.path.read_text()
+    b2, events2 = _restarted(tmp_path, b.secrets)
+    try:
+        b2.resume()
+        assert _error(events2)[0] == "password_needed" and b.secrets.reads == 0
+    finally:
+        b2.shutdown()
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_logout_deletes_password(backend, fails):
+    """Logout removes the password and tells if that did not work.
+
+    Args:
+        backend: Fixture.
+        fails: Whether the protected storage refuses.
+    """
+    from wattfish.secretstore import SecretsError
+
+    b, events = _logged_in(backend)
+    b.secrets.error = SecretsError("refused", 11) if fails else None
+    b.logout()
+    assert events.wait_for("loggedOut") == (not fails,)
+    assert (b.secrets.value is None) is not fails
+    assert not b.store.path.exists() and b._passwords is None
+
+
+def test_missing_library_is_a_secrets_error(monkeypatch):
+    """Without Sailfish Secrets every access raises the documented error."""
+    from wattfish import secretstore
+
+    monkeypatch.setattr(secretstore, "LIBRARY", "libdoesnotexist.so.0")
+    with pytest.raises(secretstore.SecretsError):
+        secretstore.SecretStore().read(False)
+
+
+def test_secretstore_error_codes(monkeypatch):
+    """"Nothing stored" is no error when reading, a refusal is one."""
+    from wattfish.secretstore import SecretsError, SecretsLockedError, SecretStore
+
+    store = SecretStore()
+    for code, missing in ((40, True), (43, True), (10, False), (11, False), (None, False)):
+        def refuse(work, ask, code=code):
+            """Stand-in for the service."""
+            raise SecretsError("x", code)
+
+        monkeypatch.setattr(store, "_connected", refuse)
+        if missing:
+            assert store.read(True) is None
+        else:
+            with pytest.raises(SecretsError):
+                store.read(True)
+
+    def locked(work, ask):
+        """Stand-in for the service before the release."""
+        raise SecretsError("x", 60)
+
+    monkeypatch.setattr(store, "_connected", locked)
+    with pytest.raises(SecretsLockedError):
+        store.read(False)

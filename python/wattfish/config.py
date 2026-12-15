@@ -1,7 +1,8 @@
-"""App configuration (provider, login data, selected vehicle).
+"""App configuration (provider, login data without password, selected vehicle).
 
 Stored as JSON with mode 0600 in the Sailjail config directory
-``~/.config/<OrganizationName>/<ApplicationName>/``.
+``~/.config/<OrganizationName>/<ApplicationName>/``. Passwords never go into
+these files, see ``wattfish.secretstore``.
 """
 
 from __future__ import annotations
@@ -18,6 +19,8 @@ LOG = logging.getLogger(__name__)
 
 ORGANIZATION = "org.wattfish"
 APPLICATION = "wattfish"
+#: Format of config.json; files without it (up to 0.5.1) contain the password
+CONFIG_VERSION = 2
 
 
 def config_dir() -> Path:
@@ -34,17 +37,22 @@ def config_dir() -> Path:
 
 @dataclass
 class AppConfig:
-    """Login data and selected vehicle.
+    """Login data without secrets and selected vehicle.
 
     Attributes:
         provider: Registry id of the provider, "" = not logged in.
-        settings: Values of the login form incl. the password.
+        settings: Values of the login form without passwords.
         vehicle_id: Id of the selected vehicle, "" = none selected.
+        has_password: The login also needs a password, which is not in here.
+        password_id: Id of the matching entry in the protected storage, "" =
+            the password is not stored, the user has to enter it.
     """
 
     provider: str = ""
     settings: dict[str, Any] = field(default_factory=dict)
     vehicle_id: str = ""
+    has_password: bool = False
+    password_id: str = ""
 
     @property
     def is_complete(self) -> bool:
@@ -84,9 +92,12 @@ class ConfigStore:
         """Read the configuration.
 
         Returns:
-            The stored values; an empty config if the file is missing or damaged.
+            The stored values; an empty config if the file is missing, damaged or
+            in the old format with the password (see :meth:`remove_outdated`).
         """
         data = _read_or_empty(self.path)
+        if data.get("version") != CONFIG_VERSION:
+            return AppConfig()
         provider = data.get("provider", "")
         settings = data.get("settings", {})
         vehicle_id = data.get("vehicle_id", "")
@@ -94,17 +105,34 @@ class ConfigStore:
                 and isinstance(vehicle_id, str)):
             LOG.warning("ignoring invalid values in %s", self.path.name)
             return AppConfig()
-        return AppConfig(provider=provider, settings=settings, vehicle_id=vehicle_id)
+        return AppConfig(provider=provider, settings=settings, vehicle_id=vehicle_id,
+                         has_password=bool(data.get("has_password")),
+                         password_id=str(data.get("password_id") or ""))
+
+    def remove_outdated(self) -> bool:
+        """Delete a configuration of an older version, which contains the password.
+
+        Nothing is taken over, the user logs in again. A damaged file goes as
+        well: it is of no use and may contain the password, too.
+
+        Returns:
+            True if there was one.
+        """
+        if not self.path.exists() or _read_or_empty(self.path).get("version") == CONFIG_VERSION:
+            return False
+        self.path.with_suffix(".tmp").unlink(missing_ok=True)  # interrupted write
+        self.path.unlink(missing_ok=True)
+        return True
 
     def save(self, config: AppConfig) -> None:
         """Write the configuration (atomic, file mode 0600, directory 0700).
 
         Args:
-            config: Values to store incl. the password.
+            config: Values to store; its settings must not contain passwords.
         """
         self.directory.mkdir(parents=True, exist_ok=True)
         os.chmod(self.directory, 0o700)
-        write_json(self.path, asdict(config))
+        write_json(self.path, {"version": CONFIG_VERSION, **asdict(config)})
 
     def clear(self) -> None:
         """Delete the login data; code, timers and preferences are kept."""

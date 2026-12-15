@@ -24,6 +24,11 @@ Page {
                             : qsTr("%1 KB").arg(Math.round(bytes / 1024))
     }
 
+    /** Log out after a remorse timer that can be cancelled. */
+    function logOut() {
+        Remorse.popupAction(page, qsTr("Logging out"), function() { app.logout() })
+    }
+
     Component.onCompleted: py.call("wattfish.backend.api_log_status", [], updateApiLog)
 
     SilicaFlickable {
@@ -33,7 +38,7 @@ Page {
         PullDownMenu {
             MenuItem {
                 text: qsTr("Log out")
-                onClicked: Remorse.popupAction(page, qsTr("Logging out"), function() { app.logout() })
+                onClicked: page.logOut()
             }
             MenuItem {
                 text: qsTr("Change vehicle")
@@ -73,6 +78,25 @@ Page {
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.secondaryHighlightColor
                     text: qsTr("VIN") + " " + (app.vehicle.id || "–")
+                }
+            }
+
+            Card {
+                title: qsTr("Login")
+
+                Label {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("Logging out deletes the login data and the stored password from " +
+                               "this device. The security code and the settings are kept. Log out " +
+                               "before you uninstall Wattfish or switch to another account.")
+                }
+                Button {
+                    width: parent.width
+                    text: qsTr("Log out")
+                    onClicked: page.logOut()
                 }
             }
 

@@ -15,6 +15,10 @@ ApplicationWindow {
     // closed, the next action starts or a command succeeds
     property string errorMessage: ""
     property string errorOperation: ""  // operation errorMessage belongs to
+    property string errorCode: ""       // code errorMessage belongs to
+    property string loginHint: ""       // why the login page is shown, "" = no hint
+    property string loginProvider: ""   // provider and values to fill in the login
+    property var loginSettings: ({})    // form, without password
     property var providers: []
     property var vehicles: []
     property var vehicle: ({})          // id, name, model, brand, features[], limits{}
@@ -71,7 +75,18 @@ ApplicationWindow {
      * @param {string} providerId  id of the provider, e.g. "saic"
      * @param {Object} settings  values of the login form by field key
      */
-    function login(providerId, settings) { py.call("wattfish.backend.login", [providerId, settings]) }
+    function login(providerId, settings) {
+        var known = {}
+        for (var i = 0; i < providers.length; ++i) {
+            if (providers[i].id !== providerId) continue
+            providers[i].fields.forEach(function(f) {
+                if (f.kind !== "password" && settings[f.key] !== undefined) known[f.key] = settings[f.key]
+            })
+        }
+        loginProvider = providerId
+        loginSettings = known
+        py.call("wattfish.backend.login", [providerId, settings])
+    }
 
     /**
      * Select the vehicle to show and control.
@@ -193,6 +208,15 @@ ApplicationWindow {
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehiclePage.qml"))
     }
 
+    /** Let the system ask for the device lock to read the stored password. */
+    function releasePassword() {
+        errorMessage = ""
+        py.call("wattfish.backend.release_password", [])
+    }
+
+    /** Open the login page on top, so that swiping back is possible. */
+    function enterPassword() { pageStack.push(Qt.resolvedUrl("pages/LoginPage.qml")) }
+
     /** Replace all pages by the login page. */
     function showLoginPage() {
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
@@ -230,6 +254,14 @@ ApplicationWindow {
                                             : qsTr("The vehicle rejected the command.")
         case "not_supported": return qsTr("This function is not supported by your vehicle.")
         case "config":        return qsTr("Please log in first.")
+        case "password_needed": return qsTr("The password is not stored. Please log in again.")
+        case "password_release": return qsTr("Your password is stored encrypted. After a restart of " +
+                                      "the phone you have to release it once. Sailfish OS then asks " +
+                                      "whether Wattfish may retrieve the password.")
+        case "password_locked": return qsTr("The stored password was not released. Confirm the " +
+                                      "device lock or enter the password.")
+        case "password_not_saved": return qsTr("The password could not be stored securely. You " +
+                                      "stay logged in until you close the app.")
         default:              return qsTr("Communication with the server failed.")
         }
     }
@@ -242,6 +274,7 @@ ApplicationWindow {
     function operationText(op) {
         switch (op) {
         case "login":   return qsTr("Logging in…")
+        case "releasePassword": return qsTr("Waiting for the release…")
         case "refresh": return qsTr("Waking up the vehicle…")
         case "lock":    return qsTr("Locking…")
         case "unlock":  return qsTr("Unlocking…")
@@ -275,6 +308,8 @@ ApplicationWindow {
             // list: vehicles of the account [{id, name, model, brand}]
             setHandler("loggedIn", function(list) {
                 vehicles = list
+                errorMessage = ""
+                loginHint = ""
                 // the login removes a damaged security code
                 call("wattfish.backend.security_status", [], function(s) { pinSet = s.pin_set })
                 if (list.length === 1) {
@@ -286,9 +321,12 @@ ApplicationWindow {
                     pageStack.replaceAbove(null, Qt.resolvedUrl("pages/VehicleSelectPage.qml"))
                 }
             })
-            // no values
-            setHandler("loggedOut", function() {
+            // removed: false = the password could not be deleted
+            setHandler("loggedOut", function(removed) {
                 errorMessage = ""
+                loginSettings = ({})
+                loginHint = removed ? "" : qsTr("The stored password could not be deleted. It is no " +
+                                                "longer used and is replaced at the next login.")
                 vehicle = ({}); status = ({}); features = []; vehicles = []
                 showLoginPage()
             })
@@ -302,7 +340,7 @@ ApplicationWindow {
                 limits = meta.limits
                 if (otherVehicle) climateTemperature = meta.limits.temp_default
                 // the app start failed before (e.g. no network) and was repeated
-                if (errorOperation === "resume") errorMessage = ""
+                if (errorOperation === "resume" || errorCode === "password_release") errorMessage = ""
             })
             // s: VehicleStatus as dict, fresh: true = directly from the car
             setHandler("status", function(s, fresh) {
@@ -321,6 +359,12 @@ ApplicationWindow {
                     loginFailed(code, detail)
                     return
                 }
+                if (code === "password_needed") {
+                    errorMessage = ""
+                    loginHint = errorText(code, operation, detail)
+                    showLoginPage()
+                    return
+                }
                 if (code === "auth" || code === "config") {
                     errorMessage = ""
                     notice.text = errorText(code, operation, detail)
@@ -331,6 +375,7 @@ ApplicationWindow {
                 // multi-line banner on the page instead of a short one-line Notice
                 errorMessage = errorText(code, operation, detail)
                 errorOperation = operation
+                errorCode = code
             })
 
             importModule("wattfish.backend", function() {
@@ -339,6 +384,11 @@ ApplicationWindow {
                     version = result.version
                     pinSet = result.pin_set
                     showMap = result.show_map
+                    loginProvider = result.provider
+                    loginSettings = result.settings
+                    if (result.outdated)
+                        loginHint = qsTr("Wattfish now stores your password encrypted. The old " +
+                                         "login data was deleted, please log in again once.")
                     ready = true
                     if (result.configured) {
                         showVehiclePage()

@@ -9,7 +9,7 @@ event              payload
 =================  ===========================================================
 ``busy``           (bool running, str operation)
 ``loggedIn``       (list vehicles)
-``loggedOut``      ()
+``loggedOut``      (bool password removed from the protected storage)
 ``vehicle``        (dict: id, name, model, features[], limits{})
 ``status``         (dict VehicleStatus, bool fresh)
 ``commandDone``    (str command type)
@@ -25,9 +25,11 @@ Error *codes* (see core.errors) are translated to text in QML.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import threading
 import time
+import uuid
 from typing import TYPE_CHECKING, Any
 
 from wattfish import __version__, apilog, providers
@@ -37,9 +39,14 @@ from wattfish.core.errors import (
     AuthError,
     ConfigurationError,
     NotSupportedError,
+    PasswordLockedError,
+    PasswordNeededError,
+    PasswordNotSavedError,
+    PasswordReleaseError,
     ProviderError,
 )
 from wattfish.core.models import VehicleStatus
+from wattfish.secretstore import SecretsError, SecretsLockedError, SecretStore
 from wattfish.security import PinError, PinLockedError, PinStore
 
 if TYPE_CHECKING:
@@ -81,6 +88,7 @@ class Backend:
         self,
         store: ConfigStore | None = None,
         sender: Callable[..., None] = _default_sender,
+        secrets: SecretStore | None = None,
     ) -> None:
         """Load the configuration and start the background loop.
 
@@ -88,9 +96,14 @@ class Backend:
             store: Configuration storage; None = the app's config directory.
             sender: Called as ``sender(event, *payload)``, usually from the
                 background thread. Tests pass their own.
+            secrets: Protected storage of the password; None = Sailfish Secrets.
         """
         self.store = store or ConfigStore()
         self.send = sender
+        self.secrets = secrets or SecretStore()
+        # password fields of the login form once known, only kept in memory
+        self._passwords: dict[str, Any] | None = None
+        self._outdated = self.store.remove_outdated()
         self.config: AppConfig = self.store.load()
         self.provider: VehicleProvider | None = None
         self.pins = PinStore(self.store.directory / "security.json")
@@ -160,25 +173,126 @@ class Backend:
 
         return asyncio.run_coroutine_threadsafe(wrapper(), self.loop)
 
-    def _require_provider(self) -> VehicleProvider:
+    async def _blocking(self, func: Callable[[], Any]) -> Any:
+        """Run a blocking function in a thread of its own and wait for it.
+
+        Not ``asyncio.to_thread``: its threads would keep the app from exiting
+        while the system waits for the device lock.
+
+        Args:
+            func: Function without parameters.
+
+        Returns:
+            Its result; its exception is raised here.
+        """
+        future = self.loop.create_future()
+
+        def finish(result: Any, error: BaseException | None) -> None:
+            """Hand over the outcome (loop thread); nobody may wait any more.
+
+            Args:
+                result: Return value of ``func``.
+                error: Exception of ``func`` or None.
+            """
+            if future.done():
+                return
+            if error is None:
+                future.set_result(result)
+            else:
+                future.set_exception(error)
+
+        def run() -> None:
+            """Call ``func`` in the new thread."""
+            result, error = None, None
+            try:
+                result = func()
+            except Exception as exc:  # noqa: BLE001 - raised by the waiting coroutine
+                error = exc
+            try:
+                self.loop.call_soon_threadsafe(finish, result, error)
+            except RuntimeError:
+                LOG.debug("loop closed before the thread finished")
+
+        threading.Thread(target=run, name="wattfish-secrets", daemon=True).start()
+        return await future
+
+    async def _load_passwords(self, *, ask: bool = False) -> dict[str, Any]:
+        """Return the password fields of the login, from memory or the storage.
+
+        Args:
+            ask: True = the system may ask the user for the device lock.
+
+        Raises:
+            PasswordNeededError: Nothing (matching) is stored.
+            PasswordReleaseError: ``ask`` is False, but the question is necessary.
+            PasswordLockedError: The storage did not release the password.
+        """
+        if self._passwords is None:
+            if not self.config.has_password:
+                return {}
+            if not self.config.password_id:
+                raise PasswordNeededError("password not stored")
+            try:
+                raw = await self._blocking(lambda: self.secrets.read(ask))
+            except SecretsLockedError as exc:
+                raise PasswordReleaseError(str(exc)) from exc
+            except SecretsError as exc:
+                LOG.warning("password not released: %s", exc)
+                raise PasswordLockedError(str(exc)) from exc
+            try:
+                entry = json.loads(raw or "{}")
+                matches = entry.get("id") == self.config.password_id
+                values = entry.get("values")
+            except (ValueError, AttributeError):  # message would contain the text
+                matches = False
+            if not matches or not isinstance(values, dict):
+                raise PasswordNeededError("no matching password stored")
+            self._passwords = values
+        return self._passwords
+
+    async def _save_passwords(self, passwords: dict[str, Any]) -> str:
+        """Store the password fields in the protected storage.
+
+        Args:
+            passwords: Values by field key.
+
+        Returns:
+            Id of the entry for ``AppConfig.password_id``.
+
+        Raises:
+            SecretsError: Not stored.
+        """
+        entry_id = uuid.uuid4().hex
+        raw = json.dumps({"id": entry_id, "values": passwords})
+        await self._blocking(lambda: self.secrets.write(raw))
+        return entry_id
+
+    async def _require_provider(self) -> VehicleProvider:
         """Return the provider, creating it from the configuration if needed.
 
         Raises:
             ConfigurationError: The app is not logged in.
+            PasswordNeededError: The password is not stored.
+            PasswordReleaseError: The user has to release the password first.
+            PasswordLockedError: The storage did not release the password.
         """
         if self.provider is None:
             if not self.config.is_complete:
                 raise ConfigurationError("not configured")
-            self.provider = providers.create(self.config.provider, self.config.settings)
+            passwords = await self._load_passwords()
+            self.provider = providers.create(
+                self.config.provider, {**self.config.settings, **passwords})
         return self.provider
 
-    def _vehicle_meta(self) -> dict[str, Any]:
+    def _vehicle_meta(self, provider: VehicleProvider) -> dict[str, Any]:
         """Describe the selected vehicle as far as the provider knows it.
+
+        Args:
+            provider: Provider of the vehicle.
 
         Returns:
             Dict with ``id``, ``features`` (sorted names) and ``limits``.
         """
-        provider = self._require_provider()
         vid = self.config.vehicle_id
         return {
             "id": vid,
@@ -192,12 +306,16 @@ class Backend:
 
         Returns:
             Dict with ``configured`` (logged in and vehicle selected), ``provider``
-            (id), ``providers`` (list with form fields), ``version``, ``pin_set``,
-            ``show_map`` (map on the position page allowed).
+            (id), ``settings`` (login data without password, to fill in the
+            form), ``providers`` (list with form fields), ``version``,
+            ``pin_set``, ``show_map`` (map on the position page allowed) and
+            ``outdated`` (login data of an older version was just deleted).
         """
         return {
             "configured": self.config.is_complete and bool(self.config.vehicle_id),
             "provider": self.config.provider,
+            "settings": dict(self.config.settings),
+            "outdated": self._outdated,
             "providers": providers.describe_all(),
             "version": __version__,
             "pin_set": self.pins.is_set(),
@@ -207,7 +325,9 @@ class Backend:
     def login(self, provider_id: str, settings: dict[str, Any]) -> None:
         """Log in and store the login data; result via ``loggedIn`` or ``error``.
 
-        A single vehicle of the account is selected automatically.
+        A single vehicle of the account is selected automatically. The password
+        goes to the protected storage only; if that fails, the login is valid
+        until the app is closed and ``password_not_saved`` is reported.
 
         Args:
             provider_id: Registry id of the provider, e.g. "saic".
@@ -227,12 +347,28 @@ class Backend:
             self._status = None
             self._live_timestamp = None
             self._meta = None
-            self.config = AppConfig(provider=provider_id, settings=dict(settings))
+            public, passwords = providers.split_settings(provider_id, settings)
+            self._passwords = passwords
+            self._outdated = False
+            self.config = AppConfig(provider=provider_id, settings=public,
+                                    has_password=bool(passwords))
             if len(vehicles) == 1:
                 self.config.vehicle_id = vehicles[0].id
+            # before the system possibly asks for the device lock: an older
+            # entry is no longer used if the app is closed meanwhile
             self.store.save(self.config)
+            not_saved = None
+            if passwords:
+                try:
+                    self.config.password_id = await self._save_passwords(passwords)
+                    self.store.save(self.config)
+                except SecretsError as exc:
+                    LOG.warning("password not stored: %s", exc)
+                    not_saved = PasswordNotSavedError(str(exc))
             self.pins.reset_if_damaged()  # the user proved to own the account
             self.send("loggedIn", [v.to_dict() for v in vehicles])
+            if not_saved:
+                self.send("error", not_saved.code, "savePassword", str(not_saved))
             if self.config.vehicle_id:
                 await self._announce_vehicle()
 
@@ -260,6 +396,19 @@ class Backend:
         """App start with existing config: announce vehicle + cached status."""
         self._submit("resume", self._announce_vehicle())
 
+    def release_password(self) -> None:
+        """Let the system ask for the device lock, then continue like at app start.
+
+        The only place that triggers this question when reading: the UI explains
+        it first (error ``password_release``).
+        """
+        async def run() -> None:
+            """Read the password and announce the vehicle."""
+            await self._load_passwords(ask=True)
+            await self._announce_vehicle()
+
+        self._submit("releasePassword", run())
+
     def sync(self) -> None:
         """App came back to the foreground: take over newer cached data.
 
@@ -276,6 +425,8 @@ class Backend:
         recently = 0 <= time.time() - self._last_read < self.sync_min_interval
         if self._syncing or self._active or recently:
             return
+        if self.provider is None and self._passwords is None and self.config.has_password:
+            return  # not released yet, the user has to start that
         self._syncing = True
         task = asyncio.current_task()
         self._tasks.add(task)
@@ -284,7 +435,7 @@ class Backend:
                 async with self._operation_lock:
                     await self._announce_vehicle()
                 return
-            provider = self._require_provider()
+            provider = await self._require_provider()
             vehicle_id = self.config.vehicle_id
             status = await provider.get_status(vehicle_id, fresh=False)
             if provider is self.provider and vehicle_id == self.config.vehicle_id:
@@ -330,9 +481,9 @@ class Backend:
 
     async def _send_vehicle(self) -> None:
         """Read the vehicle list and send the description of the selected one."""
-        provider = self._require_provider()
+        provider = await self._require_provider()
         vehicles = await provider.list_vehicles()  # also fills provider caches
-        meta = self._vehicle_meta()
+        meta = self._vehicle_meta(provider)
         info = next((v for v in vehicles if v.id == self.config.vehicle_id), None)
         if info:
             meta.update(name=info.name, model=info.model, brand=info.brand)
@@ -351,7 +502,7 @@ class Backend:
         Returns:
             The status as read, without the values known before.
         """
-        provider = self._require_provider()
+        provider = await self._require_provider()
         if self._meta is None:
             await self._send_vehicle()
         status = await provider.get_status(self.config.vehicle_id, fresh=fresh)
@@ -380,9 +531,11 @@ class Backend:
         Providers may learn capabilities from the status (e.g. seat heating
         reported by the car), so the UI gets the new feature list.
         """
-        if self._meta is None or self._meta.get("id") != self.config.vehicle_id:
+        if self.provider is None or self._meta is None:
             return
-        current = self._vehicle_meta()
+        if self._meta.get("id") != self.config.vehicle_id:
+            return
+        current = self._vehicle_meta(self.provider)
         if current["features"] != self._meta["features"] or current["limits"] != self._meta["limits"]:
             self._meta = {**self._meta, **current}
             self.send("vehicle", self._meta)
@@ -409,7 +562,7 @@ class Backend:
                 raise
             except ProviderError as exc:
                 LOG.warning("live status after command failed: %s", exc)
-                provider = self._require_provider()
+                provider = await self._require_provider()
                 status = await provider.get_status(self.config.vehicle_id, fresh=False)
                 self._apply_cached_if_newer(status)
                 return None
@@ -444,7 +597,7 @@ class Backend:
             # to _submit() as usual and no status is read.
             if cmd.security_relevant:
                 self.pins.verify(pin)
-            provider = self._require_provider()
+            provider = await self._require_provider()
             try:
                 reply_status = await cmd.run(provider, self.config.vehicle_id)
             except (AuthError, NotSupportedError):
@@ -562,7 +715,9 @@ class Backend:
         """End the session and delete the login data; result via ``loggedOut``.
 
         Running operations are aborted, so nothing arrives after the logout.
-        The security code and the preferences are kept.
+        The security code and the preferences are kept. ``loggedOut`` carries
+        False if the password is still in the protected storage; nothing refers
+        to it any more and the next login replaces it.
         """
         async def run() -> None:
             """Do the logout on the background loop."""
@@ -570,11 +725,20 @@ class Backend:
                 await self.provider.logout()
             await self._close_provider()
             self.store.clear()
+            stored = bool(self.config.password_id)
             self.config = AppConfig()
+            self._passwords = None
             self._status = None
             self._live_timestamp = None
             self._meta = None
-            self.send("loggedOut")
+            removed = True
+            if stored:
+                try:
+                    await self._blocking(self.secrets.delete)
+                except SecretsError as exc:
+                    LOG.warning("password not deleted: %s", exc)
+                    removed = False
+            self.send("loggedOut", removed)
 
         self._submit("logout", run(), cancel_others=True)
 
@@ -626,6 +790,11 @@ def login(provider_id: str, settings: dict[str, Any]) -> None:
 def resume() -> None:
     """Show the configured vehicle at app start; see :meth:`Backend.resume`."""
     _get().resume()
+
+
+def release_password() -> None:
+    """Ask for the stored password; see :meth:`Backend.release_password`."""
+    _get().release_password()
 
 
 def sync() -> None:

@@ -13,6 +13,11 @@ Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp-launcher
 Requires:   pyotherside-qml-plugin-python3-qt5
 Requires:   python3-base
+# protected storage of the password
+Requires:   libsailfishsecretscrypto
+Requires:   sailfishsecretsdaemon
+Requires:   sailfishsecretsdaemon-secretsplugins-default
+Requires:   sailfishsecretsdaemon-cryptoplugins-default
 # map on the position page
 Requires:   qt5-qtgraphicaleffects
 Requires:   qt5-qtdeclarative-import-positioning

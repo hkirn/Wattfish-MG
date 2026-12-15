@@ -34,8 +34,9 @@ Das Telefon braucht dabei Internet: Die Pakete für Karte und Darstellung
 werden von Jolla nachgeladen.
 
 Wer den Quellcode hat, kann stattdessen `./deploy.sh` verwenden.
-Ein Update wird genauso installiert; Anmeldung und Sicherheitscode bleiben
-erhalten.
+Ein Update wird genauso installiert; der Sicherheitscode bleibt erhalten.
+**Beim Update von 0.5.1 oder älter** löscht Wattfish die alten Anmeldedaten –
+melde dich danach einmal neu an.
 
 ## 3. Erste Anmeldung
 
@@ -47,7 +48,9 @@ erhalten.
 Meldet die App *In diesem Konto wurde kein Fahrzeug gefunden*, ist das Auto
 nicht mit diesem Konto verknüpft oder die Region stimmt nicht.
 
-Die Zugangsdaten werden nur auf dem Telefon gespeichert.
+Das Passwort wird verschlüsselt und nur auf dem Telefon gespeichert. Nach einem
+Neustart des Telefons zeigt Wattfish einen Hinweis: Auf **Freigeben** tippen und
+die Abfrage des Systems bestätigen. Ihr Text stammt von Sailfish OS.
 
 ## 4. Bedienung
 
@@ -135,8 +138,11 @@ entfernen.
 
 ## 7. Abmelden und Deinstallieren
 
-- **Abmelden:** Einstellungen → nach unten ziehen → *Abmelden*.
-- **Deinstallieren:** App-Symbol lange drücken → *Deinstallieren*, oder per
+- **Abmelden:** Auf der Fahrzeugseite nach unten ziehen, *Einstellungen* öffnen
+  und unter *Anmeldung* auf *Abmelden* tippen. Das löscht die Anmeldedaten und
+  das gespeicherte Passwort; Sicherheitscode und Einstellungen bleiben.
+- **Deinstallieren:** Vorher abmelden, sonst bleibt das gespeicherte Passwort
+  auf dem Telefon. Dann App-Symbol lange drücken → *Deinstallieren*, oder per
   Terminal `devel-su pkcon remove wattfish`.
 
 ## 8. Mehr Informationen

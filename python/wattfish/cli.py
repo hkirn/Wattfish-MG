@@ -8,7 +8,9 @@
     wattfish-cli schedules
     wattfish-cli run-schedule <id>
 
-Uses the same configuration, providers and command objects as the app.
+Uses the same configuration, providers and command objects as the app. The
+password is in the app's protected storage (Sailfish Secrets), which the
+command line cannot read: commands that need it end with an error for now.
 """
 
 from __future__ import annotations
@@ -24,9 +26,13 @@ import time
 from wattfish import apilog, providers
 from wattfish.config import AppConfig, ConfigStore
 from wattfish.core.commands import command_from_dict
-from wattfish.core.errors import ConfigurationError, ProviderError
+from wattfish.core.errors import ConfigurationError, PasswordLockedError, ProviderError
 from wattfish.core.schedule import ScheduleStore
 from wattfish.security import PinLockedError, PinStore
+
+
+NO_PASSWORD = ("The password is in the protected storage of the app, "
+               "the command line has no access to it")
 
 
 async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
@@ -41,11 +47,14 @@ async def _with_provider(store: ConfigStore, func):  # noqa: ANN001, ANN202
 
     Raises:
         ConfigurationError: Not logged in or no vehicle selected.
+        PasswordLockedError: The login needs a password.
         ProviderError: The login or ``func`` failed.
     """
     config = store.load()
     if not config.is_complete or not config.vehicle_id:
         raise ConfigurationError("App is not configured - log in via the app first")
+    if config.has_password:
+        raise PasswordLockedError(NO_PASSWORD)
     provider = providers.create(config.provider, config.settings)
     try:
         await provider.login()
@@ -114,7 +123,7 @@ async def _exec(store: ConfigStore, raw: str, pin: str | None) -> int:
 
 
 async def _login(store: ConfigStore, provider_id: str, settings: dict) -> int:
-    """Log in, print the vehicles and store the configuration.
+    """Log in, print the vehicles and store the configuration without password.
 
     Args:
         store: Configuration storage of the app.
@@ -132,7 +141,8 @@ async def _login(store: ConfigStore, provider_id: str, settings: dict) -> int:
         await provider.close()
     for v in vehicles:
         print(f"{v.id}  {v.name}  {v.brand or ''} {v.model or ''}")
-    config = AppConfig(provider=provider_id, settings=settings,
+    public, passwords = providers.split_settings(provider_id, settings)
+    config = AppConfig(provider=provider_id, settings=public, has_password=bool(passwords),
                        vehicle_id=vehicles[0].id if len(vehicles) == 1 else "")
     store.save(config)
     if _pins(store).reset_if_damaged():
@@ -248,6 +258,9 @@ def main(argv: list[str] | None = None) -> int:
     apilog.configure(store.load_preferences()["api_log"])
     try:
         if args.cmd == "login":
+            schema = providers.provider_class(args.provider).settings_schema()
+            if any(f.kind == "password" and f.required for f in schema):
+                raise PasswordLockedError(f"{NO_PASSWORD}. Please log in with the app")
             settings = {"username": args.username, "region": args.region,
                         "password": getpass.getpass("Password: ")}
             return asyncio.run(_login(store, args.provider, settings))

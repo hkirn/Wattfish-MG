@@ -256,6 +256,10 @@ wattfish-cli exec '{"type": "unlock"}' --pin 1234
 `wattfish-cli` uses the same configuration, providers and commands as the app.
 It is meant for testing, scripting and (later) timers.
 
+**Currently limited:** the command line has no access to the password in the
+app's protected storage. `login`, `status`, `exec` and `run-schedule` therefore
+end with `password_locked`; `pin`, `log` and `schedules` work.
+
 | Command | Purpose |
 |---|---|
 | `wattfish-cli login --username you@example.com [--region mg_eu]` | log in (password is prompted) and store the configuration |
@@ -305,15 +309,32 @@ position is not stored on the phone.
 
 | File (in `~/.config/org.wattfish/wattfish/`) | Content |
 |---|---|
-| `config.json` | provider, login data (user name, **password in plain text**, region), selected vehicle |
+| `config.json` | provider, login data without password (user name, region), selected vehicle |
 | `security.json` | hash of the security code and lockout state |
 | `schedules.json` | stored timers |
 | `preferences.json` | app preferences (API log on/off, map on/off), kept on logout |
 
 All files are created with mode 0600, the directory with 0700. The app runs
-inside the Sailjail sandbox with the `Internet` permission only.
+inside the Sailjail sandbox with the permissions `Internet` and `Secrets`.
 
-Logging out deletes `config.json`; the security code is kept. If `security.json`
+The password is not in any of these files. It is stored encrypted with
+**Sailfish Secrets**, the system's protected storage, and is bound to the device
+lock: after a restart of the phone Wattfish shows a hint, and after you tap
+*Release* the system asks for it once. If you decline, you can try again or enter the password. If it cannot
+be stored, you stay logged in only until you close the app; it is never written
+to a file instead. Other apps are refused by the service, but it identifies apps
+only by the way they are started: this does not protect against malware running
+outside the sandbox.
+
+**Update from 0.5.1 or older:** these versions stored the password in plain text
+in `config.json`. Wattfish deletes that file at the first start and you log in
+again once; the security code and the preferences are kept. Older backups of the
+phone may still contain the password.
+
+**Logging out:** *Settings → Login → Log out* (also in the pull-down menu there).
+Do this before uninstalling Wattfish or switching to another account;
+uninstalling alone does not delete the stored password.
+Logging out deletes `config.json` and the stored password; the security code is kept. If `security.json`
 is damaged, unlocking and opening the tailgate are refused until you log out and
 in again, which removes the code; then set a new one.
 

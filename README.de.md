@@ -271,6 +271,10 @@ wattfish-cli exec '{"type": "unlock"}' --pin 1234
 `wattfish-cli` nutzt dieselbe Konfiguration, dieselben Provider und Befehle wie
 die App. Es ist zum Testen, für Skripte und (später) für Timer gedacht.
 
+**Derzeit eingeschränkt:** Die Kommandozeile hat keinen Zugriff auf das Passwort
+im geschützten Speicher der App. `login`, `status`, `exec` und `run-schedule`
+enden deshalb mit `password_locked`; `pin`, `log` und `schedules` funktionieren.
+
 | Befehl | Zweck |
 |---|---|
 | `wattfish-cli login --username du@example.com [--region mg_eu]` | anmelden (das Passwort wird abgefragt) und Konfiguration speichern |
@@ -322,15 +326,33 @@ Telefon gespeichert.
 
 | Datei (in `~/.config/org.wattfish/wattfish/`) | Inhalt |
 |---|---|
-| `config.json` | Provider, Zugangsdaten (Benutzername, **Passwort im Klartext**, Region), gewähltes Fahrzeug |
+| `config.json` | Provider, Zugangsdaten ohne Passwort (Benutzername, Region), gewähltes Fahrzeug |
 | `security.json` | Hash des Sicherheitscodes und Sperrzustand |
 | `schedules.json` | gespeicherte Timer |
 | `preferences.json` | App-Einstellungen (API-Protokoll an/aus, Karte an/aus), bleiben beim Abmelden erhalten |
 
 Alle Dateien werden mit Modus 0600 angelegt, der Ordner mit 0700. Die App
-läuft in der Sailjail-Sandbox und hat nur die Berechtigung `Internet`.
+läuft in der Sailjail-Sandbox mit den Berechtigungen `Internet` und `Secrets`.
 
-Abmelden löscht `config.json`; der Sicherheitscode bleibt erhalten. Ist
+Das Passwort steht in keiner dieser Dateien. Es wird verschlüsselt mit
+**Sailfish Secrets** gespeichert, dem geschützten Speicher des Systems, und ist
+an die Gerätesperre gebunden: Nach einem Neustart des Telefons zeigt Wattfish
+einen Hinweis, und nach dem Tippen auf *Freigeben* fragt das System einmal
+danach. Lehnst du ab, kannst du es erneut
+versuchen oder das Passwort eingeben. Lässt es sich nicht speichern, bleibst du
+nur bis zum Schließen der App angemeldet; in eine Datei wird es nie geschrieben.
+Andere Apps weist der Dienst ab, er erkennt Apps aber nur daran, wie sie
+gestartet wurden: Vor Schadsoftware außerhalb der Sandbox schützt das nicht.
+
+**Update von 0.5.1 oder älter:** Diese Versionen haben das Passwort im Klartext
+in `config.json` gespeichert. Wattfish löscht diese Datei beim ersten Start, und
+du meldest dich einmal neu an; Sicherheitscode und Einstellungen bleiben
+erhalten. Ältere Backups des Telefons können das Passwort noch enthalten.
+
+**Abmelden:** *Einstellungen → Anmeldung → Abmelden* (auch im
+Herunterziehen-Menü dort). Melde dich ab, bevor du Wattfish deinstallierst oder
+das Konto wechselst; Deinstallieren allein löscht das gespeicherte Passwort nicht.
+Abmelden löscht `config.json` und das gespeicherte Passwort; der Sicherheitscode bleibt erhalten. Ist
 `security.json` beschädigt, werden Entriegeln und Heckklappe verweigert, bis du
 dich ab- und wieder anmeldest. Das entfernt den Code; lege danach einen neuen fest.
 

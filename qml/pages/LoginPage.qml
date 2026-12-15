@@ -5,9 +5,9 @@ Page {
     id: page
     allowedOrientations: Orientation.All
 
-    property int providerIndex: 0
+    property int providerIndex: knownProvider()
     readonly property var provider: app.providers.length > 0 ? app.providers[providerIndex] : null
-    property var values: ({})
+    property var values: knownValues()
     property string errorMessage: ""
     readonly property bool working: app.busy && app.busyOperation === "login"
 
@@ -25,6 +25,26 @@ Page {
         QT_TRANSLATE_NOOP("Provider", "Maxus Europe"),
         QT_TRANSLATE_NOOP("Provider", "Demo vehicle")
     ]
+
+    /**
+     * Find the provider of the last login.
+     * @returns {int} its index in app.providers, 0 if there is none
+     */
+    function knownProvider() {
+        for (var i = 0; i < app.providers.length; ++i)
+            if (app.providers[i].id === app.loginProvider) return i
+        return 0
+    }
+
+    /**
+     * Copy the known login data (a copy, because the password is added to it).
+     * @returns {Object} values by field key, without password
+     */
+    function knownValues() {
+        var copy = {}
+        for (var key in app.loginSettings) copy[key] = app.loginSettings[key]
+        return copy
+    }
 
     /**
      * Store the value of a form field (reassigned so that bindings update).
@@ -84,7 +104,15 @@ Page {
                 color: Theme.highlightColor
                 font.pixelSize: Theme.fontSizeSmall
                 text: qsTr("Use the account of the vehicle manufacturer's app. " +
-                           "The credentials are stored on this device only.")
+                           "The password is stored encrypted on this device only.")
+            }
+
+            Label {
+                visible: text.length > 0
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                text: app.loginHint
             }
 
             ComboBox {

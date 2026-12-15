@@ -74,6 +74,27 @@ def create(provider_id: str, settings: dict[str, Any]) -> VehicleProvider:
     return provider_class(provider_id)(settings)
 
 
+def split_settings(
+    provider_id: str, settings: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Separate the passwords from the other login data.
+
+    Args:
+        provider_id: Registry id, e.g. "saic".
+        settings: Values of the login form.
+
+    Returns:
+        Two dicts: values that may be stored in a file, and non-empty values of
+        the password fields.
+
+    Raises:
+        ConfigurationError: There is no provider with this id.
+    """
+    secret = {f.key for f in provider_class(provider_id).settings_schema() if f.kind == "password"}
+    public = {k: v for k, v in settings.items() if k not in secret}
+    return public, {k: v for k, v in settings.items() if k in secret and v}
+
+
 def describe_all() -> list[dict[str, Any]]:
     """Provider list incl. login form schema, for the QML LoginPage.
 

@@ -104,6 +104,21 @@
     </message>
 </context>
 <context>
+    <name>ErrorBanner</name>
+    <message>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>Enter password</source>
+        <translation>Passwort eingeben</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Freigeben</translation>
+    </message>
+</context>
+<context>
     <name>LicenseTextPage</name>
     <message>
         <source>Open project website</source>
@@ -128,12 +143,12 @@
         <translation>Anmelden</translation>
     </message>
     <message>
-        <source>Use the account of the vehicle manufacturer&apos;s app. The credentials are stored on this device only.</source>
-        <translation>Verwende das Konto der Hersteller-App. Die Zugangsdaten werden nur auf diesem Gerät gespeichert.</translation>
-    </message>
-    <message>
         <source>Service</source>
         <translation>Dienst</translation>
+    </message>
+    <message>
+        <source>Use the account of the vehicle manufacturer&apos;s app. The password is stored encrypted on this device only.</source>
+        <translation>Verwende das Konto der Hersteller-App. Das Passwort wird verschlüsselt und nur auf diesem Gerät gespeichert.</translation>
     </message>
 </context>
 <context>
@@ -444,6 +459,14 @@
     <message>
         <source>Remove</source>
         <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Login</source>
+        <translation>Anmeldung</translation>
+    </message>
+    <message>
+        <source>Logging out deletes the login data and the stored password from this device. The security code and the settings are kept. Log out before you uninstall Wattfish or switch to another account.</source>
+        <translation>Abmelden löscht die Anmeldedaten und das gespeicherte Passwort von diesem Gerät. Sicherheitscode und Einstellungen bleiben erhalten. Melde dich ab, bevor du Wattfish deinstallierst oder das Konto wechselst.</translation>
     </message>
 </context>
 <context>
@@ -779,6 +802,34 @@
     <message>
         <source>No vehicle found in this account. Link the car to your account in the manufacturer&apos;s app first, then log in here again. If it is already linked, check the account and region.</source>
         <translation>In diesem Konto wurde kein Fahrzeug gefunden. Verknüpfe das Auto zuerst in der Hersteller-App mit deinem Konto und melde dich hier dann erneut an. Ist es schon verknüpft, prüfe Konto und Region.</translation>
+    </message>
+    <message>
+        <source>The password is not stored. Please log in again.</source>
+        <translation>Das Passwort ist nicht gespeichert. Bitte melde dich neu an.</translation>
+    </message>
+    <message>
+        <source>The stored password was not released. Confirm the device lock or enter the password.</source>
+        <translation>Das gespeicherte Passwort wurde nicht freigegeben. Bestätige die Gerätesperre oder gib das Passwort ein.</translation>
+    </message>
+    <message>
+        <source>The password could not be stored securely. You stay logged in until you close the app.</source>
+        <translation>Das Passwort konnte nicht geschützt gespeichert werden. Du bleibst angemeldet, bis du die App schließt.</translation>
+    </message>
+    <message>
+        <source>The stored password could not be deleted. It is no longer used and is replaced at the next login.</source>
+        <translation>Das gespeicherte Passwort konnte nicht gelöscht werden. Es wird nicht mehr verwendet und bei der nächsten Anmeldung ersetzt.</translation>
+    </message>
+    <message>
+        <source>Wattfish now stores your password encrypted. The old login data was deleted, please log in again once.</source>
+        <translation>Wattfish speichert dein Passwort jetzt verschlüsselt. Die alten Anmeldedaten wurden gelöscht, bitte melde dich einmal neu an.</translation>
+    </message>
+    <message>
+        <source>Your password is stored encrypted. After a restart of the phone you have to release it once. Sailfish OS then asks whether Wattfish may retrieve the password.</source>
+        <translation>Dein Passwort ist verschlüsselt gespeichert. Nach einem Neustart des Telefons musst du es einmal freigeben. Sailfish OS fragt dann, ob Wattfish das Passwort abrufen darf.</translation>
+    </message>
+    <message>
+        <source>Waiting for the release…</source>
+        <translation>Warte auf die Freigabe…</translation>
     </message>
 </context>
 </TS>

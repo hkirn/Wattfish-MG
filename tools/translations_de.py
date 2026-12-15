@@ -36,8 +36,8 @@ DE = {
     "Locked": "Verriegelt",
     "Unlocked": "Entriegelt",
     "Log in": "Anmelden",
-    "Use the account of the vehicle manufacturer's app. The credentials are stored on this device only.":
-        "Verwende das Konto der Hersteller-App. Die Zugangsdaten werden nur auf diesem Gerät gespeichert.",
+    "Use the account of the vehicle manufacturer's app. The password is stored encrypted on this device only.":
+        "Verwende das Konto der Hersteller-App. Das Passwort wird verschlüsselt und nur auf diesem Gerät gespeichert.",
     "Service": "Dienst",
     "E-mail address": "E-Mail-Adresse",
     "Password": "Passwort",
@@ -51,6 +51,9 @@ DE = {
     "Demo vehicle": "Demo-Fahrzeug",
     "Log out": "Abmelden",
     "Logging out": "Abmelden",
+    "Login": "Anmeldung",
+    "Logging out deletes the login data and the stored password from this device. The security code and the settings are kept. Log out before you uninstall Wattfish or switch to another account.":
+        "Abmelden löscht die Anmeldedaten und das gespeicherte Passwort von diesem Gerät. Sicherheitscode und Einstellungen bleiben erhalten. Melde dich ab, bevor du Wattfish deinstallierst oder das Konto wechselst.",
     "Change vehicle": "Fahrzeug wechseln",
     "Settings": "Einstellungen",
     "Vehicle": "Fahrzeug",
@@ -106,6 +109,22 @@ DE = {
         "Zu viele Fernbefehle hintereinander. Fahrzeug einmal mit dem Schlüssel starten, ausschalten und verriegeln – danach funktionieren Fernbefehle wieder.",
     "This function is not supported by your vehicle.": "Diese Funktion wird von deinem Fahrzeug nicht unterstützt.",
     "Please log in first.": "Bitte zuerst anmelden.",
+    "The password is not stored. Please log in again.":
+        "Das Passwort ist nicht gespeichert. Bitte melde dich neu an.",
+    "The stored password was not released. Confirm the device lock or enter the password.":
+        "Das gespeicherte Passwort wurde nicht freigegeben. Bestätige die Gerätesperre oder gib das Passwort ein.",
+    "The password could not be stored securely. You stay logged in until you close the app.":
+        "Das Passwort konnte nicht geschützt gespeichert werden. Du bleibst angemeldet, bis du die App schließt.",
+    "The stored password could not be deleted. It is no longer used and is replaced at the next login.":
+        "Das gespeicherte Passwort konnte nicht gelöscht werden. Es wird nicht mehr verwendet und bei der nächsten Anmeldung ersetzt.",
+    "Wattfish now stores your password encrypted. The old login data was deleted, please log in again once.":
+        "Wattfish speichert dein Passwort jetzt verschlüsselt. Die alten Anmeldedaten wurden gelöscht, bitte melde dich einmal neu an.",
+    "Try again": "Erneut versuchen",
+    "Release": "Freigeben",
+    "Waiting for the release…": "Warte auf die Freigabe…",
+    "Your password is stored encrypted. After a restart of the phone you have to release it once. Sailfish OS then asks whether Wattfish may retrieve the password.":
+        "Dein Passwort ist verschlüsselt gespeichert. Nach einem Neustart des Telefons musst du es einmal freigeben. Sailfish OS fragt dann, ob Wattfish das Passwort abrufen darf.",
+    "Enter password": "Passwort eingeben",
     "Communication with the server failed.": "Die Verbindung zum Server ist fehlgeschlagen.",
     "Logging in…": "Anmeldung läuft…",
     "Waking up the vehicle…": "Fahrzeug wird aufgeweckt…",

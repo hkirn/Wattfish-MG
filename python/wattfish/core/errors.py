@@ -51,6 +51,33 @@ class NotSupportedError(ProviderError):
     code = "not_supported"
 
 
+class PasswordNeededError(ProviderError):
+    """The password is not stored (or not for this login): the user enters it."""
+
+    code = "password_needed"
+
+
+class PasswordReleaseError(ProviderError):
+    """The stored password has to be released by the user first, which is
+    normal after a restart of the phone."""
+
+    code = "password_release"
+
+
+class PasswordLockedError(ProviderError):
+    """The stored password was not released, e.g. the device lock was not
+    confirmed or the secrets service is not available."""
+
+    code = "password_locked"
+
+
+class PasswordNotSavedError(ProviderError):
+    """Logged in, but the password could not be stored in protected form; it is
+    kept in memory until the app is closed."""
+
+    code = "password_not_saved"
+
+
 class ConfigurationError(ProviderError):
     """App is not configured (no login data, unknown provider)."""
 

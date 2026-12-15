@@ -11,4 +11,4 @@ Comment[de]=Fernsteuerung für deinen MG
 [X-Sailjail]
 OrganizationName=org.wattfish
 ApplicationName=wattfish
-Permissions=Internet
+Permissions=Internet;Secrets
