@@ -444,6 +444,9 @@ Chronological; add new entries at the end.
 
 ## 9. Open items / ideas
 
+**Feature freeze (user's decision, 2026-12-16):** only bug fixes until the app
+has been announced/published (Sailfish forum, Chum). Everything below waits.
+
 - Timers for climate/heating: UI and execution backends (vehicle-side if
   `Feature.CLIMATE_SCHEDULE`, else systemd user timer / `timed` calling
   `wattfish-cli run-schedule <id>`).
@@ -452,3 +455,19 @@ Chronological; add new entries at the end.
 - Cover action for locking was planned but not added (no suitable cover icon).
 - Interior temperature/odometer are missing right after app start until a
   live refresh (the cached status does not contain them).
+- Ideas from [Cabin Comfort for MG](https://github.com/AcePalsgaard/cabin-comfort-mg)
+  (MIT, name it if code is reused; read in the code only, not verified on our car):
+  - Faster rejection: it treats return code 8 as final (except reason 253)
+    instead of polling for 30 s. Check whether this works in the SAIC provider
+    without changing the submodule.
+  - Own hints for two more code 8 reasons: "(40)" = climate refused while
+    plugged in but not charging (it starts a charge and restores the settings
+    afterwards; a hint is enough for us at first); "(253)" = the car has just
+    woken up, the same command works a minute later.
+  - Climate for up to ~40 min: restart the ~10 min run up to 4 times, check
+    the live status in between whether the car is in use (needs a background
+    service, see timers).
+- Keep the last known values with their time across app starts (without the
+  position), so the page is filled right after the start.
+- Reuse the SAIC session token until it expires instead of logging in at every
+  app start (each login logs out the official app).
