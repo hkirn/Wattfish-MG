@@ -25,7 +25,8 @@ decision worth remembering, add it here (see [Decision log](#decision-log)).
   flow: implement → run host tests → show the diff / summarise → user reviews
   → user says *bauen* → build → user tests on the phone → user says
   *committen* / *pushen*.
-- **The user tests on the real phone and car** (Sailfish OS 5.1 aarch64,
+- **The user tests on the real phone and car** (Jolla Phone, Sailfish
+  OS 5.2 aarch64; the SDK targets are 5.1;
   MG4 Electric). Never claim something works on the car unless the user
   confirmed it. Say clearly what was only tested on the host or emulator.
 - **Never publish personal data.** The GitHub repo is public. Screenshots or

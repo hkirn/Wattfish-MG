@@ -95,7 +95,8 @@ und Ladeleistung.
 
 **Auf dem Telefon**
 
-- Sailfish OS 5.x (entwickelt und getestet mit 5.1, aarch64)
+- Sailfish OS 5.x (gebaut mit dem SDK für 5.1, getestet auf einem Jolla
+  Phone mit 5.2, aarch64)
 - Ein Konto in der Hersteller-App (MG iSMART), mit dem das Auto **verknüpft**
   ist (siehe [Zuerst das Auto verknüpfen](#zuerst-das-auto-verknüpfen))
 - Entwicklermodus zum Installieren des RPM (Einstellungen → Entwicklerwerkzeuge)

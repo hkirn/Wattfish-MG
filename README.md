@@ -90,7 +90,8 @@ heating and charging power.
 
 **On the phone**
 
-- Sailfish OS 5.x (developed and tested with 5.1, aarch64)
+- Sailfish OS 5.x (built with the SDK for 5.1, tested on a Jolla Phone
+  with 5.2, aarch64)
 - An account in the manufacturer's app (MG iSMART) with the car **linked to
   it** (see [Link the car first](#link-the-car-first))
 - Developer mode for installing the RPM (Settings → Developer tools)
