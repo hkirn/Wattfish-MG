@@ -179,6 +179,12 @@ Auto mit genau diesem Konto verknüpft ist und die Region stimmt.
 3. Enthält das Konto mehrere Fahrzeuge, eines auswählen. Bei nur einem
    Fahrzeug öffnet die App direkt dessen Seite.
 
+**Nur eine App pro Konto:** Wattfish und die Hersteller-App können nicht
+gleichzeitig mit demselben Konto angemeldet sein, die Anmeldung in der einen App
+beendet die andere. Wer beide nutzen will, kann in der Hersteller-App ein
+Sekundärkonto einrichten und Wattfish damit anmelden. Nutzer berichten, dass das
+mit anderen Programmen funktioniert; mit Wattfish ist es nicht getestet.
+
 Die Zugangsdaten werden nur auf dem Telefon gespeichert (siehe
 [Daten und Datenschutz](#daten-und-datenschutz)).
 

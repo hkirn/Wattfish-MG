@@ -161,6 +161,9 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 
 - Region → `SaicApiConfiguration.mg_eu/mg_au/mg_tr/mg_br/maxus_eu`.
 - Re-login once on `SaicLogoutException` inside `_call`.
+- Only one login per account: Wattfish and the official app log each other out
+  (confirmed by the user, for whom Wattfish replaces the official app). A
+  secondary account is documented as a workaround, untested with Wattfish.
 - Login errors: the library wraps technical failures with `raise … from`, so an
   error **with** `__cause__` is not about the credentials. Only a refusal without
   a cause becomes `AuthError` (→ login page); `httpx.NetworkError` and

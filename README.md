@@ -170,6 +170,12 @@ linked to exactly this account and that you chose the right region.
 3. If the account contains several vehicles, pick one. With a single vehicle
    the app opens its page directly.
 
+**One app per account:** Wattfish and the manufacturer's app cannot be logged in
+with the same account at the same time; logging in to one ends the login of the
+other. If you want to use both, you can set up a secondary account in the
+manufacturer's app and log in to Wattfish with it. Users report that this works
+with other programs; it has not been tested with Wattfish.
+
 The credentials are stored on the phone only (see
 [Data and privacy](#data-and-privacy)).
 

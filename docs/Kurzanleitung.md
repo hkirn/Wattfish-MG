@@ -48,6 +48,12 @@ melde dich danach einmal neu an.
 Meldet die App *In diesem Konto wurde kein Fahrzeug gefunden*, ist das Auto
 nicht mit diesem Konto verknüpft oder die Region stimmt nicht.
 
+**Nur eine App pro Konto:** Wattfish und die Hersteller-App können nicht
+gleichzeitig mit demselben Konto angemeldet sein, die Anmeldung in der einen App
+beendet die andere. Wer beide nutzen will, kann in der Hersteller-App ein
+Sekundärkonto einrichten und Wattfish damit anmelden. Nutzer berichten, dass das
+mit anderen Programmen funktioniert; mit Wattfish ist es nicht getestet.
+
 Das Passwort wird verschlüsselt und nur auf dem Telefon gespeichert. Nach einem
 Neustart des Telefons zeigt Wattfish einen Hinweis: Auf **Freigeben** tippen und
 die Abfrage des Systems bestätigen. Ihr Text stammt von Sailfish OS.
