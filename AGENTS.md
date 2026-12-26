@@ -95,7 +95,7 @@ wattfish-cli ───────────────▶  (same core)      
 | `busy` | `(running, operation)` – counted in QML (`busyCount`) |
 | `loggedIn` | list of vehicles |
 | `loggedOut` | `removed` – false = password still in the protected storage |
-| `vehicle` | `{id, name, model, brand, features[], limits{}}` – sent again when features change |
+| `vehicle` | `{id, name, model, brand, features[], limits{}}` (`limits` = climate limits) – sent again when features change |
 | `status` | `(VehicleStatus dict, fresh)` |
 | `commandDone` | command type |
 | `error` | `(code, operation, detail)` |
@@ -134,6 +134,10 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   return None → the error is shown. Commands that were **not sent**
   (security code wrong/locked, `NotSupportedError`, `AuthError`, not
   configured) do not trigger a status read.
+- Commands with `needs_confirmation` (charging) are handled by
+  `_confirm`: the reply is not used, the live status is read up to twice after
+  `settle_seconds`; if it still shows the old state the error `not_confirmed` is
+  reported. Reason: nothing tells which car supports it. The CLI does not check.
 - Operations are serialised (`_operation_lock`, in the order they were started),
   so commands do not overlap. A command started while a status read runs waits
   for it. `logout` aborts everything else (`cancel_others`).
@@ -216,7 +220,21 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   4.9 kW – battery side vs. AC side, ~94 % on-board charger efficiency.
   Also plausible for DC fast charging (`ccuOffBdChrgrPlugOn 1`,
   `chargingType 7`): ~29 kW at a shared 60 kW charger, confirmed by the user.
-  Invalid sensor values arrive as −128 (SoC, range, interior temperature,
+- AC input (not shown yet): `onBdChrgrAltrCrntInptCrnt` / 5 = A,
+  `onBdChrgrAltrCrntInptVol` x 2 = V (same as the MQTT gateway). At a 32 A
+  single-phase charger (log 2026-12-25): 30.6 A x 226 V = 6.9 kW, while the
+  battery got 3.6-5.4 kW with the car on and 6.3 kW (92 %) with it off; the car
+  itself uses the difference (what for is not in the log). The number of phases
+  is not reported, so the AC power cannot be calculated for every charger.
+- Remaining charging time: `chrgngRmnngTime` in minutes, invalid (1023) if
+  `chrgngRmnngTimeV` is 1. **Verified on the real car** at a DC charger: charging
+  values (32.5 kW, 1 h 17 min left) matched the infotainment. Current limit: `bmsAltngChrgCrntDspCmd` 1-4 = 6/8/16 A/
+  max (→ 0 A = no limit), **display only**: set in the car it is reported
+  correctly (verified on the real car), set remotely the MG4 ignores it (issue #3).
+- In the first minute of DC charging the car reports `bmsChrgSts` 5 (plugged in,
+  not charging yet), then 10 with an invalid remaining time, so the time appears
+  a little later. This is no error.
+- Invalid sensor values arrive as −128 (SoC, range, interior temperature,
   mileage) and are already dropped by the conversion helpers.
 
 ## 4. Repository layout
@@ -224,7 +242,7 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 | Path | Content |
 |---|---|
 | `qml/wattfish.qml` | ApplicationWindow, shared state, Python bridge, event handlers |
-| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage` (position page attached), `PositionPage`, `MapPage` (full-screen map), `VehicleMap` (QtLocation map, only via `Loader`), `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `CliWarningDialog` (before the password is stored weakly encrypted), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `Card` (rounded surface that groups content) and `ValueTile` (label + value), `BatteryBar` (also on the cover), `HeaterComboBox` (selection list in a card, warm colour while on, returns to `reportedIndex` after every operation; base of `OnOffComboBox`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
+| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage` (position page attached), `ChargingPage` (start/stop, current limit set in the car; opened by menu or a tap on the battery card), `PositionPage`, `MapPage` (full-screen map), `VehicleMap` (QtLocation map, only via `Loader`), `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `CliWarningDialog` (before the password is stored weakly encrypted), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `Card` (rounded surface that groups content, optionally tappable) and `ValueTile` (label + value), `BatteryBar` (also on the cover), `HeaterComboBox` (selection list in a card, warm colour while on, returns to `reportedIndex` after every operation; base of `OnOffComboBox`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
 | `qml/cover/CoverPage.qml` | cover (SoC, range, charging/lock state, refresh action) |
 | `python/wattfish/core/` | `models.py`, `provider.py` (interface), `errors.py`, `commands.py`, `schedule.py` |
 | `python/wattfish/providers/` | registry `__init__.py`, `saic/`, `fake/` |
@@ -437,7 +455,7 @@ Chronological; add new entries at the end.
 | 34 | `wattfish-cli migrate` removed without replacement (`Obsoletes: mg4app` stays) | user's decision; MG4App (<= 0.2.0) data no longer needs to be taken over |
 | 35 | Vehicle page in the style of the map: `Card` surfaces, lock/unlock side by side, one line for doors/windows/tailgate/bonnet ("Everything closed" only if all were reported), tiles without unknown values | user's choice from a draft; confirmed on the phone |
 | 36 | Same card style on the climate, settings and position pages, battery bar on the cover; climate page with large temperature and an accent on the likely action (start while off, stop while on) | user's choice from the draft; forms, lists and license pages keep the plain Silica look |
-| 37 | README shows the position page with the real map, coordinates covered | explicitly approved by the user for this image; ask again before publishing any other location data |
+| 37 | README shows the position page with the real map, coordinates covered | approved by the user at first; since 2026-12-26 the map is hidden as well, because it showed where the car is parked. Ask before publishing any location data |
 | 38 | A damaged `security.json` blocks unlock/tailgate (`pin_damaged`) and is only removed by a successful login | fail closed: before, an empty file silently disabled the code; the account password proves ownership |
 | 39 | Operations run one after the other; only live data confirms a failed command | a cached "locked" could hide a failed lock command; overlapping replies could show an older state |
 | 40 | Linking a car to the account stays in the manufacturer's app; explained in the docs and by a lasting hint on the login page (`no_vehicle`, set in QML when `loggedIn` has no vehicles) | the SAIC library has no function for it; needed once per car only |
@@ -446,17 +464,35 @@ Chronological; add new entries at the end.
 | 43 | Own hint with a *Release* button before the system's question; names `Wattfish`/`Password` | user found the system's text unclear; it cannot be changed |
 | 44 | Replaces 42: *Settings → Command line* allows `wattfish-cli` after a warning page; the password is then also in `cli-login.json` (0600, encrypted with a key from the code, `obscure.py`: obfuscation only, never call it secure), deleted when switched off or logged out; `wattfish-cli login` refuses providers with a required password | user's decision; the app itself keeps using Secrets; switch and CLI confirmed on the phone |
 | 45 | Publish via SailfishOS:Chum first, OpenRepos when it is reachable; Harbour postponed | Chum only needed a spec change; Harbour needs the `harbour-` name, no `/usr/bin/wattfish-cli`, no Connman, and `.so` files only in `lib/` (replace pycryptodome by the system's OpenSSL); acceptance uncertain |
+| 46 | Charging page with start/stop, no security code; success only after the status confirms it | user's choice; first feature after publishing in the forum, chosen because the user can test it on the own car; the target group is very small |
+| 47 | AC current limit only shown, for all cars; setting it was removed before the release, findings and request kept in GitHub issue #3 | user's decision; the only test car ignores it and nothing tells which car accepts it |
 
 ## 9. Open items / ideas
-
-**Feature freeze (user's decision, 2026-12-16):** only bug fixes until the app
-has been announced/published (Sailfish forum, Chum). Everything below waits.
 
 - Timers for climate/heating: UI and execution backends (vehicle-side if
   `Feature.CLIMATE_SCHEDULE`, else systemd user timer / `timed` calling
   `wattfish-cli run-schedule <id>`).
-- Charging control (start/stop, target SoC, charging port lock), find my car
-  (horn/lights).
+- Charging, tested by the user on the car (API logs 2026-12-23, 2026-12-25
+  and 2026-12-26):
+  - **Confirmed:** remaining time; stopping at a DC charger; stopping and
+    starting again at an AC charger without replugging. Accepted replies have
+    `chrgCtrlResp` 1 and `rvcReqSts` 2. This works with the vehicle on
+    (`powerMode` 2) and a door open, unlike lock and climate. Five charging
+    commands within 3 min did not trigger the rate limit (71).
+  - Stopping also works with the car off and locked (log 2026-12-26).
+  - **AC current limit:** cannot be set remotely on the user's MG4 (error-free
+    reply, but `bmsAltngChrgCrntResp` 0 and `rvcReqSts` 3). All tests, logs, the
+    request, reports about other cars and the open questions are in
+    [issue #3](https://github.com/hkirn/Wattfish-MG/issues/3); add new findings
+    there. Works on the MGS6 according to mg-saic-ha.
+- More charging functions (all in the library): charging schedule (runs in the
+  car, no background service needed), cable unlock (security code suggested),
+  then battery heating and target SoC (depend most on the model).
+  Target SoC only if the model configuration has `BType` = 1 (NMC battery, rule
+  of the MQTT gateway). The user's MG4 has `BType` 2 and no charge limit in its
+  menu (confirmed by the user), yet the API reports 90 %
+  (`bmsOnBdChrgTrgtSOCDspCmd` 6): a reported value does **not** prove support.
+- Find my car (horn/lights).
 - Cover action for locking was planned but not added (no suitable cover icon).
 - Interior temperature/odometer are missing right after app start until a
   live refresh (the cached status does not contain them).
@@ -474,5 +510,17 @@ has been announced/published (Sailfish forum, Chum). Everything below waits.
     service, see timers).
 - Keep the last known values with their time across app starts (without the
   position), so the page is filled right after the start.
-- Reuse the SAIC session token until it expires instead of logging in at every
-  app start (each login logs out the official app).
+- Session token instead of logging in at every app start (each login logs out
+  the official app). Plan agreed with the user, after the charging functions:
+  1. Store the token in Sailfish Secrets in addition to the password and reuse
+     it until it expires (`expires_in` = 180 days in the API log) or the server
+     ends the session (e.g. login by another app); then log in again.
+  2. Setting "Store password", on by default. Off = only the token is kept and
+     the user enters the password again when it is no longer valid.
+
+  The token opens the car as well, so it needs the same protection. To solve:
+  the library has no public way to set a token (`user_token` and the expiry are
+  private fields of `AbstractSaicApi`; suggest an extension upstream), it does
+  not use the `refresh_token` of the login reply (unknown whether that works),
+  and `wattfish-cli` has to share the token, as its own login would probably end
+  the session of the app.

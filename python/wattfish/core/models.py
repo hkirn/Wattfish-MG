@@ -24,6 +24,7 @@ class Feature(str, enum.Enum):
     SEAT_HEATING_REAR = "seat_heating_rear"
     STEERING_WHEEL_HEATING = "steering_wheel_heating"
     REAR_WINDOW_HEATING = "rear_window_heating"
+    CHARGING_CONTROL = "charging_control"    # start and stop charging
     POSITION = "position"   # GPS position of the parked/driving vehicle
     # Timer executed by the vehicle/cloud itself (see core.schedule)
     CLIMATE_SCHEDULE = "climate_schedule"
@@ -106,6 +107,11 @@ class VehicleStatus:
     # charging power in kW while charging; 0.0 when not charging (so that a
     # merged status does not keep the last power after charging ended)
     charging_power_kw: float | None = None
+    # minutes until charging is finished; 0 = not charging or not reported (so
+    # that a merged status does not keep an old value)
+    charging_minutes_left: int | None = None
+    # AC charging current limit in A as set in the vehicle (display only); 0 = no limit
+    charge_current_limit: int | None = None
     odometer_km: float | None = None
     battery_voltage: float | None = None  # 12 V battery
     seat_heating: dict[str, int] = field(default_factory=dict)

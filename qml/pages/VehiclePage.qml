@@ -13,6 +13,8 @@ Page {
                                              || app.has("steering_wheel_heating")
                                              || app.has("rear_window_heating")
 
+    readonly property bool chargingAvailable: app.has("charging_control")
+
     // page to the right: climate & heating, which attaches the position page
     property string attachedUrl: ""
     readonly property string wantedUrl: climateAvailable ? "pages/ClimatePage.qml"
@@ -137,6 +139,11 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("PositionPage.qml"))
             }
             MenuItem {
+                text: qsTr("Charging control")
+                visible: page.chargingAvailable
+                onClicked: pageStack.push(Qt.resolvedUrl("ChargingPage.qml"))
+            }
+            MenuItem {
                 text: qsTr("Climate & heating")
                 visible: page.climateAvailable
                 onClicked: pageStack.nextPage(page) ? pageStack.navigateForward()
@@ -164,6 +171,9 @@ Page {
 
             // ---- battery -------------------------------------------------------
             Card {
+                interactive: page.chargingAvailable
+                onClicked: pageStack.push(Qt.resolvedUrl("ChargingPage.qml"))
+
                 Item {
                     width: parent.width
                     height: socLabel.height
@@ -200,14 +210,32 @@ Page {
                     soc: page.s.soc
                 }
 
-                Label {
-                    visible: text.length > 0
+                Item {
+                    visible: page.chargingAvailable || chargeState.text.length > 0
                     width: parent.width
-                    truncationMode: TruncationMode.Fade
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.secondaryHighlightColor
-                    text: page.s.charging ? app.chargingText(page.s)
-                                          : (page.s.plugged_in ? qsTr("Plugged in") : "")
+                    height: Math.max(chargeState.height, chargeArrow.height)
+
+                    Label {
+                        id: chargeState
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - chargeArrow.width - Theme.paddingMedium
+                        truncationMode: TruncationMode.Fade
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.secondaryHighlightColor
+                        text: app.chargeStateText(page.s) || (page.chargingAvailable ? qsTr("Charging control") : "")
+                    }
+                    Icon {
+                        id: chargeArrow
+                        visible: page.chargingAvailable
+                        anchors {
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                        }
+                        width: Theme.iconSizeSmall
+                        height: width
+                        source: "image://theme/icon-m-right"
+                        color: Theme.secondaryHighlightColor
+                    }
                 }
             }
 

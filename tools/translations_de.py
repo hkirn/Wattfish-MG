@@ -33,6 +33,22 @@ DE = {
     "Updating…": "Aktualisiere…",
     "Charging": "Lädt",
     "Charging · %1 kW": "Lädt · %1 kW",
+    "%1 h %2 min left": "noch %1 h %2 min",
+    "%1 min left": "noch %1 min",
+    "Not plugged in": "Nicht angesteckt",
+    "Charging control": "Laden",
+    "Start charging": "Laden starten",
+    "Stop charging": "Laden stoppen",
+    "Charging state unknown. Pull down to refresh.": "Ladezustand unbekannt. Zum Aktualisieren nach unten ziehen.",
+    "AC current limit": "AC-Ladestrom",
+    "Maximum": "Maximum",
+    "Set in the vehicle, Wattfish only shows it. Has no effect on DC fast charging.":
+        "Wird im Auto eingestellt, Wattfish zeigt den Wert nur an. Gilt nicht für das Schnellladen (DC).",
+    "After a command the app checks whether the vehicle follows it. This can take a minute.":
+        "Nach einem Befehl prüft die App, ob das Fahrzeug ihn umsetzt. Das kann eine Minute dauern.",
+    "Sending charging command…": "Sende Ladebefehl…",
+    "The vehicle did not start or stop charging. Check the cable, the charger and a charging schedule set in the vehicle.":
+        "Das Fahrzeug hat das Laden nicht gestartet oder gestoppt. Prüfe Kabel, Ladestation und einen im Fahrzeug eingestellten Ladezeitplan.",
     "Locked": "Verriegelt",
     "Unlocked": "Entriegelt",
     "Log in": "Anmelden",

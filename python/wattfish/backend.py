@@ -38,6 +38,7 @@ from wattfish.core.commands import command_from_dict
 from wattfish.core.errors import (
     AuthError,
     ConfigurationError,
+    NotConfirmedError,
     NotSupportedError,
     PasswordLockedError,
     PasswordNeededError,
@@ -52,6 +53,7 @@ from wattfish.security import PinError, PinLockedError, PinStore
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
 
+    from wattfish.core.commands import Command
     from wattfish.core.provider import VehicleProvider
 
 LOG = logging.getLogger(__name__)
@@ -76,7 +78,8 @@ class Backend:
     """State and operations behind the UI; one instance per app."""
 
     #: Seconds to wait after a sent command (successful or not) before reading
-    #: the live status, so that the vehicle reports the new state.
+    #: the live status, so that the vehicle reports the new state. Commands can
+    #: ask for more (``Command.settle_seconds``); 0 = never wait (tests).
     post_command_delay = 2.0
     #: Minimum seconds between the last status and an automatic sync().
     sync_min_interval = 60.0
@@ -549,13 +552,17 @@ class Backend:
             self._meta = {**self._meta, **current}
             self.send("vehicle", self._meta)
 
-    async def _refresh_after_command(self) -> VehicleStatus | None:
+    async def _refresh_after_command(self, settle_seconds: float = 0.0) -> VehicleStatus | None:
         """Read the live status so the UI shows the effect of the command.
 
         Runs after every sent command, also after a failed one (the vehicle
         may have executed it anyway). The command's own result was already
         reported, so a failing live read only falls back to the server's
         cached status (if it is newer) instead of reporting another error.
+
+        Args:
+            settle_seconds: Time the vehicle needs to report the new state;
+                ``post_command_delay`` is the minimum.
 
         Returns:
             The live status as read from the car. None if only the cached one
@@ -564,7 +571,7 @@ class Backend:
         self.send("busy", True, "refresh")
         try:
             if self.post_command_delay:
-                await asyncio.sleep(self.post_command_delay)
+                await asyncio.sleep(max(self.post_command_delay, settle_seconds))
             try:
                 return await self._refresh(fresh=True)
             except AuthError:
@@ -577,6 +584,26 @@ class Backend:
                 return None
         finally:
             self.send("busy", False, "refresh")
+
+    async def _confirm(self, cmd: Command) -> None:
+        """Report the result of an accepted command after checking the vehicle.
+
+        The status is read up to twice because e.g. charging needs a while to
+        start. A status that cannot tell counts as success: the server accepted
+        the command.
+
+        Args:
+            cmd: Command that was sent successfully.
+
+        Raises:
+            NotConfirmedError: The vehicle still reports the old state.
+        """
+        for _ in range(2):
+            status = await self._refresh_after_command(cmd.settle_seconds)
+            if cmd.confirmed_by(status) is not False:
+                self.send("commandDone", cmd.type)
+                return
+        raise NotConfirmedError(cmd.type)
 
     def refresh(self, fresh: bool = True) -> None:
         """Read the status; result via ``status`` or ``error``.
@@ -619,7 +646,7 @@ class Backend:
                 # requested state.
                 status_after = None  # only live data read after the command counts
                 try:
-                    status_after = await self._refresh_after_command()
+                    status_after = await self._refresh_after_command(cmd.settle_seconds)
                 except ProviderError:
                     LOG.warning("no status after failed %s", cmd.type, exc_info=True)
                 if cmd.confirmed_by(status_after):
@@ -627,6 +654,9 @@ class Backend:
                     self.send("commandDone", cmd.type)
                 else:
                     self.send("error", exc.code, cmd.type, str(exc))
+                return
+            if cmd.needs_confirmation:
+                await self._confirm(cmd)
                 return
             if reply_status is not None and cmd.confirmed_by(reply_status):
                 # the reply already carries the new state: no further request

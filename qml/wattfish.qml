@@ -70,6 +70,33 @@ ApplicationWindow {
         return qsTr("Charging")
     }
 
+    /**
+     * Remaining charging time.
+     * @param {Object} s  vehicle status, see core.models.VehicleStatus
+     * @returns {string} e.g. "1 h 40 min left", empty if not reported
+     */
+    function chargingTimeText(s) {
+        var minutes = s.charging ? s.charging_minutes_left : 0
+        if (!(minutes > 0)) return ""
+        var hours = Math.floor(minutes / 60)
+        return hours > 0 ? qsTr("%1 h %2 min left").arg(hours).arg(minutes % 60)
+                         : qsTr("%1 min left").arg(minutes)
+    }
+
+    /**
+     * State of cable and charging incl. power and remaining time.
+     * @param {Object} s  vehicle status, see core.models.VehicleStatus
+     * @returns {string} translated text, empty if unknown
+     */
+    function chargeStateText(s) {
+        if (s.charging) {
+            var left = chargingTimeText(s)
+            return chargingText(s) + (left ? " · " + left : "")
+        }
+        if (s.plugged_in === true) return qsTr("Plugged in")
+        return s.plugged_in === false ? qsTr("Not plugged in") : ""
+    }
+
     // ---- actions ------------------------------------------------------------
     /**
      * Log in; result via loggedIn or the loginFailed signal.
@@ -275,6 +302,9 @@ ApplicationWindow {
                                       "commands work again.")
         case "rejected":      return detail ? qsTr("The vehicle rejected the command: %1").arg(detail)
                                             : qsTr("The vehicle rejected the command.")
+        case "not_confirmed":
+            return qsTr("The vehicle did not start or stop charging. Check the cable, the " +
+                        "charger and a charging schedule set in the vehicle.")
         case "not_supported": return qsTr("This function is not supported by your vehicle.")
         case "config":        return qsTr("Please log in first.")
         case "password_needed": return qsTr("The password is not stored. Please log in again.")
@@ -307,6 +337,7 @@ ApplicationWindow {
         case "seat_heating":
         case "steering_wheel_heating":
         case "rear_window_heating": return qsTr("Sending heating command…")
+        case "charging": return qsTr("Sending charging command…")
         default:        return qsTr("Please wait…")
         }
     }

@@ -62,7 +62,8 @@ die Abfrage des Systems bestätigen. Ihr Text stammt von Sailfish OS.
 
 **Fahrzeugseite**
 
-- Oben Ladestand und Reichweite, beim Laden auch die Ladeleistung.
+- Oben Ladestand und Reichweite, beim Laden auch Ladeleistung und
+  Restzeit. Antippen öffnet *Laden*.
 - *Zugang*: Verriegeln, Entriegeln, Heckklappe öffnen.
 - *Alles geschlossen* steht da, wenn Türen, Fenster, Heckklappe und Motorhaube
   zu sind; Offenes erscheint farbig. Antippen zeigt die Einzelheiten.
@@ -81,6 +82,14 @@ die Abfrage des Systems bestätigen. Ihr Text stammt von Sailfish OS.
 - Sitzheizung (Stufen), Lenkrad- und Heckscheibenheizung (aus/an) über die
   Auswahllisten; was läuft, erscheint orange. Die Sitzheizung erscheint nach
   dem ersten Aktualisieren.
+
+**Laden** – Akkukarte auf der Fahrzeugseite antippen oder über das Menü
+
+- *Laden starten* (Kabel muss angesteckt sein) und *Laden stoppen*.
+- *AC-Ladestrom* zeigt die im Auto eingestellte Grenze. Ändern lässt sie sich nur
+  im Auto, während es lädt; auf das Schnellladen (DC) wirkt sie nicht.
+- Die App prüft danach, ob das Auto den Befehl umsetzt. Das kann eine Minute
+  dauern.
 
 **Position** – auf der Klimaseite nochmals **nach links wischen** oder über das
 Menü der Fahrzeugseite

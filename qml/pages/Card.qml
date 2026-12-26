@@ -12,6 +12,8 @@ Item {
     default property alias content: body.data
     property string title       // left in the header, empty = no header
     property string value       // right in the header
+    property bool interactive: false    // the whole card can be tapped
+    signal clicked()
 
     anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
     width: parent ? parent.width - 2 * Theme.horizontalPageMargin : 0
@@ -20,7 +22,16 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.paddingLarge
-        color: Theme.rgba(Theme.highlightBackgroundColor, 0.15)
+        color: Theme.rgba(Theme.highlightBackgroundColor,
+                          area.pressed && area.containsMouse ? 0.3 : 0.15)
+    }
+
+    // below the content, so that buttons in the card keep working
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        enabled: card.interactive
+        onClicked: card.clicked()
     }
 
     Column {

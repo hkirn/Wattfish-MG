@@ -18,6 +18,7 @@ from saic_ismart_client_ng.api.vehicle.climate.schema import (
     REAR_HEATED_SEAT_ON_LEVEL,
     HeatedSeat,
 )
+from saic_ismart_client_ng.api.vehicle_charging.schema import ChargeCurrentLimitCode
 from saic_ismart_client_ng.exceptions import (
     SaicApiException,
     SaicLogoutException,
@@ -75,6 +76,15 @@ _SEATS = {
     Seat.FRONT_RIGHT: HeatedSeat.FRONT_RIGHT,
     Seat.REAR_LEFT: HeatedSeat.REAR_LEFT,
     Seat.REAR_RIGHT: HeatedSeat.REAR_RIGHT,
+}
+
+# AC charging current limit reported by the vehicle -> A, 0 = no limit. Only
+# shown: an MG4 does not accept a limit sent by the server.
+_CHARGE_CURRENTS = {
+    ChargeCurrentLimitCode.C_6A.value: 6,
+    ChargeCurrentLimitCode.C_8A.value: 8,
+    ChargeCurrentLimitCode.C_16A.value: 16,
+    ChargeCurrentLimitCode.C_MAX.value: 0,
 }
 
 
@@ -233,8 +243,8 @@ def status_from_charging(resp: ChrgMgmtDataResp | None) -> VehicleStatus:
         resp: Reply of ``get_vehicle_charging_management_data``, or None.
 
     Returns:
-        Status with only state of charge, range, charging state, charging power
-        and plug state set, to be merged into the full status.
+        Status with only state of charge, range, plug state and the charging
+        values set, to be merged into the full status.
     """
     status = VehicleStatus()
     if resp is None:
@@ -245,6 +255,9 @@ def status_from_charging(resp: ChrgMgmtDataResp | None) -> VehicleStatus:
         if mgmt.bmsChrgSts is not None:
             status.charging = mgmt.is_bms_charging
             status.charging_power_kw = _charging_power(mgmt) if status.charging else 0.0
+            status.charging_minutes_left = _minutes_left(mgmt) if status.charging else 0
+        # code 0 (no value) is not in the table and stays unknown
+        status.charge_current_limit = _CHARGE_CURRENTS.get(mgmt.bmsAltngChrgCrntDspCmd)
     if (rvs := resp.rvsChargeStatus) is not None:
         status.range_km = _range_km(rvs.fuelRangeElec)
         if rvs.chargingGunState is not None:
@@ -299,6 +312,22 @@ def _charging_power(mgmt: Any) -> float | None:
         return None
     power = abs(power)
     return round(power, 1) if power < 400 else None
+
+
+def _minutes_left(mgmt: Any) -> int:
+    """Remaining charging time.
+
+    Args:
+        mgmt: ``chrgMgmtData`` of the charging reply; ``chrgngRmnngTimeV`` 1
+            marks the time as invalid (it is 1023 then).
+
+    Returns:
+        Minutes, 0 if the vehicle does not report a valid time.
+    """
+    minutes = mgmt.chrgngRmnngTime
+    if minutes is None or mgmt.chrgngRmnngTimeV == 1 or not 0 <= minutes < 1023:
+        return 0
+    return int(minutes)
 
 
 def _gps(status: VehicleStatus, gps: Any) -> None:
@@ -573,6 +602,9 @@ class SaicProvider(VehicleProvider):
             Feature.STEERING_WHEEL_HEATING,
             Feature.REAR_WINDOW_HEATING,
             Feature.POSITION,
+            # The model configuration has no marker for this, so it is always
+            # offered; the command checks whether the car follows.
+            Feature.CHARGING_CONTROL,
         }
         # Seat heating: the model configuration ("HeatedSeat": 1 = levels,
         # 2 = on/off, 0 = none) is not reliable (an MG4 with seat heating did
@@ -836,3 +868,20 @@ class SaicProvider(VehicleProvider):
         return await self._control(
             vehicle_id, lambda: self._api.control_rear_window_heat(vehicle_id, enable=on)
         )
+
+    # The replies of the charging commands only have charging values and may
+    # still show the old state, so they are not used as status.
+    async def set_charging(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        """Start or stop charging.
+
+        Args:
+            vehicle_id: VIN of the vehicle.
+            on: True = start, False = stop.
+
+        Returns:
+            Always None: the status has to be read.
+        """
+        await self._call(
+            lambda: self._api.control_charging(vehicle_id, stop_charging=not on)
+        )
+        return None

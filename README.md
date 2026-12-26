@@ -60,10 +60,11 @@ pixelated).*
 
 | Area | What you can do |
 |---|---|
-| **Status** | State of charge, electric range, charging power, central locking, doors, windows, tailgate, bonnet, interior and outside temperature, odometer, 12 V battery, charging/plugged-in state |
+| **Status** | State of charge, electric range, charging power and remaining time, central locking, doors, windows, tailgate, bonnet, interior and outside temperature, odometer, 12 V battery, charging/plugged-in state |
 | **Access** | Lock, unlock, open tailgate – unlock and tailgate optionally protected by a [security code](#security-code) |
 | **Climate** | Start/stop climate with target temperature and fan speed, windscreen defrost |
 | **Heating** | Front seat heating (levels), rear seat heating (on/off, if available), steering wheel and rear window heating |
+| **Charging** | Start and stop charging (confirmed on an MG4), show the AC current limit set in the car |
 | **Position** | Last known GPS position with its age and reception, OpenStreetMap map (can be switched off), open in a map app, copy coordinates |
 | **Cover** | State of charge, range, charging power and lock state on the Sailfish cover, with a refresh action |
 | **Misc** | English and German UI, portrait and landscape, demo vehicle for testing without a car, headless command line tool |
@@ -186,10 +187,11 @@ The credentials are stored on the phone only (see
 whether everything is closed; open doors, windows, tailgate or bonnet are
 listed there in colour, tap the line for the details. Tiles show temperatures,
 climate, power state, odometer and 12 V battery; values the car has not
-reported are left out. While charging, the charging power is shown below the
-battery bar (value of the last live refresh). Swipe left to open *Climate & heating*, swipe left
+reported are left out. While charging, the charging power and the remaining
+time are shown below the battery bar (values of the last live refresh); tap the
+battery card to open *Charging control*. Swipe left to open *Climate & heating*, swipe left
 again for *Position*. Pull-down menu: *Settings*, *Position*,
-*Climate & heating*, *Refresh*.
+*Charging control*, *Climate & heating*, *Refresh*.
 
 Without a security code, *Unlock* and *Open tailgate* show the usual Sailfish
 remorse timer, so an accidental tap can still be cancelled.
@@ -200,6 +202,15 @@ values) are shown instead. *Defrost* starts the windscreen defrost. Heaters
 use selection lists: seat heating with levels (off, 1–3), steering wheel and
 rear window heating with off/on; running heaters are shown in a warm colour.
 All controls show the state reported by the car.
+
+**Charging control** – *Start charging* (the cable has to be plugged in), *Stop
+charging* and the *AC current limit* set in the car. Wattfish only shows the
+limit: it can be changed in the car while charging, but an MG4 did not accept it
+from the app. It has no effect on DC fast charging. After a command the app reads
+the status up to twice and reports an error if the car does not follow it, for
+instance because the charger supplies no power or a charging schedule is set in
+the car. The API does not tell whether a car can be started and stopped
+remotely, so the buttons are always offered.
 
 **Position** – a map with the vehicle, the coordinates, when they were
 recorded and how good the GPS reception was. Tap the map for a full-screen
@@ -299,10 +310,12 @@ Commands for `exec`:
 {"type": "seat_heating", "seat": "front_left", "level": 2}
 {"type": "steering_wheel_heating", "on": true}
 {"type": "rear_window_heating", "on": false}
+{"type": "charging", "on": true}
 ```
 
 Seats: `front_left`, `front_right`, `rear_left`, `rear_right` (rear seats are
-on/off only).
+on/off only). The tool only reports that the
+server accepted a command; check the effect with `status --fresh`.
 
 With `-v` the tool prints all debug messages, including complete server
 responses (vehicle data with GPS position, access token). Do not share such
@@ -581,7 +594,7 @@ by `tools/vendor.sh` (pinned versions, licenses kept).
   storage and the headless runner (`wattfish-cli run-schedule`) exist; missing
   are the UI and the execution backends (vehicle-side timers where supported,
   otherwise a systemd user timer or Sailfish `timed` on the phone).
-- Charging: start/stop, target state of charge, charging port lock
+- Charging: schedule, charging port lock, target state of charge
 - Find my car (horn/lights)
 - Further brands via additional providers
 

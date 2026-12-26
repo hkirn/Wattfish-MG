@@ -62,10 +62,11 @@ damit später weitere Marken oder APIs ergänzt werden können.
 
 | Bereich | Was du tun kannst |
 |---|---|
-| **Status** | Ladestand, elektrische Reichweite, Ladeleistung, Zentralverriegelung, Türen, Fenster, Heckklappe, Motorhaube, Innen- und Außentemperatur, Kilometerstand, 12-V-Batterie, Lade- und Steckerzustand |
+| **Status** | Ladestand, elektrische Reichweite, Ladeleistung und Restzeit, Zentralverriegelung, Türen, Fenster, Heckklappe, Motorhaube, Innen- und Außentemperatur, Kilometerstand, 12-V-Batterie, Lade- und Steckerzustand |
 | **Zugang** | Verriegeln, entriegeln, Heckklappe öffnen – Entriegeln und Heckklappe optional mit [Sicherheitscode](#sicherheitscode) geschützt |
 | **Klima** | Klimaanlage mit Zieltemperatur und Gebläsestufe starten/stoppen, Frontscheibe enteisen |
 | **Heizung** | Sitzheizung vorne (Stufen), Sitzheizung hinten (an/aus, falls vorhanden), Lenkrad- und Heckscheibenheizung |
+| **Laden** | Laden starten und stoppen (an einem MG4 bestätigt), im Auto eingestellten AC-Ladestrom anzeigen |
 | **Position** | Letzte bekannte GPS-Position mit Alter und Empfang, Karte von OpenStreetMap (abschaltbar), in Karten-App öffnen, Koordinaten kopieren |
 | **Cover** | Ladestand, Reichweite, Ladeleistung und Schlosszustand auf dem Sailfish-Cover, mit Aktualisieren-Aktion |
 | **Sonstiges** | Deutsche und englische Oberfläche, Hoch- und Querformat, Demo-Fahrzeug zum Testen ohne Auto, Kommandozeilenwerkzeug |
@@ -195,11 +196,12 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert (siehe
 sagt, ob alles geschlossen ist; offene Türen, Fenster, Heckklappe oder
 Motorhaube stehen dort farbig, Antippen zeigt die Einzelheiten. Kacheln zeigen
 Temperaturen, Klimaanlage, Betriebszustand, Kilometerstand und 12-V-Batterie;
-nicht gemeldete Werte fehlen. Beim Laden steht die Ladeleistung unter dem
-Akkubalken (Wert der letzten Live-Aktualisierung). Nach links wischen öffnet
+nicht gemeldete Werte fehlen. Beim Laden stehen Ladeleistung und Restzeit unter
+dem Akkubalken (Werte der letzten Live-Aktualisierung); Antippen der Akkukarte
+öffnet *Laden*. Nach links wischen öffnet
 *Klima & Heizung*, nochmaliges Wischen nach links *Position*.
-Herunterziehen-Menü: *Einstellungen*, *Position*, *Klima & Heizung*,
-*Aktualisieren*.
+Herunterziehen-Menü: *Einstellungen*, *Position*, *Laden*,
+*Klima & Heizung*, *Aktualisieren*.
 
 Ohne Sicherheitscode zeigen *Entriegeln* und *Heckklappe öffnen* die übliche
 Sailfish-Rückgängig-Leiste, sodass ein versehentliches Antippen noch
@@ -212,6 +214,16 @@ Die Heizungen nutzen Auswahllisten: Sitzheizung mit Stufen (aus, 1–3),
 Lenkrad- und Heckscheibenheizung mit aus/an; laufende Heizungen erscheinen in
 einer warmen Farbe. Alle Bedienelemente zeigen den Zustand, den das Auto
 meldet.
+
+**Laden** – *Laden starten* (das Kabel muss angesteckt sein), *Laden stoppen* und
+der im Auto eingestellte *AC-Ladestrom*. Wattfish zeigt ihn nur an: Er lässt sich
+während des Ladens im Auto ändern, von der App hat ein MG4 ihn aber nicht
+angenommen. Auf das Schnellladen (DC) wirkt er nicht. Nach einem Befehl liest die
+App den Status bis zu zweimal und meldet einen Fehler, wenn das Auto ihn nicht
+umsetzt, etwa weil die Ladestation keinen Strom liefert oder im Auto ein
+Ladezeitplan eingestellt ist. Ob sich das Laden bei einem Auto aus der Ferne
+starten und stoppen lässt, verrät die API nicht, deshalb bietet die App die
+Knöpfe immer an.
 
 **Position** – Karte mit dem Auto, die Koordinaten, wann sie aufgezeichnet
 wurden und wie gut der GPS-Empfang war. Antippen öffnet die Karte im Vollbild,
@@ -312,10 +324,12 @@ Befehle für `exec`:
 {"type": "seat_heating", "seat": "front_left", "level": 2}
 {"type": "steering_wheel_heating", "on": true}
 {"type": "rear_window_heating", "on": false}
+{"type": "charging", "on": true}
 ```
 
 Sitze: `front_left`, `front_right`, `rear_left`, `rear_right` (hinten nur
-an/aus).
+an/aus). Das Werkzeug meldet nur, dass der
+Server einen Befehl angenommen hat; die Wirkung zeigt `status --fresh`.
 
 Mit `-v` gibt das Werkzeug alle Debug-Meldungen aus, auch vollständige
 Serverantworten (Fahrzeugdaten mit GPS-Position, Zugangstoken). Solche
@@ -608,7 +622,7 @@ nach `python/vendor/` entpackt (feste Versionen, Lizenzen werden übernommen).
   sind vorhanden; es fehlen die Oberfläche und die Ausführung (fahrzeugseitige
   Timer, wo unterstützt, sonst ein systemd-User-Timer oder Sailfish `timed`
   auf dem Telefon).
-- Laden: Start/Stopp, Ziel-Ladestand, Verriegelung des Ladesteckers
+- Laden: Zeitplan, Verriegelung des Ladesteckers, Ziel-Ladestand
 - Fahrzeug finden (Hupe/Licht)
 - Weitere Marken über zusätzliche Provider
 

@@ -1165,3 +1165,94 @@ def test_secretstore_error_codes(monkeypatch):
     monkeypatch.setattr(store, "_connected", locked)
     with pytest.raises(SecretsLockedError):
         store.read(False)
+
+
+def _demo_session(backend):
+    """Log in to the demo vehicle and skip the events of the login.
+
+    Args:
+        backend: Value of the ``backend`` fixture.
+
+    Returns:
+        Backend and its events.
+    """
+    b, events = backend
+    b.login("demo", {"username": "me"})
+    events.wait_for("status")
+    return b, events
+
+
+def test_charging_is_confirmed_by_status(backend):
+    """Charging counts as started after the live status shows it."""
+    b, events = _demo_session(backend)
+    b.run_command({"type": "charging", "on": True})
+    seen = _until_result(events)
+    names = [e for e, _ in seen]
+    assert names[-1] == "commandDone" and names.count("status") == 1
+    status = next(a[0] for e, a in seen if e == "status")
+    assert status["charging"] is True and status["charging_minutes_left"] == 100
+
+
+def test_charging_may_start_late(backend):
+    """A second status read is done if charging has not started yet."""
+    b, events = _demo_session(backend)
+    provider, reads = b.provider, []
+    get_status = provider.get_status
+
+    async def late(vehicle_id, *, fresh):
+        """Report charging only from the second read on."""
+        status = await get_status(vehicle_id, fresh=fresh)
+        reads.append(fresh)
+        if len(reads) == 1:
+            status.charging = False
+        return status
+
+    provider.get_status = late
+    b.run_command({"type": "charging", "on": True})
+    assert _until_result(events)[-1] == ("commandDone", ("charging",))
+    assert reads == [True, True]
+
+
+def test_ignored_charging_command_is_reported(backend):
+    """Accepted by the server but without effect: error instead of success."""
+    b, events = _demo_session(backend)
+
+    async def ignored(vehicle_id, on):
+        """Accept the command without doing anything."""
+
+    b.provider.set_charging = ignored
+    b.run_command({"type": "charging", "on": True})
+    seen = _until_result(events)
+    assert seen[-1][0] == "error" and seen[-1][1][:2] == ("not_confirmed", "charging")
+    assert "commandDone" not in [e for e, _ in seen]
+
+
+def test_charging_without_readable_state_counts_as_success(backend):
+    """No charging data after the command: the server's success is trusted."""
+    b, events = _demo_session(backend)
+    b.provider.status.charging = None
+
+    async def accepted(vehicle_id, on):
+        """Accept the command; the state stays unknown."""
+
+    b.provider.set_charging = accepted
+    b.run_command({"type": "charging", "on": False})
+    assert _until_result(events)[-1] == ("commandDone", ("charging",))
+
+
+def test_settle_time_extends_the_delay(backend, monkeypatch):
+    """Charging waits longer than other commands before the status is read."""
+    b, events = _demo_session(backend)
+    b.post_command_delay = 0.01
+    b.provider.delay = 0
+    waits, sleep = [], asyncio.sleep
+
+    async def record(seconds):
+        """Record the time instead of waiting."""
+        waits.append(seconds)
+        await sleep(0)
+
+    monkeypatch.setattr("wattfish.backend.asyncio.sleep", record)
+    b.run_command({"type": "charging", "on": True})
+    _until_result(events)
+    assert waits == [10.0]

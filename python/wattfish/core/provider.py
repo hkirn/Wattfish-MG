@@ -225,6 +225,18 @@ class VehicleProvider(abc.ABC):
         """
         raise NotSupportedError("set_rear_window_heating")
 
+    async def set_charging(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        """Start or stop charging.
+
+        Args:
+            vehicle_id: Vehicle to control.
+            on: True = start (the cable has to be plugged in), False = stop.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
+        raise NotSupportedError("set_charging")
+
     # ---- vehicle-side timers (Feature.CLIMATE_SCHEDULE) -------------------
     async def list_schedules(self, vehicle_id: str) -> list[Schedule]:
         """Read the timers stored in the vehicle or its cloud.

@@ -28,6 +28,11 @@ class Command(abc.ABC):
     feature: ClassVar[Feature]
     #: Opens the vehicle -> needs the security code (if set), never in timers
     security_relevant: ClassVar[bool] = False
+    #: The reply does not prove the effect: success is only reported after a
+    #: live status that does not contradict the command
+    needs_confirmation: ClassVar[bool] = False
+    #: Seconds the vehicle needs until it reports the new state
+    settle_seconds: ClassVar[float] = 0.0
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Add the new command class to the registry used by :func:`command_from_dict`.
@@ -367,6 +372,44 @@ class RearWindowHeatingCommand(Command):
         return _same(status and status.rear_window_heating, self.on)
 
 
+@dataclass
+class ChargingCommand(Command):
+    """Start or stop charging.
+
+    Attributes:
+        on: True = start (the cable has to be plugged in), False = stop.
+    """
+
+    on: bool = True
+    type: ClassVar[str] = "charging"
+    feature: ClassVar[Feature] = Feature.CHARGING_CONTROL
+    needs_confirmation: ClassVar[bool] = True
+    settle_seconds: ClassVar[float] = 10.0
+
+    async def run(self, provider: VehicleProvider, vehicle_id: str) -> VehicleStatus | None:
+        """Start or stop charging; see :meth:`Command.run`.
+
+        Args:
+            provider: Provider that executes the command.
+            vehicle_id: Vehicle to control.
+
+        Returns:
+            Status from the command's reply, or None.
+        """
+        return await provider.set_charging(vehicle_id, self.on)
+
+    def confirmed_by(self, status: VehicleStatus | None) -> bool | None:
+        """Check whether the vehicle is charging or not, as requested.
+
+        Args:
+            status: Status after the command, or None.
+
+        Returns:
+            True/False, or None if the charging state is unknown.
+        """
+        return _same(status and status.charging, self.on)
+
+
 def _same(reported: Any, expected: bool) -> bool | None:
     """Compare a reported boolean state; None if the state is unknown.
 
@@ -434,6 +477,7 @@ def to_json_list(commands: list[Command]) -> list[dict[str, Any]]:
 
 
 __all__ = [
+    "ChargingCommand",
     "ClimateCommand",
     "Command",
     "DefrostCommand",

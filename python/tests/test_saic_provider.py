@@ -362,3 +362,60 @@ def test_login_errors(provider, exc, code):
         asyncio.run(provider.lock("VIN1"))
     assert info.value.code == code
     assert provider._api.login.await_count == 1
+
+
+@pytest.mark.parametrize(("status", "minutes", "invalid", "expected"), [
+    (10, 101, 0, 101),
+    (10, 1023, 1, 0),      # placeholder of the car
+    (10, 34, 1, 0),        # marked as invalid
+    (10, None, None, 0),
+    (0, 34, 0, 0),         # not charging
+])
+def test_charging_minutes_left(status, minutes, invalid, expected):
+    """The remaining time is 0 unless the car charges and reports a valid one."""
+    s = _charging(bmsChrgSts=status, chrgngRmnngTime=minutes, chrgngRmnngTimeV=invalid)
+    assert s.charging_minutes_left == expected
+
+
+def test_charging_minutes_do_not_survive_merging():
+    """An old remaining time disappears if the new status has no valid one."""
+    from wattfish.core.models import VehicleStatus
+
+    new = _charging(bmsChrgSts=10, chrgngRmnngTime=1023, chrgngRmnngTimeV=1)
+    assert VehicleStatus(charging_minutes_left=50).merged_with(new).charging_minutes_left == 0
+
+
+@pytest.mark.parametrize(("code", "amps"), [(1, 6), (2, 8), (3, 16), (4, 0), (0, None), (None, None), (9, None)])
+def test_charge_current_limit(code, amps):
+    """The code of the car is converted to A; 0 A = no limit, None = unknown."""
+    assert _charging(bmsAltngChrgCrntDspCmd=code).charge_current_limit == amps
+
+
+def test_charging_commands_use_the_right_requests(provider):
+    """Start and stop reach the library."""
+    provider._api.control_charging = mock.AsyncMock()
+    assert asyncio.run(provider.set_charging("VIN1", True)) is None
+    provider._api.control_charging.assert_awaited_with("VIN1", stop_charging=False)
+    asyncio.run(provider.set_charging("VIN1", False))
+    provider._api.control_charging.assert_awaited_with("VIN1", stop_charging=True)
+
+
+def test_charging_requests_match_the_library():
+    """The real library turns the call into the expected request body."""
+    from saic_ismart_client_ng import SaicApi
+    from saic_ismart_client_ng.model import SaicApiConfiguration
+
+    async def run():
+        """Record the request instead of sending it."""
+        p = saic.SaicProvider({"username": "a@b.c", "password": "x"})
+        api = SaicApi(SaicApiConfiguration.mg_eu("a@b.c", "x"))
+        sent = mock.AsyncMock()
+        with mock.patch.object(SaicApi, "execute_api_call_with_event_id", sent), \
+                mock.patch.object(SaicApi, "is_logged_in", True):
+            p._api = api
+            await p.set_charging("VIN1", True)
+        return sent.await_args.args[1], sent.await_args.kwargs["body"]
+
+    path, start = asyncio.run(run())
+    assert path == "/vehicle/charging/control" and start.chrgCtrlReq == 1
+    assert start.tboxEleccLckCtrlReq == 0 and start.tboxV2XReq == 0

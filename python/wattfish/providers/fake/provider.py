@@ -54,7 +54,10 @@ class FakeProvider(VehicleProvider):
             exterior_temp=4.0,
             climate_on=False,
             charging=False,
-            plugged_in=False,
+            plugged_in=True,
+            charging_power_kw=0.0,
+            charging_minutes_left=0,
+            charge_current_limit=0,
             powered_on=False,
             odometer_km=12345.6,
             battery_voltage=12.6,
@@ -267,3 +270,19 @@ class FakeProvider(VehicleProvider):
         await self._command("rear_window_heating", on)
         self.status.rear_window_heating = on
         return self._reply()
+
+    async def set_charging(self, vehicle_id: str, on: bool) -> VehicleStatus | None:
+        """Start or stop the simulated charging with fixed values.
+
+        Args:
+            vehicle_id: Ignored, there is only one demo vehicle.
+            on: True = start, False = stop.
+
+        Returns:
+            Always None like the SAIC provider: the status has to be read.
+        """
+        await self._command("charging", on)
+        self.status.charging = on
+        self.status.charging_power_kw = 4.6 if on else 0.0
+        self.status.charging_minutes_left = 100 if on else 0
+        return None

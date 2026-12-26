@@ -2,6 +2,45 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de">
 <context>
+    <name>ChargingPage</name>
+    <message>
+        <source>Maximum</source>
+        <translation>Maximum</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Charging control</source>
+        <translation>Laden</translation>
+    </message>
+    <message>
+        <source>Charging state unknown. Pull down to refresh.</source>
+        <translation>Ladezustand unbekannt. Zum Aktualisieren nach unten ziehen.</translation>
+    </message>
+    <message>
+        <source>Start charging</source>
+        <translation>Laden starten</translation>
+    </message>
+    <message>
+        <source>Stop charging</source>
+        <translation>Laden stoppen</translation>
+    </message>
+    <message>
+        <source>After a command the app checks whether the vehicle follows it. This can take a minute.</source>
+        <translation>Nach einem Befehl prüft die App, ob das Fahrzeug ihn umsetzt. Das kann eine Minute dauern.</translation>
+    </message>
+    <message>
+        <source>AC current limit</source>
+        <translation>AC-Ladestrom</translation>
+    </message>
+    <message>
+        <source>Set in the vehicle, Wattfish only shows it. Has no effect on DC fast charging.</source>
+        <translation>Wird im Auto eingestellt, Wattfish zeigt den Wert nur an. Gilt nicht für das Schnellladen (DC).</translation>
+    </message>
+</context>
+<context>
     <name>CliWarningDialog</name>
     <message>
         <source>Backups of the phone may contain the file.</source>
@@ -573,10 +612,6 @@
         <translation>Fahrzeug</translation>
     </message>
     <message>
-        <source>Plugged in</source>
-        <translation>Angesteckt</translation>
-    </message>
-    <message>
         <source>Access</source>
         <translation>Zugang</translation>
     </message>
@@ -707,6 +742,10 @@
     <message>
         <source>No data yet. Pull down to refresh.</source>
         <translation>Noch keine Daten. Zum Aktualisieren nach unten ziehen.</translation>
+    </message>
+    <message>
+        <source>Charging control</source>
+        <translation>Laden</translation>
     </message>
 </context>
 <context>
@@ -881,6 +920,30 @@
     <message>
         <source>The setting could not be changed.</source>
         <translation>Die Einstellung konnte nicht geändert werden.</translation>
+    </message>
+    <message>
+        <source>%1 h %2 min left</source>
+        <translation>noch %1 h %2 min</translation>
+    </message>
+    <message>
+        <source>%1 min left</source>
+        <translation>noch %1 min</translation>
+    </message>
+    <message>
+        <source>Plugged in</source>
+        <translation>Angesteckt</translation>
+    </message>
+    <message>
+        <source>Not plugged in</source>
+        <translation>Nicht angesteckt</translation>
+    </message>
+    <message>
+        <source>The vehicle did not start or stop charging. Check the cable, the charger and a charging schedule set in the vehicle.</source>
+        <translation>Das Fahrzeug hat das Laden nicht gestartet oder gestoppt. Prüfe Kabel, Ladestation und einen im Fahrzeug eingestellten Ladezeitplan.</translation>
+    </message>
+    <message>
+        <source>Sending charging command…</source>
+        <translation>Sende Ladebefehl…</translation>
     </message>
 </context>
 </TS>

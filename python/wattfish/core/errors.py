@@ -45,6 +45,13 @@ class RateLimitedError(RequestRejectedError):
     code = "rate_limited"
 
 
+class NotConfirmedError(ProviderError):
+    """The server accepted the command, but the vehicle still reports the old
+    state (e.g. charging does not start because the charger gives no power)."""
+
+    code = "not_confirmed"
+
+
 class NotSupportedError(ProviderError):
     """The provider or vehicle does not offer this function."""
 
