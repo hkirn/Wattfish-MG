@@ -309,6 +309,11 @@ Python 3.11 compatibility of app code: keep it parseable with
   `schedules.json`, `preferences.json`, all 0600); data dir
   `~/.local/share/org.wattfish/wattfish/` (API log). The sandboxed app cannot
   write elsewhere in the home directory (no `Documents` permission on purpose).
+  **Files the app reads must be in its own folder** (`/usr/share/wattfish`). Of
+  the rest of `/usr/share` it only sees what the Sailjail permissions list (e.g.
+  `icons`, `themes`), not `licenses`; hence the second copy of `LICENSE` in the
+  spec. Tests on the host and `wattfish-cli` run without the sandbox and do not
+  show such errors.
 - **Sailfish Secrets** (`secretstore.py`): the QML module cannot read secrets (no
   identifier), hence Jolla's C library via ctypes. `create_collection` without
   authentication plugin = device lock, with one = separate passphrase. No

@@ -122,6 +122,19 @@ def test_licenses_cover_all_bundled_packages():
     assert "© OpenStreetMap contributors" in items["openstreetmap"]["text"]
 
 
+def test_own_license_is_read_from_the_app_folder():
+    """The sandboxed app can only read its own folder, so the spec installs LICENSE there."""
+    from wattfish import licenses
+
+    root = PKG.parents[1]      # source tree, /usr/share/wattfish on the device
+    assert licenses._OWN_LICENSE == root / "LICENSE"
+    assert "MIT License" in licenses.own()["text"]
+    spec = (root / "rpm" / "wattfish.spec").read_text(encoding="utf-8")
+    assert re.search(
+        r'^install -Dm644 "\$SRC"/LICENSE %\{buildroot\}%\{_datadir\}/%\{name\}/LICENSE$',
+        spec, re.M)
+
+
 @pytest.mark.parametrize(
     ("command", "status", "expected"),
     [

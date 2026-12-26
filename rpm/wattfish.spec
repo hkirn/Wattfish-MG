@@ -97,6 +97,8 @@ cp -a pycryptodome-build/lib/Crypto %{buildroot}%{_datadir}/%{name}/python/vendo
 cp -a saic-build/saic_ismart_client_ng %{buildroot}%{_datadir}/%{name}/python/vendor/
 
 install -Dm644 "$SRC"/LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
+# second copy for the Licenses page: the sandboxed app cannot read the folder above
+install -Dm644 "$SRC"/LICENSE %{buildroot}%{_datadir}/%{name}/LICENSE
 
 # license texts of the code built here (the wheels' ones are in python/vendor/LICENSES)
 cp -a saic-build/LICENSES/* %{buildroot}%{_datadir}/%{name}/python/vendor/LICENSES/

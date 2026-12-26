@@ -15,10 +15,9 @@ from typing import Any
 
 from wattfish import __version__
 
-_OWN_LICENSE_CANDIDATES = (
-    Path("/usr/share/licenses/wattfish/LICENSE"),
-    Path(__file__).resolve().parents[2] / "LICENSE",   # source tree
-)
+# In the app's own folder (/usr/share/wattfish) or the root of the source tree.
+# Not /usr/share/licenses: the sandbox (Sailjail) hides that folder from the app.
+_OWN_LICENSE = Path(__file__).resolve().parents[2] / "LICENSE"
 
 
 _OSM_TEXT = """\
@@ -82,13 +81,12 @@ def third_party(search_path: list[str] | None = None) -> list[dict[str, Any]]:
 
 def own() -> dict[str, Any]:
     """Return the license entry of Wattfish itself, same form as the others."""
-    path = next((p for p in _OWN_LICENSE_CANDIDATES if p.is_file()), None)
     return {
         "name": "Wattfish",
         "version": __version__,
         "license": "MIT",
         "url": "",
-        "text": _read_text([path]) if path else "",
+        "text": _read_text([_OWN_LICENSE]),
     }
 
 
