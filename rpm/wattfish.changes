@@ -1,3 +1,12 @@
+* Sun Dec 27 2026 Wattfish 0.7.0-1
+- New page "Charging control": start and stop charging. The app checks whether
+  the car follows the command. Open it with a tap on the battery card or from
+  the menu
+- The remaining charging time is shown while charging
+- The AC current limit set in the car is shown; it can only be changed in the car
+- wattfish-cli can start and stop charging as well
+- Fixed: the license text of Wattfish was missing on the Licenses page
+
 * Tue Dec 15 2026 Wattfish 0.6.1-1
 - Packaging only, the app works as in 0.6.0: the package can also be built by
   SailfishOS:Chum and contains the details for that store
