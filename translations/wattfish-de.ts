@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="de">
 <context>
     <name>ChargingPage</name>
@@ -142,7 +141,7 @@
         <translation>Heckscheibenheizung</translation>
     </message>
     <message>
-        <source>Commands are sent via the manufacturer&apos;s server and can take up to 30 seconds while the vehicle wakes up.</source>
+        <source>Commands are sent via the manufacturer's server and can take up to 30 seconds while the vehicle wakes up.</source>
         <translation>Befehle laufen über den Server des Herstellers und können bis zu 30 Sekunden dauern, während das Fahrzeug aufwacht.</translation>
     </message>
     <message>
@@ -213,7 +212,7 @@
         <translation>Dienst</translation>
     </message>
     <message>
-        <source>Use the account of the vehicle manufacturer&apos;s app. The password is stored encrypted on this device only.</source>
+        <source>Use the account of the vehicle manufacturer's app. The password is stored encrypted on this device only.</source>
         <translation>Verwende das Konto der Hersteller-App. Das Passwort wird verschlüsselt und nur auf diesem Gerät gespeichert.</translation>
     </message>
 </context>
@@ -495,7 +494,7 @@
         <translation>API-Protokoll aufzeichnen</translation>
     </message>
     <message>
-        <source>Writes the communication with the vehicle library to a file in the app&apos;s private folder. Password, tokens, account, VIN and position are removed. Only for troubleshooting.</source>
+        <source>Writes the communication with the vehicle library to a file in the app's private folder. Password, tokens, account, VIN and position are removed. Only for troubleshooting.</source>
         <translation>Schreibt die Kommunikation mit der Fahrzeug-Bibliothek in eine Datei im privaten Ordner der App. Passwort, Token, Konto, FIN und Position werden entfernt. Nur zur Fehlersuche.</translation>
     </message>
     <message>
@@ -590,10 +589,6 @@
     <message>
         <source>open: %1</source>
         <translation>offen: %1</translation>
-    </message>
-    <message>
-        <source>Updated %1</source>
-        <translation>Aktualisiert %1</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -747,6 +742,14 @@
         <source>Charging control</source>
         <translation>Laden</translation>
     </message>
+    <message>
+        <source>Tyre pressure in bar</source>
+        <translation>Reifendruck in bar</translation>
+    </message>
+    <message>
+        <source>Updated: %1</source>
+        <translation>Aktualisiert: %1</translation>
+    </message>
 </context>
 <context>
     <name>VehicleSelectPage</name>
@@ -882,7 +885,7 @@
         <translation>Keine Verbindung zum Server. Bitte die Internetverbindung prüfen und erneut versuchen.</translation>
     </message>
     <message>
-        <source>No vehicle found in this account. Link the car to your account in the manufacturer&apos;s app first, then log in here again. If it is already linked, check the account and region.</source>
+        <source>No vehicle found in this account. Link the car to your account in the manufacturer's app first, then log in here again. If it is already linked, check the account and region.</source>
         <translation>In diesem Konto wurde kein Fahrzeug gefunden. Verknüpfe das Auto zuerst in der Hersteller-App mit deinem Konto und melde dich hier dann erneut an. Ist es schon verknüpft, prüfe Konto und Region.</translation>
     </message>
     <message>

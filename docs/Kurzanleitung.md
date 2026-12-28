@@ -70,6 +70,8 @@ die Abfrage des Systems bestätigen. Ihr Text stammt von Sailfish OS.
 - Die Kacheln zeigen Temperaturen, Klimaanlage, Betriebszustand (ein/aus),
   Kilometerstand und 12-V-Batterie. Was das Auto nicht gemeldet hat, fehlt;
   nach dem Aktualisieren sind es meist mehr Werte.
+- *Reifendruck* zeigt den Druck in bar an einem Auto von oben (vorne ist oben).
+  Eine Warnung bei zu niedrigem Druck gibt die App nicht.
 - **Nach unten ziehen → *Aktualisieren*** holt die aktuellen Werte vom Auto.
   Ohne Aktualisieren zeigt die App die letzten Werte vom Server. Kommt die App
   aus dem Hintergrund zurück, übernimmt sie neuere Werte vom Server von selbst.

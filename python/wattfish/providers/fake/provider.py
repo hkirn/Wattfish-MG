@@ -61,6 +61,8 @@ class FakeProvider(VehicleProvider):
             powered_on=False,
             odometer_km=12345.6,
             battery_voltage=12.6,
+            tyre_pressures={"front_left": 2.72, "front_right": 2.8,
+                            "rear_left": 2.68, "rear_right": 2.64},
             seat_heating={s.value: 0 for s in Seat},
             steering_wheel_heating=False,
             rear_window_heating=False,

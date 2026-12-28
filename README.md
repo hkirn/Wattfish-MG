@@ -25,9 +25,9 @@ can be added later.
 
 ## Screenshots
 
-| Vehicle | Climate & heating | Position | Settings | Cover |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/vehicle.png" width="200" alt="Vehicle page: state of charge, range, access buttons and tiles with further values"> | <img src="docs/screenshots/climate.png" width="200" alt="Climate and heating: temperature, fan speed, start, defrost and heaters"> | <img src="docs/screenshots/position.png" width="200" alt="Position: map with the vehicle, time and GPS reception (coordinates covered)"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings: vehicle, security code, map and privacy"> | <img src="docs/screenshots/cover.png" width="200" alt="App cover on the home screen with state of charge, battery bar and range"> |
+| Vehicle | Tyre pressure | Climate & heating | Position | Settings | Cover |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/vehicle.png" width="200" alt="Vehicle page: state of charge, range, access buttons and tiles with further values"> | <img src="docs/screenshots/tyres.png" width="200" alt="Vehicle page scrolled down: car seen from above with the pressure of each tyre"> | <img src="docs/screenshots/climate.png" width="200" alt="Climate and heating: temperature, fan speed, start, defrost and heaters"> | <img src="docs/screenshots/position.png" width="200" alt="Position: map with the vehicle, time and GPS reception (coordinates covered)"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings: vehicle, security code, map and privacy"> | <img src="docs/screenshots/cover.png" width="200" alt="App cover on the home screen with state of charge, battery bar and range"> |
 
 *Taken on a Sailfish OS phone with a real MG4 Electric (German UI; the VIN is
 pixelated).*
@@ -60,7 +60,7 @@ pixelated).*
 
 | Area | What you can do |
 |---|---|
-| **Status** | State of charge, electric range, charging power and remaining time, central locking, doors, windows, tailgate, bonnet, interior and outside temperature, odometer, 12 V battery, charging/plugged-in state |
+| **Status** | State of charge, electric range, charging power and remaining time, central locking, doors, windows, tailgate, bonnet, interior and outside temperature, odometer, 12 V battery, tyre pressure, charging/plugged-in state |
 | **Access** | Lock, unlock, open tailgate – unlock and tailgate optionally protected by a [security code](#security-code) |
 | **Climate** | Start/stop climate with target temperature and fan speed, windscreen defrost |
 | **Heating** | Front seat heating (levels), rear seat heating (on/off, if available), steering wheel and rear window heating |
@@ -187,7 +187,9 @@ The credentials are stored on the phone only (see
 whether everything is closed; open doors, windows, tailgate or bonnet are
 listed there in colour, tap the line for the details. Tiles show temperatures,
 climate, power state, odometer and 12 V battery; values the car has not
-reported are left out. While charging, the charging power and the remaining
+reported are left out. Below them a car seen from above shows the tyre
+pressures in bar; the app does not judge them, the right pressure is stated in the car
+or its manual. While charging, the charging power and the remaining
 time are shown below the battery bar (values of the last live refresh); tap the
 battery card to open *Charging control*. Swipe left to open *Climate & heating*, swipe left
 again for *Position*. Pull-down menu: *Settings*, *Position*,
@@ -540,7 +542,7 @@ devel-su journalctl -b --no-pager | grep -iE "wattfish|sailfish-qml|python" | ta
 
 ## Screenshots for this README
 
-The images in `docs/screenshots/` (`vehicle.png`, `climate.png`,
+The images in `docs/screenshots/` (`vehicle.png`, `tyres.png`, `climate.png`,
 `position.png`, `settings.png`, `cover.png`) are taken on a phone: press *volume up* and
 *volume down* at the same time; Sailfish OS saves the screenshot to
 `~/Pictures/Screenshots/`. Copy it with e.g.

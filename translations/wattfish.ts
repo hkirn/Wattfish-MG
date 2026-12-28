@@ -767,11 +767,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="113"/>
-        <source>Updated %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/pages/VehiclePage.qml" line="133"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
@@ -798,7 +793,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="355"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="363"/>
         <source>No data yet. Pull down to refresh.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -815,6 +810,11 @@
     <message>
         <location filename="../qml/pages/VehiclePage.qml" line="246"/>
         <source>locked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="113"/>
+        <source>Updated: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -927,7 +927,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VehiclePage.qml" line="353"/>
+        <location filename="../qml/pages/VehiclePage.qml" line="348"/>
+        <source>Tyre pressure in bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VehiclePage.qml" line="361"/>
         <source>Showing the last values stored by the server. Pull down and choose Refresh to wake up the vehicle.</source>
         <translation type="unfinished"></translation>
     </message>

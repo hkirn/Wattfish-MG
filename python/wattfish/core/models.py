@@ -114,6 +114,8 @@ class VehicleStatus:
     charge_current_limit: int | None = None
     odometer_km: float | None = None
     battery_voltage: float | None = None  # 12 V battery
+    # bar by position (front_left, front_right, rear_left, rear_right); only valid ones
+    tyre_pressures: dict[str, float] = field(default_factory=dict)
     seat_heating: dict[str, int] = field(default_factory=dict)
     steering_wheel_heating: bool | None = None
     rear_window_heating: bool | None = None
@@ -134,7 +136,7 @@ class VehicleStatus:
 
         Args:
             other: Newer, possibly partial status. Its None and empty values are
-                ignored; door, window and seat maps are merged per entry.
+                ignored; door, window, seat and tyre maps are merged per entry.
                 A position replaces the old one including its time and GPS
                 details, so that an old time never appears at a new position.
 

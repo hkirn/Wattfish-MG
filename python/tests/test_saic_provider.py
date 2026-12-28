@@ -419,3 +419,23 @@ def test_charging_requests_match_the_library():
     path, start = asyncio.run(run())
     assert path == "/vehicle/charging/control" and start.chrgCtrlReq == 1
     assert start.tboxEleccLckCtrlReq == 0 and start.tboxV2XReq == 0
+
+
+def test_tyre_pressures():
+    """Raw values as seen on the user's car become bar."""
+    s = saic.status_from_basic(BasicVehicleStatus(
+        frontLeftTyrePressure=68, frontRightTyrePressure=70,
+        rearLeftTyrePressure=67, rearRightTyrePressure=66))
+    assert s.tyre_pressures == {
+        "front_left": 2.72, "front_right": 2.8, "rear_left": 2.68, "rear_right": 2.64}
+
+
+@pytest.mark.parametrize("raw", [None, 0, -128, 255])
+def test_invalid_tyre_pressure_is_dropped(raw):
+    """Placeholders are left out and do not replace a known value."""
+    from wattfish.core.models import VehicleStatus
+
+    s = saic.status_from_basic(BasicVehicleStatus(frontLeftTyrePressure=raw, rearLeftTyrePressure=67))
+    assert s.tyre_pressures == {"rear_left": 2.68}
+    merged = VehicleStatus(tyre_pressures={"front_left": 2.7, "rear_left": 2.5}).merged_with(s)
+    assert merged.tyre_pressures == {"front_left": 2.7, "rear_left": 2.68}

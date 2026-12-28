@@ -138,6 +138,21 @@ def _valid_temp(value: int | None) -> float | None:
     return float(value)
 
 
+def _tyre_pressure(value: int | None) -> float | None:
+    """Convert a tyre pressure.
+
+    Args:
+        value: Raw pressure in steps of 0.04 bar; 0 and values from 255 on
+            are placeholders.
+
+    Returns:
+        Pressure in bar, or None if it is missing or invalid.
+    """
+    if value is None or not 0 < value < 255:
+        return None
+    return round(value * 0.04, 2)
+
+
 def _flag(value: int | None) -> bool | None:
     """Convert an integer flag of the API to a boolean.
 
@@ -233,6 +248,13 @@ def status_from_basic(basic: BasicVehicleStatus | None) -> VehicleStatus:
         Seat.REAR_RIGHT.value: basic.secondRowRightSeatHeatLevel,
     }
     status.seat_heating = {k: int(v) for k, v in seats.items() if v is not None}
+    tyres = {
+        "front_left": _tyre_pressure(basic.frontLeftTyrePressure),
+        "front_right": _tyre_pressure(basic.frontRightTyrePressure),
+        "rear_left": _tyre_pressure(basic.rearLeftTyrePressure),
+        "rear_right": _tyre_pressure(basic.rearRightTyrePressure),
+    }
+    status.tyre_pressures = {k: v for k, v in tyres.items() if v is not None}
     return status
 
 

@@ -105,12 +105,12 @@ Page {
 
     /**
      * Age of the shown data for the page header.
-     * @returns {string} e.g. "Updated 5 minutes ago", empty without data
+     * @returns {string} e.g. "Updated: 5 minutes ago" (the system may start the time with a capital), empty without data
      */
     function updatedText() {
         if (!hasStatus) return ""
         var d = new Date(s.timestamp * 1000)
-        return qsTr("Updated %1").arg(Format.formatDate(d, Formatter.DurationElapsed))
+        return qsTr("Updated: %1").arg(Format.formatDate(d, Formatter.DurationElapsed))
     }
 
     // refresh the relative time label once a minute and immediately when the
@@ -340,6 +340,14 @@ Page {
                         value: modelData.value
                     }
                 }
+            }
+
+            // ---- tyre pressure -----------------------------------------------------
+            Card {
+                visible: Object.keys(page.s.tyre_pressures || {}).length > 0
+                title: qsTr("Tyre pressure in bar")
+
+                TyreDiagram { pressures: page.s.tyre_pressures }
             }
 
             Label {

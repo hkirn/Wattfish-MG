@@ -234,6 +234,11 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 - In the first minute of DC charging the car reports `bmsChrgSts` 5 (plugged in,
   not charging yet), then 10 with an invalid remaining time, so the time appears
   a little later. This is no error.
+- Tyre pressure: raw value x 0.04 = bar (factor of the MQTT gateway; 1-254 valid),
+  also part of the cached status. Raw 66-72 on the user's MG4 = 2.64-2.88 bar;
+  comparison with the car's display is still open. No warning: the target
+  pressure is not reported and `wheelTyreMonitorStatus` (0 on the MG4) is not
+  understood.
 - Invalid sensor values arrive as −128 (SoC, range, interior temperature,
   mileage) and are already dropped by the conversion helpers.
 
@@ -242,7 +247,7 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
 | Path | Content |
 |---|---|
 | `qml/wattfish.qml` | ApplicationWindow, shared state, Python bridge, event handlers |
-| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage` (position page attached), `ChargingPage` (start/stop, current limit set in the car; opened by menu or a tap on the battery card), `PositionPage`, `MapPage` (full-screen map), `VehicleMap` (QtLocation map, only via `Loader`), `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `CliWarningDialog` (before the password is stored weakly encrypted), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `Card` (rounded surface that groups content, optionally tappable) and `ValueTile` (label + value), `BatteryBar` (also on the cover), `HeaterComboBox` (selection list in a card, warm colour while on, returns to `reportedIndex` after every operation; base of `OnOffComboBox`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
+| `qml/pages/` | `VehiclePage` (main, climate page attached for swipe), `ClimatePage` (position page attached), `ChargingPage` (start/stop, current limit set in the car; opened by menu or a tap on the battery card), `PositionPage`, `MapPage` (full-screen map), `VehicleMap` (QtLocation map, only via `Loader`), `SettingsPage`, `LoginPage` (form from provider schema), `VehicleSelectPage`, `PinDialog` (keypad), `CliWarningDialog` (before the password is stored weakly encrypted), `ErrorBanner` (persistent multi-line error box, `app.errorMessage`), `Card` (rounded surface that groups content, optionally tappable) and `ValueTile` (label + value), `BatteryBar` (also on the cover), `TyreDiagram` (car from above with tyre pressures), `HeaterComboBox` (selection list in a card, warm colour while on, returns to `reportedIndex` after every operation; base of `OnOffComboBox`), `OnOffComboBox` (off/on selection for heaters, same look as the seat heating levels), `LicensesPage`, `LicenseTextPage`, `StartupPage`, `Format.js` |
 | `qml/cover/CoverPage.qml` | cover (SoC, range, charging/lock state, refresh action) |
 | `python/wattfish/core/` | `models.py`, `provider.py` (interface), `errors.py`, `commands.py`, `schedule.py` |
 | `python/wattfish/providers/` | registry `__init__.py`, `saic/`, `fake/` |
@@ -466,6 +471,7 @@ Chronological; add new entries at the end.
 | 45 | Publish via SailfishOS:Chum first, OpenRepos when it is reachable; Harbour postponed | Chum only needed a spec change; Harbour needs the `harbour-` name, no `/usr/bin/wattfish-cli`, no Connman, and `.so` files only in `lib/` (replace pycryptodome by the system's OpenSSL); acceptance uncertain |
 | 46 | Charging page with start/stop, no security code; success only after the status confirms it | user's choice; first feature after publishing in the forum, chosen because the user can test it on the own car; the target group is very small |
 | 47 | AC current limit only shown, for all cars; setting it was removed before the release, findings and request kept in GitHub issue #3 | user's decision; the only test car ignores it and nothing tells which car accepts it |
+| 48 | Tyre pressure as a car seen from above on the vehicle page, no warning | user's choice from two drafts (the other one: four tiles); no target pressure is reported |
 
 ## 9. Open items / ideas
 

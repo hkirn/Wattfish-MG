@@ -27,9 +27,9 @@ damit später weitere Marken oder APIs ergänzt werden können.
 
 ## Screenshots
 
-| Fahrzeug | Klima & Heizung | Position | Einstellungen | Cover |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/vehicle.png" width="200" alt="Fahrzeugseite: Ladestand, Reichweite, Zugang und Kacheln mit weiteren Werten"> | <img src="docs/screenshots/climate.png" width="200" alt="Klima und Heizung: Temperatur, Gebläse, Starten, Enteisen und Heizungen"> | <img src="docs/screenshots/position.png" width="200" alt="Position: Karte mit dem Auto, Zeitpunkt und GPS-Empfang (Koordinaten überdeckt)"> | <img src="docs/screenshots/settings.png" width="200" alt="Einstellungen: Fahrzeug, Sicherheitscode, Karte und Datenschutz"> | <img src="docs/screenshots/cover.png" width="200" alt="App-Cover auf dem Startbildschirm mit Ladestand, Akkubalken und Reichweite"> |
+| Fahrzeug | Reifendruck | Klima & Heizung | Position | Einstellungen | Cover |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/vehicle.png" width="200" alt="Fahrzeugseite: Ladestand, Reichweite, Zugang und Kacheln mit weiteren Werten"> | <img src="docs/screenshots/tyres.png" width="200" alt="Fahrzeugseite nach unten gescrollt: Auto von oben mit dem Druck jedes Reifens"> | <img src="docs/screenshots/climate.png" width="200" alt="Klima und Heizung: Temperatur, Gebläse, Starten, Enteisen und Heizungen"> | <img src="docs/screenshots/position.png" width="200" alt="Position: Karte mit dem Auto, Zeitpunkt und GPS-Empfang (Koordinaten überdeckt)"> | <img src="docs/screenshots/settings.png" width="200" alt="Einstellungen: Fahrzeug, Sicherheitscode, Karte und Datenschutz"> | <img src="docs/screenshots/cover.png" width="200" alt="App-Cover auf dem Startbildschirm mit Ladestand, Akkubalken und Reichweite"> |
 
 *Aufgenommen auf einem Sailfish-OS-Telefon mit einem echten MG4 Electric
 (deutsche Oberfläche; die FIN ist verpixelt).*
@@ -62,7 +62,7 @@ damit später weitere Marken oder APIs ergänzt werden können.
 
 | Bereich | Was du tun kannst |
 |---|---|
-| **Status** | Ladestand, elektrische Reichweite, Ladeleistung und Restzeit, Zentralverriegelung, Türen, Fenster, Heckklappe, Motorhaube, Innen- und Außentemperatur, Kilometerstand, 12-V-Batterie, Lade- und Steckerzustand |
+| **Status** | Ladestand, elektrische Reichweite, Ladeleistung und Restzeit, Zentralverriegelung, Türen, Fenster, Heckklappe, Motorhaube, Innen- und Außentemperatur, Kilometerstand, 12-V-Batterie, Reifendruck, Lade- und Steckerzustand |
 | **Zugang** | Verriegeln, entriegeln, Heckklappe öffnen – Entriegeln und Heckklappe optional mit [Sicherheitscode](#sicherheitscode) geschützt |
 | **Klima** | Klimaanlage mit Zieltemperatur und Gebläsestufe starten/stoppen, Frontscheibe enteisen |
 | **Heizung** | Sitzheizung vorne (Stufen), Sitzheizung hinten (an/aus, falls vorhanden), Lenkrad- und Heckscheibenheizung |
@@ -196,7 +196,9 @@ Die Zugangsdaten werden nur auf dem Telefon gespeichert (siehe
 sagt, ob alles geschlossen ist; offene Türen, Fenster, Heckklappe oder
 Motorhaube stehen dort farbig, Antippen zeigt die Einzelheiten. Kacheln zeigen
 Temperaturen, Klimaanlage, Betriebszustand, Kilometerstand und 12-V-Batterie;
-nicht gemeldete Werte fehlen. Beim Laden stehen Ladeleistung und Restzeit unter
+nicht gemeldete Werte fehlen. Darunter zeigt ein Auto von oben den Reifendruck in
+bar; die App bewertet ihn nicht, der richtige Druck steht im Auto oder
+in der Betriebsanleitung. Beim Laden stehen Ladeleistung und Restzeit unter
 dem Akkubalken (Werte der letzten Live-Aktualisierung); Antippen der Akkukarte
 öffnet *Laden*. Nach links wischen öffnet
 *Klima & Heizung*, nochmaliges Wischen nach links *Position*.
@@ -564,7 +566,7 @@ devel-su journalctl -b --no-pager | grep -iE "wattfish|sailfish-qml|python" | ta
 
 ## Screenshots für diese README
 
-Die Bilder in `docs/screenshots/` (`vehicle.png`, `climate.png`,
+Die Bilder in `docs/screenshots/` (`vehicle.png`, `tyres.png`, `climate.png`,
 `position.png`, `settings.png`, `cover.png`) stammen vom Telefon: *Lauter* und *Leiser*
 gleichzeitig drücken; Sailfish OS speichert den Screenshot unter
 `~/Pictures/Screenshots/`. Kopieren z. B. mit
