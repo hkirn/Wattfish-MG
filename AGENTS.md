@@ -236,7 +236,7 @@ QML calls the module functions at the bottom of `backend.py` (`startup`,
   a little later. This is no error.
 - Tyre pressure: raw value x 0.04 = bar (factor of the MQTT gateway; 1-254 valid),
   also part of the cached status. Raw 66-72 on the user's MG4 = 2.64-2.88 bar;
-  comparison with the car's display is still open. No warning: the target
+  **verified on the real car**: the values match the car's display. No warning: the target
   pressure is not reported and `wheelTyreMonitorStatus` (0 on the MG4) is not
   understood.
 - Invalid sensor values arrive as −128 (SoC, range, interior temperature,
@@ -430,7 +430,7 @@ Chronological; add new entries at the end.
 | 4 | Credentials stored in plain JSON (0600) in the Sailjail config dir | user's choice over Sailfish Secrets (simplicity) |
 | 5 | Commands as serialisable objects, schedule model + headless CLI from the start | prepare climate/heating timers that run while the app is closed |
 | 6 | Python 3.11 backport by rewriting PEP 695 syntax at build time | device has 3.11, library only uses that 3.12 feature |
-| 7 | SAIC client as git submodule (tag 0.16.0), dependencies vendored | clear provenance and easy updates; submodule stays unmodified |
+| 7 | SAIC client as git submodule (pinned tag, 0.17.0 since 2026-12-28), dependencies vendored | clear provenance and easy updates; submodule stays unmodified |
 | 8 | Optional security code (4–8 digits) for unlock and tailgate, PBKDF2 hash, lockout 30 s doubling to 15 min after 3 failures, checked in the backend | user wanted protection of commands that open the car; not for logout/settings (user's choice) |
 | 9 | Launcher icon redrawn after the Sailfish icon guidelines | first round icon did not meet the guidelines |
 | 10 | `deploy.sh` with interactive passwords (SSH once, devel-su once) | automatic password handling failed on the device |

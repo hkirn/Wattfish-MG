@@ -638,7 +638,7 @@ installiert und sind in der App unter *Einstellungen → Lizenzen* einsehbar.
 
 | Library | Version | Zweck | Lizenz |
 |---|---|---|---|
-| saic-python-client-ng | 0.16.0 | Client für die SAIC-iSmart-API | MIT |
+| saic-python-client-ng | 0.17.0 | Client für die SAIC-iSmart-API | MIT |
 | httpx | 0.28.1 | HTTP-Client | BSD-3-Clause |
 | httpcore | 1.0.9 | HTTP-Transport für httpx | BSD-3-Clause |
 | h11 | 0.16.0 | HTTP/1.1-Protokoll | MIT |

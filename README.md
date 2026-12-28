@@ -611,7 +611,7 @@ app under *Settings → Licenses*.
 
 | Library | Version | Purpose | License |
 |---|---|---|---|
-| saic-python-client-ng | 0.16.0 | SAIC iSmart API client | MIT |
+| saic-python-client-ng | 0.17.0 | SAIC iSmart API client | MIT |
 | httpx | 0.28.1 | HTTP client | BSD-3-Clause |
 | httpcore | 1.0.9 | HTTP transport for httpx | BSD-3-Clause |
 | h11 | 0.16.0 | HTTP/1.1 protocol | MIT |
