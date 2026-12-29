@@ -1,3 +1,8 @@
+* Tue Dec 29 2026 Wattfish 0.7.1-1
+- The vehicle page shows the tyre pressures in bar on a car seen from above.
+  There is no warning, because the car does not report the target pressure
+- Updated the library for the SAIC API (saic-python-client-ng) to 0.17.0
+
 * Sun Dec 27 2026 Wattfish 0.7.0-1
 - New page "Charging control": start and stop charging. The app checks whether
   the car follows the command. Open it with a tap on the battery card or from
